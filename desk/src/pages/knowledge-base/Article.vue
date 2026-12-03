@@ -310,7 +310,7 @@
                   {{ ver.owner?.name }}
                 </span>
                 <span class="text-xs text-ink-gray-5">
-                  {{ dayjsLocal(ver.creation).format("MMM D, YYYY h:mm A") }}
+                  {{ dayjsLocal(ver.creation).format("YYYY. MM. DD. HH:mm") }}
                 </span>
               </div>
               <div class="flex items-center gap-1.5">
@@ -345,7 +345,7 @@
                 class="flex flex-wrap items-baseline gap-2 rounded bg-surface-gray-1 px-2.5 py-1.5 text-xs text-ink-gray-7"
               >
                 <Badge variant="subtle" theme="gray" size="sm">
-                  {{ versionFieldLabel(change.field) }}
+                  {{ versionFieldLabel(change.field, change.label) }}
                 </Badge>
                 <span class="truncate text-ink-gray-5">
                   {{ formatVersionPreview(change.field, change.old) }}
@@ -797,15 +797,19 @@ function hasRestorableChanges(changes: Array<{ field: string }>) {
   return (changes || []).some((c) => RESTORABLE_FIELDS.has(c.field));
 }
 
-function versionFieldLabel(field: string) {
+function versionFieldLabel(field: string, metaLabel?: string) {
   const labels: Record<string, string> = {
     title: __("Title"),
     content: __("Content"),
     category: __("Category"),
     visibility: __("Visibility"),
     status: __("Status"),
+    published_on: __("Published On"),
+    author: __("Author"),
+    views: __("Views"),
+    idx: __("Order"),
   };
-  return labels[field] || field;
+  return labels[field] || (metaLabel ? __(metaLabel) : field);
 }
 
 function formatVersionPreview(field: string, value: unknown) {
@@ -814,6 +818,8 @@ function formatVersionPreview(field: string, value: unknown) {
   if (field === "content") {
     const doc = new DOMParser().parseFromString(text, "text/html");
     text = (doc.body.textContent || "").replace(/\s+/g, " ").trim();
+  } else if (field === "status" || field === "visibility") {
+    text = __(text);
   }
   return text.length > 100 ? `${text.slice(0, 100)}…` : text || __("(empty)");
 }
