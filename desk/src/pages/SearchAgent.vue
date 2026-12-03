@@ -13,7 +13,9 @@
           <TextInput
             ref="searchInput"
             class="flex-1"
-            :placeholder="__('Search tickets, comments, and communications...')"
+            :placeholder="
+              __('Search tickets, articles, comments, and communications...')
+            "
             autocomplete="off"
             :model-value="query"
             @update:model-value="updateQuery"
@@ -164,6 +166,10 @@
                     v-else-if="item.doctype === 'Communication'"
                     class="h-4 w-4 text-ink-gray-6"
                   />
+                  <LucideBookOpen
+                    v-else-if="item.doctype === 'HD Article'"
+                    class="h-4 w-4 text-ink-gray-6"
+                  />
                 </div>
                 <!-- <UserAvatar :name="item.raised_by || item.author || 'System'" /> -->
               </div>
@@ -179,13 +185,12 @@
                   </div>
                   <span class="px-1 leading-none text-sm text-ink-gray-5">
                     &middot;
-                    {{
-                      item.doctype == "Communication"
-                        ? __("Email")
-                        : item.doctype.replace("HD ", "")
-                    }}
+                    {{ getDoctypeLabel(item.doctype) }}
                   </span>
-                  <span class="px-1 leading-none text-sm text-ink-gray-5">
+                  <span
+                    v-if="getTicketNumber(item)"
+                    class="px-1 leading-none text-sm text-ink-gray-5"
+                  >
                     &middot; #{{ getTicketNumber(item) }}
                   </span>
                   <div class="ms-auto text-sm text-ink-gray-5">
@@ -212,6 +217,8 @@ import { LayoutHeader } from "@/components";
 import SearchMultiSelect from "@/components/SearchMultiSelect.vue";
 import { useShortcut } from "@/composables/shortcuts";
 import { __ } from "@/translation";
+import { isCustomerPortal } from "@/utils";
+import LucideBookOpen from "~icons/lucide/book-open";
 import {
   Breadcrumbs,
   createResource,
@@ -347,10 +354,16 @@ const priorityFilterOptions = computed(() => {
 });
 
 const doctypesFilterOptions = computed(() => {
+  const counts = filterOptions.data?.doctypes || {};
   return [
-    { value: "HD Ticket", label: __("Tickets"), count: 0 },
-    { value: "Communication", label: __("Emails"), count: 0 },
-    { value: "Comment", label: __("Comments"), count: 0 },
+    { value: "HD Ticket", label: __("Tickets"), count: counts["HD Ticket"] || 0 },
+    { value: "HD Article", label: __("Articles"), count: counts["HD Article"] || 0 },
+    {
+      value: "Communication",
+      label: __("Emails"),
+      count: counts["Communication"] || 0,
+    },
+    { value: "Comment", label: __("Comments"), count: counts["Comment"] || 0 },
   ];
 });
 
@@ -433,8 +446,21 @@ function getItemRoute(item: SearchResultItem) {
       hash: "#activity",
       query: { highlight: `communication-${item.name}` },
     };
+  } else if (item.doctype === "HD Article") {
+    return {
+      name: isCustomerPortal.value ? "ArticlePublic" : "Article",
+      params: { articleId: item.name },
+    };
   }
   return { name: "SearchAgent" };
+}
+
+function getDoctypeLabel(doctype: string) {
+  if (doctype === "Communication") return __("Email");
+  if (doctype === "HD Ticket") return __("Ticket");
+  if (doctype === "HD Article") return __("Article");
+  if (doctype === "Comment") return __("Comment");
+  return doctype.replace("HD ", "");
 }
 
 function getTicketNumber(item: SearchResultItem) {

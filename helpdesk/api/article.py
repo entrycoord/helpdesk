@@ -1,63 +1,13 @@
-import re
-
 import frappe
 from frappe import _
-from textblob import TextBlob
-from textblob.exceptions import MissingCorpusError
+from frappe.search.sqlite_search import SQLiteSearchIndexMissingError
 
 from helpdesk.helpdesk.doctype.hd_article.hd_article import (
     can_access_internal_articles,
 )
-from helpdesk.search import NUM_RESULTS
-from helpdesk.search import search as hd_search
+from helpdesk.search_sqlite import ArticleSearch
 
-
-def get_nouns(blob: TextBlob):
-    try:
-        return [word for word, pos in blob.pos_tags if pos[0] == "N"]
-    except LookupError:
-        return []
-
-
-def get_noun_phrases(blob: TextBlob):
-    try:
-        return blob.noun_phrases
-    except (LookupError, MissingCorpusError):
-        return []
-
-
-def search_with_enough_results(
-    prev_res: list, query: str, qtype="and"
-) -> tuple[list, bool]:
-    out = hd_search(query, qtype=qtype)
-    if not out:
-        return prev_res, len(prev_res) == NUM_RESULTS
-    items = prev_res + filter_public_articles(out[0].get("items", []))
-    items = list({v["id"]: v for v in items}.values())[:NUM_RESULTS]  # unique results
-    return items, len(items) == NUM_RESULTS
-
-
-def filter_public_articles(articles: list) -> list:
-    """Drop hits whose article is no longer published, the index can be stale."""
-    names = {article["name"].split("#")[0] for article in articles}
-    if not names:
-        return []
-    published = frappe.get_list(
-        "HD Article",
-        filters={"name": ("in", list(names)), "status": "Published"},
-        pluck="name",
-    )
-    return [
-        article for article in articles if article["name"].split("#")[0] in published
-    ]
-
-
-def sanitize_query(query: str) -> str:
-    q = query.strip().lower()
-    q = re.sub(r"[^a-z0-9\s]", " ", q)
-    # Collapse multiple spaces into one
-    q = re.sub(r"\s+", " ", q)
-    return q.strip()
+NUM_RESULTS = 5
 
 
 @frappe.whitelist()
@@ -96,23 +46,67 @@ def get_article_stats(article_name: str):
 
 @frappe.whitelist()
 def search(query: str) -> list:
-    query = sanitize_query(query)
-    ret, enough = search_with_enough_results([], query)
-    if enough:
-        return ret
-    blob = TextBlob(query)  # fallback
-    if noun_phrases := get_noun_phrases(blob):
-        query = " ".join(noun_phrases)
-        ret, enough = search_with_enough_results(ret, query)
-        if enough:
-            return ret
-        ret, enough = search_with_enough_results(ret, query, qtype="or")
-        if enough:
-            return ret
-    if nouns := get_nouns(blob):
-        query = " ".join(nouns)
-        ret, enough = search_with_enough_results(ret, query)
-        if enough:
-            return ret
-        ret, enough = search_with_enough_results(ret, query, qtype="or")
-    return ret
+    query = (query or "").strip()
+    if not query:
+        return []
+
+    article_search = ArticleSearch()
+    if not article_search.index_exists():
+        try:
+            article_search.build_index()
+        except Exception:
+            frappe.log_error("Article search index lazy build failed")
+            return []
+
+    if not article_search.index_exists():
+        return []
+
+    try:
+        hits = article_search.search(query).get("results") or []
+    except SQLiteSearchIndexMissingError:
+        return []
+
+    hits = hits[:NUM_RESULTS]
+    names = [h["name"] for h in hits if h.get("name")]
+    if not names:
+        return []
+
+    # Verify against DB via get_list so stale or unpermitted entries never leak.
+    allowed_docs = {
+        doc.name: doc
+        for doc in frappe.get_list(
+            "HD Article",
+            filters={"name": ["in", names], "status": "Published"},
+            fields=["name", "title", "category", "visibility"],
+        )
+    }
+    categories = {d.category for d in allowed_docs.values() if d.get("category")}
+    category_names = (
+        dict(
+            frappe.get_list(
+                "HD Article Category",
+                filters={"name": ["in", list(categories)]},
+                fields=["name", "category_name"],
+                as_list=True,
+            )
+        )
+        if categories
+        else {}
+    )
+
+    results = []
+    for hit in hits:
+        doc = allowed_docs.get(hit.get("name"))
+        if not doc:
+            continue
+        results.append(
+            {
+                "id": hit.get("id") or f"HD Article:{doc.name}",
+                "name": doc.name,
+                "subject": doc.title,
+                "headings": category_names.get(doc.get("category"), "") or "",
+                "description": hit.get("content") or "",
+                "visibility": doc.get("visibility") or "Public",
+            }
+        )
+    return results

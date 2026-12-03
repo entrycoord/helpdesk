@@ -1,9 +1,14 @@
 # Copyright (c) 2025, Frappe Technologies Pvt. Ltd. and Contributors
 # MIT License. See license.txt
 
+import html
+
 import frappe
 from frappe.search.sqlite_search import SQLiteSearch
 
+from helpdesk.helpdesk.doctype.hd_article.hd_article import (
+    can_access_internal_articles,
+)
 from helpdesk.utils import is_agent
 
 # Most tickets to bind as an exact IN (...) prefilter; past this the prefilter is
@@ -53,6 +58,7 @@ class HelpdeskSearch(SQLiteSearch):
                 "modified",
                 "reference_doctype",
                 "reference_name",
+                "comment_type",
                 "comment_email",
                 "owner",
             ],
@@ -128,37 +134,33 @@ class HelpdeskSearch(SQLiteSearch):
 
     def prepare_document(self, doc):
         """Prepare a document for indexing with helpdesk-specific handling."""
+        config = self.doc_configs.get(getattr(doc, "doctype", None))
+        if not config:
+            return None
+        for field, expected in (config.get("filters") or {}).items():
+            val = doc.get(field) if hasattr(doc, "get") else getattr(doc, field, None)
+            if val != expected:
+                return None
+
         document = super().prepare_document(doc)
         if not document:
             return None
 
-        if (
-            doc.doctype == "Comment"
-            and doc.reference_name
-            and type(doc.reference_name) is str
-        ):
-            document["reference_ticket"] = str(doc.reference_name)
+        if doc.doctype == "Comment":
+            if doc.reference_name:
+                document["reference_ticket"] = str(doc.reference_name)
+            document["owner"] = doc.comment_email
 
         if doc.doctype == "Communication":
-            # For communications, ensure reference fields are set for ticket doctype
             document["reference_doctype"] = doc.reference_doctype
-            if (
-                doc.reference_doctype == "HD Ticket"
-                and doc.reference_name
-                and type(doc.reference_name) is str
-            ):
-                document["reference_name"] = str(doc.reference_name)
+            if doc.reference_doctype == "HD Ticket" and doc.reference_name:
+                ticket_id = str(doc.reference_name)
+                document["reference_name"] = ticket_id
+                document["reference_ticket"] = ticket_id
+            document["owner"] = doc.sender
 
         if doc.doctype == "HD Ticket":
             document["reference_ticket"] = str(doc.name)
-
-        # Map comment author to owner for Comment
-        if doc.doctype == "Comment":
-            document["owner"] = doc.comment_email
-
-        # Map sender to owner for Communication
-        if doc.doctype == "Communication":
-            document["owner"] = doc.sender
 
         return document
 
@@ -241,7 +243,129 @@ class HelpdeskSearch(SQLiteSearch):
         }
 
 
+class ArticleSearch(SQLiteSearch):
+    INDEX_NAME = "helpdesk_article_search.db"
+
+    INDEX_SCHEMA = {
+        "metadata_fields": ["status", "visibility", "category", "author"],
+        "tokenizer": "unicode61 remove_diacritics 2 tokenchars '-_'",
+    }
+
+    INDEXABLE_DOCTYPES = {
+        "HD Article": {
+            "fields": [
+                "name",
+                "title",
+                "content",
+                "modified",
+                "status",
+                "visibility",
+                "category",
+                "author",
+            ],
+            "filters": {"status": "Published"},
+        }
+    }
+
+    def search(self, query, title_only: bool = False, filters: dict | None = None):
+        """Enforce Published status and Public visibility for non-internal callers."""
+        safe_filters = dict(filters or {})
+        safe_filters.pop("status", None)
+        if not can_access_internal_articles():
+            safe_filters.pop("visibility", None)
+        return super().search(query, title_only=title_only, filters=safe_filters)
+
+    def get_search_filters(self) -> dict:
+        """Restrict search to Published articles, and Public only for non-internal users."""
+        if can_access_internal_articles():
+            return {"status": "Published"}
+        return {"status": "Published", "visibility": "Public"}
+
+    def prepare_document(self, doc):
+        """Prepare a Published HD Article for indexing with HTML-escaped FTS text."""
+        status = doc.get("status") if hasattr(doc, "get") else getattr(doc, "status", None)
+        if status != "Published":
+            return None
+
+        document = super().prepare_document(doc)
+        if not document:
+            return None
+
+        visibility = (
+            doc.get("visibility")
+            if hasattr(doc, "get")
+            else getattr(doc, "visibility", None)
+        )
+        document["visibility"] = visibility or "Public"
+        # Escape before FTS storage so SQLite highlight/snippet only emits <mark> tags.
+        document["title"] = html.escape(document.get("title") or "")
+        document["content"] = html.escape(document.get("content") or "")
+        return document
+
+    def index_doc(self, doctype, docname):
+        """Index Published articles and remove unpublished ones."""
+        doc = frappe.get_doc(doctype, docname)
+        self.raise_if_not_indexed()
+        document = self.prepare_document(doc)
+        if document:
+            self._index_documents([document])
+        else:
+            self.remove_doc(doctype, docname)
+
+    def sync_article(self, doc) -> None:
+        """Sync an HD Article document to SQLite after commit without breaking saves."""
+        try:
+            if not self.is_search_enabled():
+                return
+            if isinstance(doc, str):
+                doc = frappe.get_doc("HD Article", doc)
+            status = (
+                doc.get("status") if hasattr(doc, "get") else getattr(doc, "status", None)
+            )
+            if not self.index_exists():
+                if status == "Published":
+                    self.build_index()
+                return
+            if status == "Published":
+                document = self.prepare_document(doc)
+                if document:
+                    self._index_documents([document])
+            else:
+                self.remove_doc("HD Article", doc.name)
+        except Exception:
+            frappe.log_error("HD Article search index sync failed")
+
+    def delete_article(self, name: str) -> None:
+        """Remove a deleted HD Article from the SQLite index."""
+        try:
+            if not self.is_search_enabled() or not self.index_exists():
+                return
+            self.remove_doc("HD Article", name)
+        except Exception:
+            frappe.log_error("HD Article search index delete failed")
+
+    def get_indexed_count(self) -> int:
+        """Return permission-filtered count of indexed articles."""
+        if not self.index_exists():
+            return 0
+        filters = self.get_search_filters()
+        clauses = [f"{field} = ?" for field in filters]
+        params = list(filters.values())
+        where_sql = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+        rows = self.sql(
+            f"SELECT COUNT(*) as count FROM search_fts {where_sql}",
+            params,
+            read_only=True,
+        )
+        return int(rows[0]["count"]) if rows else 0
+
+
 def build_index():
-    """Build search index - can be called from console."""
-    search = HelpdeskSearch()
-    search.build_index()
+    """Build search indexes for tickets and KB articles."""
+    HelpdeskSearch().build_index()
+    ArticleSearch().build_index()
+
+
+def build_article_index():
+    """Build KB article search index."""
+    ArticleSearch().build_index()

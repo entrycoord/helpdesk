@@ -31,9 +31,11 @@ class HDArticle(Document):
 
     def on_update(self):
         self.attach_private_files_from_content()
+        self.enqueue_search_index_sync()
 
     def on_trash(self):
         self.check_category_length()
+        self.enqueue_search_index_delete()
 
     def set_default_visibility(self):
         if not self.visibility:
@@ -121,6 +123,35 @@ class HDArticle(Document):
     def validate_published_content(self):
         if self.status == "Published" and not self.content:
             frappe.throw(_("Published articles must have content."))
+
+    def enqueue_search_index_sync(self):
+        article_name = self.name
+
+        def sync():
+            try:
+                if not frappe.db.exists("HD Article", article_name):
+                    return
+                from helpdesk.search_sqlite import ArticleSearch
+
+                doc = frappe.get_doc("HD Article", article_name)
+                ArticleSearch().sync_article(doc)
+            except Exception:
+                frappe.log_error("HD Article search index sync failed")
+
+        frappe.db.after_commit.add(sync)
+
+    def enqueue_search_index_delete(self):
+        article_name = self.name
+
+        def delete():
+            try:
+                from helpdesk.search_sqlite import ArticleSearch
+
+                ArticleSearch().delete_article(article_name)
+            except Exception:
+                frappe.log_error("HD Article search index delete failed")
+
+        frappe.db.after_commit.add(delete)
 
     def check_category_length(self, category=None):
         category = category or self.get("category")

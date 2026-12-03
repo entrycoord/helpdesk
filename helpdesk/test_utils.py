@@ -1065,3 +1065,71 @@ def dismiss_banner_as(user: str, banner: str) -> MagicMock:
     finally:
         frappe.set_user(previous_user)
     return publish_realtime
+
+
+def make_search_article_doc(
+    name: str,
+    title: str,
+    content: str,
+    status: str = "Published",
+    visibility: str = "Public",
+    category: str | None = None,
+    author: str = "Administrator",
+    modified: str = "2026-12-03 12:00:00",
+) -> frappe._dict:
+    """Build an in-memory HD Article doc dict for SQLite FTS5 indexing tests."""
+    return frappe._dict(
+        doctype="HD Article",
+        name=name,
+        title=title,
+        content=content,
+        status=status,
+        visibility=visibility,
+        category=category,
+        author=author,
+        modified=modified,
+    )
+
+
+def make_search_ticket_doc(
+    name: str,
+    subject: str,
+    description: str = "",
+    status: str = "Open",
+    priority: str = "Medium",
+    agent_group: str = "",
+    raised_by: str = "customer@example.com",
+    owner: str = "customer@example.com",
+    modified: str = "2026-12-03 12:00:00",
+) -> frappe._dict:
+    """Build an in-memory HD Ticket doc dict for SQLite FTS5 indexing tests."""
+    return frappe._dict(
+        doctype="HD Ticket",
+        name=name,
+        subject=subject,
+        description=description,
+        status=status,
+        priority=priority,
+        agent_group=agent_group,
+        raised_by=raised_by,
+        owner=owner,
+        modified=modified,
+    )
+
+
+class CallbackCollector:
+    """Minimal stand-in for frappe.db.after_commit in standalone unit tests."""
+
+    def __init__(self) -> None:
+        self.callbacks = []
+
+    def add(self, fn) -> None:
+        self.callbacks.append(fn)
+
+    def run(self) -> None:
+        callbacks, self.callbacks = self.callbacks, []
+        for fn in callbacks:
+            fn()
+
+    def reset(self) -> None:
+        self.callbacks = []

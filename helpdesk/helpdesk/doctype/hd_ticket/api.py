@@ -520,10 +520,70 @@ def get_recent_similar_tickets(ticket: str):
         return {"recent_tickets": [], "similar_tickets": []}
 
     recent_tickets = get_recent_tickets(ticket)
-    # Update this with TextBlob or SQLite Vector Search
-    similar_tickets = []
-    # print('\n\n',recent_tickets,'\n\n')
+    similar_tickets = get_similar_tickets(ticket)
     return {"recent_tickets": recent_tickets, "similar_tickets": similar_tickets}
+
+
+def get_similar_tickets(ticket: str) -> list[dict]:
+    """Find top 3 similar tickets via HelpdeskSearch using the ticket subject."""
+    subject = frappe.db.get_value("HD Ticket", ticket, "subject")
+    if not subject or not subject.strip():
+        return []
+
+    from frappe.search.sqlite_search import SQLiteSearchIndexMissingError
+
+    from helpdesk.search_sqlite import HelpdeskSearch
+
+    search = HelpdeskSearch()
+    if not search.index_exists():
+        return []
+
+    try:
+        hits = search.search(
+            subject, title_only=False, filters={"doctype": "HD Ticket"}
+        ).get("results", [])
+    except SQLiteSearchIndexMissingError:
+        return []
+
+    seen: set[str] = set()
+    names: list[str] = []
+    current_ticket = str(ticket)
+
+    def _collect(results: list[dict]) -> None:
+        for hit in results:
+            name = str(hit.get("name") or "")
+            if not name or name == current_ticket or name in seen:
+                continue
+            seen.add(name)
+            names.append(name)
+            if len(names) == 3:
+                break
+
+    _collect(hits)
+    if len(names) < 3:
+        # FTS5 ANDs all query terms; fall back to individual keywords when needed.
+        keywords = [w for w in subject.split() if len(w) >= 4][:5]
+        for word in keywords:
+            if len(names) >= 3:
+                break
+            try:
+                word_hits = search.search(
+                    word, title_only=False, filters={"doctype": "HD Ticket"}
+                ).get("results", [])
+                _collect(word_hits)
+            except SQLiteSearchIndexMissingError:
+                return []
+
+    if not names:
+        return []
+
+    rows = frappe.get_list(
+        "HD Ticket",
+        filters={"name": ["in", names]},
+        fields=["name", "subject", "status", "priority", "creation", "modified"],
+    )
+    by_name = {str(r.name): r for r in rows}
+    return [by_name[n] for n in names if n in by_name]
 
 
 def get_recent_tickets(ticket: str):
