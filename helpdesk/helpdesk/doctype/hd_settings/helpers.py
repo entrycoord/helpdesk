@@ -1,4 +1,5 @@
 import frappe
+from frappe import _
 from frappe.utils import get_datetime
 
 
@@ -8,37 +9,37 @@ def is_email_content_empty(content: str | None) -> bool:
 
 def get_default_email_content(type: str) -> str:
     if type == "share_feedback":
-        return """\
-<p>Hello,</p>
-<p>Thanks for reaching out to us. We’d love your feedback on your recent support experience with ticket #{{ doc.name }}.</p>
-<a href="{{ url }}" class="btn btn-primary">Share Feedback</a>
+        return f"""\
+<p>{_("Hello,")}</p>
+<p>{_("Thanks for reaching out to us. We’d love your feedback on your recent support experience with ticket #{{ doc.name }}.")}</p>
+<a href="{{{{ url }}}}" class="btn btn-primary">{_("Share Feedback")}</a>
 
-<p>Thank you!<br>Support Team</p>"""
+<p>{_("Thank you!")}<br>{_("Support Team")}</p>"""
 
     if type == "acknowledgement":
-        return """\
-<p>Hi,</p>
+        return f"""\
+<p>{_("Hi,")}</p>
 <br />
-<p>Thank you for reaching out to us. We've received your request and created a support ticket.</p>
+<p>{_("Thank you for reaching out to us. We've received your request and created a support ticket.")}</p>
 <p>
-    <strong>Ticket ID:</strong> {{ doc.name }}<br />
-    <strong>Subject:</strong> {{ doc.subject }}<br />
+    <strong>{_("Ticket ID:")}</strong> {{{{ doc.name }}}}<br />
+    <strong>{_("Subject:")}</strong> {{{{ doc.subject }}}}<br />
 </p>
-<p>Our team is reviewing it and will get back to you shortly.</p>
+<p>{_("Our team is reviewing it and will get back to you shortly.")}</p>
 <br />
-<p>Best,<br />Support Team</p>
+<p>{_("Best,")}<br />{_("Support Team")}</p>
 """
 
     if type == "reply_to_agents":
-        return """\
+        return f"""\
 <div>
-  <p>Hello,</p>
-  <p>You have a new reply on the ticket <strong>#{{ doc.name }}</strong>.</p>
-  <p><strong>Subject:</strong> {{ doc.subject }}</p>
-  <p><strong>Raised By:</strong> {{ doc.raised_by }}</p>
-  <p><strong>Priority:</strong> {{ doc.priority }}</p>
+  <p>{_("Hello,")}</p>
+  <p>{_("You have a new reply on the ticket <strong>#{{ doc.name }}</strong>.")}</p>
+  <p><strong>{_("Subject:")}</strong> {{{{ doc.subject }}}}</p>
+  <p><strong>{_("Raised By:")}</strong> {{{{ doc.raised_by }}}}</p>
+  <p><strong>{_("Priority:")}</strong> {{{{ doc.priority }}}}</p>
    <div style="margin-bottom: 10px">
-    <p style="margin-bottom: 20px">Message</p>
+    <p style="margin-bottom: 20px">{_("Message")}</p>
     <div
       style="
         background: #f3f5f8;
@@ -47,26 +48,25 @@ def get_default_email_content(type: str) -> str:
         border: 1px solid #e5e9ee;
       "
     >
-      {{ message }}
+      {{{{ message }}}}
     </div>
   </div>
   <br />
   <p>
-    You can view and respond to this ticket by
-    <a href="{{ ticket_url }}">clicking here</a>.
+    {_('You can view and respond to this ticket by <a href="{{ ticket_url }}">clicking here</a>.')}
   </p>
-  <p>Regards,<br />Support Team</p>
+  <p>{_("Regards,")}<br />{_("Support Team")}</p>
 </div>
 """
 
     if type == "reply_via_agent":
-        return """\
+        return f"""\
 <div>
-  <h2><strong>Ticket #{{ doc.name }}</strong></h2>
-  <h3>You have a new reply on this ticket</h3>
+  <h2><strong>{_("Ticket #{{ doc.name }}")}</strong></h2>
+  <h3>{_("You have a new reply on this ticket")}</h3>
   <br />
   <div style="margin-bottom: 10px">
-    <h3 style="margin-bottom: 20px">Message</h3>
+    <h3 style="margin-bottom: 20px">{_("Message")}</h3>
     <div
       style="
         background: #f3f5f8;
@@ -75,16 +75,16 @@ def get_default_email_content(type: str) -> str:
         border: 1px solid #e5e9ee;
       "
     >
-      {{ message }}
+      {{{{ message }}}}
     </div>
   </div>
-  <p>Please visit the customer portal to reply to this message</p>
+  <p>{_("Please visit the customer portal to reply to this message")}</p>
   <a
     class="btn btn-primary"
-    href="{{ ticket_url }}"
+    href="{{{{ ticket_url }}}}"
     rel="noopener noreferrer"
     target="_blank"
-  >View in Portal</a>
+  >{_("View in Portal")}</a>
   <br />
 </div>
 """

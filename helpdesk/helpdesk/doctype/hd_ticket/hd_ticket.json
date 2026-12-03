@@ -18,6 +18,7 @@
   "cb00",
   "ticket_type",
   "agent_group",
+  "target_date",
   "summary",
   "sb_details",
   "description",
@@ -135,6 +136,13 @@
    "link_filters": "[[\"HD Team\",\"disabled\",\"=\",0]]",
    "options": "HD Team",
    "permlevel": 7
+  },
+  {
+   "fieldname": "target_date",
+   "fieldtype": "Date",
+   "in_standard_filter": 1,
+   "label": "Target Date",
+   "permlevel": 8
   },
   {
    "fieldname": "ticket_split_from",
@@ -510,7 +518,7 @@
  "icon": "fa fa-issue",
  "idx": 61,
  "links": [],
- "modified": "2026-09-30 12:00:00.000000",
+ "modified": "2026-12-03 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Helpdesk",
  "name": "HD Ticket",

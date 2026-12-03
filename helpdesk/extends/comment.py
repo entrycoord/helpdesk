@@ -6,7 +6,10 @@ tickets, so without these they would reach the comments on them too.
 
 import frappe
 from frappe import _
+from frappe.desk.notifications import extract_mentions
+from frappe.utils import cint
 
+from helpdesk.notifications import notify_ticket_comment
 from helpdesk.utils import is_admin, is_agent
 
 MAX_PINNED_COMMENTS = 5
@@ -42,6 +45,38 @@ def validate(doc, method: str | None = None):
             _("A ticket can have at most {0} pinned comments").format(
                 MAX_PINNED_COMMENTS
             )
+        )
+
+
+def after_insert(doc, method: str | None = None):
+    """Notify assigned agents on internal ticket comments unless already mentioned."""
+    if doc.reference_doctype != "HD Ticket" or doc.comment_type != "Comment":
+        return
+    if not cint(
+        frappe.db.get_single_value("HD Settings", "notify_assigned_agents_on_comment")
+    ):
+        return
+
+    ticket = frappe.get_doc("HD Ticket", doc.reference_name)
+    excluded = {u for u in (doc.owner, frappe.session.user) if u}
+    mentioned = set(extract_mentions(doc.content) or []) if doc.content else set()
+
+    recipients: list[str] = []
+    for agent in ticket.get_assigned_agents() or []:
+        user = (
+            agent.get("name")
+            if isinstance(agent, dict)
+            else getattr(agent, "name", agent)
+        )
+        if not user or user in excluded or user in mentioned:
+            continue
+        if not is_agent(user):
+            continue
+        recipients.append(user)
+
+    if recipients:
+        notify_ticket_comment(
+            doc, ticket.name, recipients, author=doc.owner or frappe.session.user
         )
 
 

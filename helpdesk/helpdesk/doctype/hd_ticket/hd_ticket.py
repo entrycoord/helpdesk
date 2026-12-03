@@ -26,7 +26,11 @@ from pypika.functions import Count
 from pypika.queries import Query
 from pypika.terms import Criterion
 
-from helpdesk.consts import SERVER_COMPUTED_FIELDS, WELCOME_TICKET_SUBJECTS
+from helpdesk.consts import (
+    MAINTAINER_ROLE,
+    SERVER_COMPUTED_FIELDS,
+    WELCOME_TICKET_SUBJECTS,
+)
 from helpdesk.helpdesk.doctype.hd_settings.helpers import (
     get_default_email_content,
     is_email_content_empty,
@@ -498,11 +502,33 @@ class HDTicket(Document, CustomerEditController):
 
         apply_tag(self.doctype, self.name, tag, color)
 
+    @staticmethod
+    def _is_active_ticket_agent(user: str) -> bool:
+        if not user or user == "Guest":
+            return False
+        if is_agent(user):
+            return True
+        if MAINTAINER_ROLE in frappe.get_roles(user):
+            active = frappe.db.get_value("HD Agent", user, "is_active")
+            return True if active is None else bool(active)
+        return False
+
     def get_assigned_agents(self):
-        assignees = get_assignees({"doctype": "HD Ticket", "name": self.name})
-        if len(assignees) > 0:
-            names = [assignee.owner for assignee in assignees]
-            return frappe.get_all("HD Agent", filters={"name": ["in", names]})
+        assigned_users = [u for u in self.get_assigned_users() if u and u != "Guest"]
+        if not assigned_users:
+            return []
+        enabled_users = set(
+            frappe.get_all(
+                "User",
+                filters={"name": ["in", assigned_users], "enabled": 1},
+                pluck="name",
+            )
+        )
+        return [
+            frappe._dict(name=user)
+            for user in assigned_users
+            if user in enabled_users and self._is_active_ticket_agent(user)
+        ]
 
     def get_assigned_agent(self):
         # TODO: deprecate this
@@ -882,7 +908,7 @@ class HDTicket(Document, CustomerEditController):
         if not assigned_agents:
             return
 
-        recipients = [a.get("name") for a in self.get_assigned_agents()]
+        recipients = [a.get("name") for a in assigned_agents]
 
         email_content = frappe.db.get_single_value(
             "HD Settings", "reply_email_to_agent_content"

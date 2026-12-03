@@ -30,6 +30,7 @@
   "column_break_kegb",
   "comments_section",
   "enable_comment_reactions",
+  "notify_assigned_agents_on_comment",
   "ticket_restrictions_section",
   "allow_anyone_to_create_tickets",
   "auto_update_status",
@@ -378,6 +379,13 @@
    "label": "Enable comment reactions"
   },
   {
+   "default": "1",
+   "description": "Notify assigned agents when an internal comment is added to a ticket",
+   "fieldname": "notify_assigned_agents_on_comment",
+   "fieldtype": "Check",
+   "label": "Notify assigned agents on internal comments"
+  },
+  {
    "depends_on": "eval:doc.enable_email_ticket_feedback",
    "fieldname": "send_email_feedback_on_status",
    "fieldtype": "Link",
@@ -657,7 +665,7 @@
  "grid_page_length": 50,
  "issingle": 1,
  "links": [],
- "modified": "2026-11-13 13:00:00.000000",
+ "modified": "2026-12-03 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Helpdesk",
  "name": "HD Settings",

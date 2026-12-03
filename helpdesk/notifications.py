@@ -134,3 +134,27 @@ def notify_ticket_reopened(
             "app": HELPDESK_APP,
         },
     )
+
+
+def notify_ticket_comment(
+    comment, ticket: str, agents: list[str], author: str | None = None
+) -> None:
+    """Notify assigned agents about a new internal ticket comment."""
+    if not agents:
+        return
+    author = author or comment.owner or frappe.session.user
+    enqueue_create_notification(
+        agents,
+        {
+            "type": "Alert",
+            "document_type": "HD Ticket",
+            "document_name": ticket,
+            "source_doctype": "Comment",
+            "source_name": comment.name,
+            "subject": _("{0} commented on ticket #{1}").format(
+                get_fullname(author), ticket
+            ),
+            "from_user": author,
+            "app": HELPDESK_APP,
+        },
+    )

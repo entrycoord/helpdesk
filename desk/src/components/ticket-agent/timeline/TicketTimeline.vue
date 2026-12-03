@@ -107,6 +107,7 @@ const VERSION_FIELDS = [
   "agent_group",
   "ticket_type",
   "sla",
+  "target_date",
 ];
 
 // one key for every tab: the composable caches resources per visibleTypes, so

@@ -45,7 +45,7 @@ CUSTOMER_ALWAYS_WRITABLE_FIELDS = (
 )
 
 # shown on the agent details tab from meta, whether or not the template lists them
-CORE_TICKET_FIELDS = ("priority", "ticket_type", "customer", "agent_group")
+CORE_TICKET_FIELDS = ("priority", "ticket_type", "customer", "agent_group", "target_date")
 
 # Subject of the sample ticket created on install. Code that has to skip it
 # (first-ticket onboarding step, telemetry) matches against

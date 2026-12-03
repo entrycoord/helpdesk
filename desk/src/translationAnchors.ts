@@ -31,6 +31,7 @@ export function translationAnchors(): string[] {
     __("Feedback (Option)"),
     __("Feedback (Extra)"),
     __("Ticket Type"),
+    __("Target Date"),
     __("Ticket Split From"),
     __("Template"),
     __("SLA"),

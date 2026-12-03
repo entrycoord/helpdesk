@@ -1,3 +1,4 @@
+import json
 from collections import Counter
 
 import frappe
@@ -9,6 +10,106 @@ from frappe.utils import get_user_info_for_avatar
 from helpdesk.helpdesk.doctype.hd_article.hd_article import (
     can_access_internal_articles,
 )
+
+RESTORABLE_ARTICLE_FIELDS = frozenset({"title", "content", "category", "visibility"})
+
+
+def _parse_version_changes(data: str | None) -> list[dict]:
+    if not data:
+        return []
+    try:
+        parsed = json.loads(data)
+    except (TypeError, ValueError):
+        return []
+    changed = parsed.get("changed") if isinstance(parsed, dict) else []
+    if not isinstance(changed, list):
+        return []
+    return [
+        {"field": entry[0], "old": entry[1], "new": entry[2]}
+        for entry in changed
+        if isinstance(entry, (list, tuple)) and len(entry) >= 3
+    ]
+
+
+def _resolve_restorable_field_value(field: str, value):
+    if field == "category":
+        if not value:
+            return True, None
+        if frappe.db.exists("HD Article Category", value):
+            return True, value
+        resolved = frappe.db.get_value(
+            "HD Article Category", {"category_name": value}, "name"
+        )
+        return (True, resolved) if resolved else (False, None)
+    if field == "visibility":
+        allowed = ("Public", "Internal")
+        if value in allowed:
+            return True, value
+        translated = {_(opt): opt for opt in allowed}
+        return (True, translated[value]) if value in translated else (False, None)
+    if field == "title":
+        return (True, value) if value else (False, None)
+    if field == "content":
+        return True, value or ""
+    return False, None
+
+
+@frappe.whitelist()
+def get_article_versions(name: str) -> list[dict]:
+    if not can_access_internal_articles():
+        frappe.throw(_("Access denied"), frappe.PermissionError)
+    doc = _get_readable_article(name)
+    rows = frappe.get_all(
+        "Version",
+        filters={"ref_doctype": "HD Article", "docname": doc.name},
+        fields=["name", "owner", "creation", "data"],
+        order_by="creation desc",
+        limit_page_length=50,
+    )
+    return [
+        {
+            "name": row.name,
+            "owner": get_user_info_for_avatar(row.owner),
+            "creation": row.creation,
+            "changes": _parse_version_changes(row.data),
+        }
+        for row in rows
+    ]
+
+
+@frappe.whitelist()
+def restore_article_version(name: str, version_name: str) -> dict:
+    if not can_access_internal_articles():
+        frappe.throw(_("Access denied"), frappe.PermissionError)
+    doc = frappe.get_doc("HD Article", name)
+    doc.check_permission("write")
+
+    version = frappe.get_doc("Version", version_name)
+    if version.ref_doctype != "HD Article" or version.docname != doc.name:
+        frappe.throw(
+            _("Version does not belong to this article"), frappe.ValidationError
+        )
+
+    changes = _parse_version_changes(version.data)
+    restored_fields: list[str] = []
+    for entry in changes:
+        field = entry["field"]
+        if field not in RESTORABLE_ARTICLE_FIELDS:
+            continue
+        ok, resolved = _resolve_restorable_field_value(field, entry["old"])
+        if not ok:
+            continue
+        setattr(doc, field, resolved)
+        if field not in restored_fields:
+            restored_fields.append(field)
+
+    doc.status = "Draft"
+    doc.save()
+    return {
+        "name": doc.name,
+        "status": doc.status,
+        "restored_fields": restored_fields,
+    }
 
 
 def _get_readable_article(name: str):

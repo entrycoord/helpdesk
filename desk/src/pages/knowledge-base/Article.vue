@@ -274,6 +274,92 @@
       v-model="showCategoryModal"
       @create="handleCategoryCreate"
     />
+    <Dialog
+      v-if="!isCustomerPortal"
+      v-model:open="showHistoryDialog"
+      :title="__('History')"
+      size="xl"
+    >
+      <template #default>
+        <div
+          v-if="articleVersions.loading"
+          class="flex items-center justify-center py-8"
+        >
+          <LoadingIndicator class="size-6" />
+        </div>
+        <div
+          v-else-if="!articleVersions.data?.length"
+          class="py-8 text-center text-p-sm text-ink-gray-5"
+        >
+          {{ __("No version history found.") }}
+        </div>
+        <div v-else class="flex max-h-[60vh] flex-col gap-3 overflow-y-auto">
+          <div
+            v-for="ver in articleVersions.data"
+            :key="ver.name"
+            class="flex flex-col gap-2 rounded-lg border border-outline-gray-2 bg-surface-white p-3"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <Avatar
+                  :image="ver.owner?.image"
+                  :label="ver.owner?.name || ''"
+                  size="sm"
+                />
+                <span class="text-sm font-medium text-ink-gray-9">
+                  {{ ver.owner?.name }}
+                </span>
+                <span class="text-xs text-ink-gray-5">
+                  {{ dayjsLocal(ver.creation).format("MMM D, YYYY h:mm A") }}
+                </span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <template v-if="confirmRestoreVersion === ver.name">
+                  <Button
+                    size="sm"
+                    variant="solid"
+                    :loading="restoreVersion.loading"
+                    :label="__('Confirm Restore')"
+                    @click="handleRestoreVersion(ver.name)"
+                  />
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    :label="__('Cancel')"
+                    @click="confirmRestoreVersion = null"
+                  />
+                </template>
+                <Button
+                  v-else-if="hasRestorableChanges(ver.changes)"
+                  size="sm"
+                  variant="outline"
+                  :label="__('Restore to Draft')"
+                  @click="confirmRestoreVersion = ver.name"
+                />
+              </div>
+            </div>
+            <div v-if="ver.changes?.length" class="flex flex-col gap-1.5">
+              <div
+                v-for="(change, idx) in ver.changes"
+                :key="`${ver.name}-${idx}`"
+                class="flex flex-wrap items-baseline gap-2 rounded bg-surface-gray-1 px-2.5 py-1.5 text-xs text-ink-gray-7"
+              >
+                <Badge variant="subtle" theme="gray" size="sm">
+                  {{ versionFieldLabel(change.field) }}
+                </Badge>
+                <span class="truncate text-ink-gray-5">
+                  {{ formatVersionPreview(change.field, change.old) }}
+                </span>
+                <span class="text-ink-gray-4">→</span>
+                <span class="truncate text-ink-gray-8">
+                  {{ formatVersionPreview(change.field, change.new) }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </template>
+    </Dialog>
   </div>
 </template>
 
@@ -316,6 +402,7 @@ import {
   createResource,
   dayjsLocal,
   debounce,
+  Dialog,
   Dropdown,
   LoadingIndicator,
   Select,
@@ -323,6 +410,7 @@ import {
   usePageMeta,
 } from "frappe-ui";
 import LucideGlobe from "~icons/lucide/globe";
+import LucideHistory from "~icons/lucide/history";
 import LucideLock from "~icons/lucide/lock";
 import {
   Editor,
@@ -672,6 +760,63 @@ const editorScrollClass = computed(
 );
 
 const isConfirmingDeleteArticle = ref(false);
+const showHistoryDialog = ref(false);
+const confirmRestoreVersion = ref<string | null>(null);
+const RESTORABLE_FIELDS = new Set(["title", "content", "category", "visibility"]);
+
+const articleVersions = createResource({
+  url: "helpdesk.api.knowledge_base.get_article_versions",
+  makeParams: () => ({ name: props.articleId }),
+  auto: false,
+});
+
+const restoreVersion = createResource({
+  url: "helpdesk.api.knowledge_base.restore_article_version",
+  onSuccess: () => {
+    showHistoryDialog.value = false;
+    confirmRestoreVersion.value = null;
+    toast.success(__("Article restored to Draft."));
+    article.reload();
+  },
+  onError: (err: Error) => {
+    toast.error(err?.messages?.[0] || err.message || __("Failed to restore article."));
+  },
+});
+
+function openHistoryDialog() {
+  confirmRestoreVersion.value = null;
+  showHistoryDialog.value = true;
+  articleVersions.fetch();
+}
+
+function handleRestoreVersion(versionName: string) {
+  restoreVersion.submit({ name: props.articleId, version_name: versionName });
+}
+
+function hasRestorableChanges(changes: Array<{ field: string }>) {
+  return (changes || []).some((c) => RESTORABLE_FIELDS.has(c.field));
+}
+
+function versionFieldLabel(field: string) {
+  const labels: Record<string, string> = {
+    title: __("Title"),
+    content: __("Content"),
+    category: __("Category"),
+    visibility: __("Visibility"),
+    status: __("Status"),
+  };
+  return labels[field] || field;
+}
+
+function formatVersionPreview(field: string, value: unknown) {
+  if (value === null || value === undefined || value === "") return __("(empty)");
+  let text = String(value);
+  if (field === "content") {
+    const doc = new DOMParser().parseFromString(text, "text/html");
+    text = (doc.body.textContent || "").replace(/\s+/g, " ").trim();
+  }
+  return text.length > 100 ? `${text.slice(0, 100)}…` : text || __("(empty)");
+}
 
 const articleActions = computed(() => [
   {
@@ -680,6 +825,11 @@ const articleActions = computed(() => [
     onClick: () => {
       handleEditMode();
     },
+  },
+  {
+    label: __("History"),
+    icon: LucideHistory,
+    onClick: openHistoryDialog,
   },
 
   ...(categories.data && categories.data > 1
