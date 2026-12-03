@@ -9,6 +9,30 @@ import {
   importFrappeUIPlugin,
 } from "./vite-helpers";
 
+// Renders the `helpdesk_head_stylesheets` hook hrefs (see www/helpdesk/index.py).
+// Runs after Vite injected the app CSS link, so the links come last in <head>
+// and win ties over the app styles. Build only: the dev server has no Jinja.
+function headStylesheets() {
+  return {
+    name: "helpdesk-head-stylesheets",
+    transformIndexHtml: {
+      order: "post",
+      handler(html, context) {
+        if (context.server) return html;
+        const end = html.lastIndexOf("</head>");
+        if (end === -1) {
+          throw new Error("helpdesk-head-stylesheets: no </head> in index.html");
+        }
+        return (
+          html.slice(0, end) +
+          `{% for href in head_stylesheets or [] %}<link rel="stylesheet" href="{{ href | e }}">{% endfor %}` +
+          html.slice(end)
+        );
+      },
+    },
+  };
+}
+
 export default defineConfig(async ({ mode }) => {
   const { useLocalFrappeUI, localFrappeUIAliases } = getLocalFrappeUIDevConfig({
     mode,
@@ -43,6 +67,7 @@ export default defineConfig(async ({ mode }) => {
         },
       }),
       frameworkUI(),
+      headStylesheets(),
 
       vue(),
       vueJsx(),

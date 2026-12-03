@@ -1133,3 +1133,34 @@ class CallbackCollector:
 
     def reset(self) -> None:
         self.callbacks = []
+
+
+def head_stylesheets_theme() -> list[str]:
+    """Stub `helpdesk_head_stylesheets` hook returning valid and invalid hrefs."""
+    return [
+        "/api/method/example.theme?v=1",
+        "https://cdn.example.com/theme.css",
+        "/api/method/example.theme?v=1",
+        "https://",
+        "//evil.example.com/x.css",
+        "http://insecure.example.com/x.css",
+        "javascript:alert(1)",
+        '/x.css" onload="alert(1)',
+        "",
+        None,
+    ]
+
+
+def head_stylesheets_second() -> list[str]:
+    """Stub `helpdesk_head_stylesheets` hook returning one extra href."""
+    return ["/assets/example/second.css"]
+
+
+def head_stylesheets_broken() -> list[str]:
+    """Stub `helpdesk_head_stylesheets` hook that always raises."""
+    raise RuntimeError("broken hook")
+
+
+def head_stylesheets_wrong_type() -> str:
+    """Stub `helpdesk_head_stylesheets` hook returning a string, not a list."""
+    return "/not-a-list.css"

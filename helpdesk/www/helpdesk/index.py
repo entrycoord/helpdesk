@@ -11,6 +11,7 @@ no_cache = 1
 def get_context(context):
     frappe.db.commit()  # nosemgrep
     context.boot = get_boot()
+    context.head_stylesheets = get_head_stylesheets()
     return context
 
 
@@ -48,3 +49,37 @@ def get_boot():
 
 def get_default_route():
     return "/helpdesk"
+
+
+def get_head_stylesheets() -> list[str]:
+    """Collect stylesheet hrefs from the `helpdesk_head_stylesheets` hook.
+
+    Each hook entry is a dotted path to a callable returning a list of hrefs.
+    A broken entry is logged and skipped, so it can never break the page.
+    Only site-relative ("/x") and "https://<host>" hrefs are kept, in first-seen order.
+    """
+    hrefs: list[str] = []
+    for path in frappe.get_hooks("helpdesk_head_stylesheets") or []:
+        try:
+            result = frappe.get_attr(path)()
+            if not isinstance(result, (list, tuple)):
+                raise TypeError(
+                    f"{path} returned {type(result).__name__}, expected list"
+                )
+            for href in result:
+                if is_allowed_stylesheet_href(href) and href not in hrefs:
+                    hrefs.append(href)
+        except Exception:
+            try:
+                frappe.log_error(title=f"Helpdesk head stylesheet hook failed: {path}")
+            except Exception:
+                pass  # logging must not break the page load either
+    return hrefs
+
+
+def is_allowed_stylesheet_href(href) -> bool:
+    if not isinstance(href, str) or any(c.isspace() or c in "\"'<>\\" for c in href):
+        return False
+    if href.startswith("https://"):
+        return len(href) > len("https://")  # a bare scheme has no host
+    return href.startswith("/") and not href.startswith("//")
