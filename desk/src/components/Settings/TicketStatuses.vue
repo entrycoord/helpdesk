@@ -2,7 +2,7 @@
   <SettingsLayoutBase
     :title="__('Ticket Statuses')"
     :description="
-      __('Configure ticket statuses, their SLA categories, and display order.')
+      __('Configure ticket statuses, their SLA phases, and display order.')
     "
   >
     <template #header-actions>
@@ -45,7 +45,14 @@
             class="grid grid-cols-12 items-center gap-3 text-sm text-ink-gray-5"
           >
             <div class="col-span-5 ms-2">{{ __("Status") }}</div>
-            <div class="col-span-3">{{ __("Category") }}</div>
+            <div class="col-span-3 flex items-center gap-1">
+              <span>{{ __("SLA Phase") }}</span>
+              <Tooltip :text="slaPhaseTooltip" side="top">
+                <LucideInfo
+                  class="size-3.5 text-ink-gray-5 cursor-help shrink-0"
+                />
+              </Tooltip>
+            </div>
             <div class="col-span-1">{{ __("Order") }}</div>
             <div class="col-span-2">{{ __("Color") }}</div>
             <div class="col-span-1" />
@@ -74,7 +81,7 @@
               </div>
               <div class="col-span-3">
                 <Badge
-                  :label="__(status.category)"
+                  :label="slaPhaseLabel(status.category)"
                   variant="subtle"
                   theme="gray"
                 />
@@ -139,14 +146,23 @@
           {{ __("Only Color and Order can be modified for the Closed status.") }}
         </p>
 
-        <FormControl
-          v-model="form.category"
-          type="select"
-          :label="__('Category')"
-          :options="categoryOptions"
-          :disabled="isClosedStatus"
-          required
-        />
+        <div class="flex flex-col gap-1.5">
+          <div class="flex items-center gap-1 text-xs text-ink-gray-6">
+            <span>{{ __("SLA Phase") }}</span>
+            <Tooltip :text="slaPhaseTooltip" side="top">
+              <LucideInfo
+                class="size-3.5 text-ink-gray-5 cursor-help shrink-0"
+              />
+            </Tooltip>
+          </div>
+          <FormControl
+            v-model="form.category"
+            type="select"
+            :options="categoryOptions"
+            :disabled="isClosedStatus"
+            required
+          />
+        </div>
 
         <div class="grid grid-cols-2 gap-4">
           <FormControl
@@ -228,10 +244,12 @@ import {
   FormControl,
   LoadingIndicator,
   Switch,
+  Tooltip,
   toast,
 } from "frappe-ui";
 import { computed, reactive, ref } from "vue";
 import LucideCircleDot from "~icons/lucide/circle-dot";
+import LucideInfo from "~icons/lucide/info";
 import LucidePencil from "~icons/lucide/pencil";
 import LucidePlus from "~icons/lucide/plus";
 
@@ -270,10 +288,23 @@ const statuses = createListResource<HDTicketStatus>({
   auto: true,
 });
 
+const slaPhaseTooltip = computed(() =>
+  __(
+    "Fixed system phases that control the SLA timer: Active (timer running), Paused (timer paused), Completed (stops the SLA timer)."
+  )
+);
+
+function slaPhaseLabel(category: string): string {
+  if (category === "Open") return __("Active", null, "sla_phase");
+  if (category === "Paused") return __("Paused", null, "sla_phase");
+  if (category === "Resolved") return __("Completed", null, "sla_phase");
+  return __(category);
+}
+
 const categoryOptions = computed(() => [
-  { label: __("Open"), value: "Open" },
-  { label: __("Paused"), value: "Paused" },
-  { label: __("Resolved"), value: "Resolved" },
+  { label: slaPhaseLabel("Open"), value: "Open" },
+  { label: slaPhaseLabel("Paused"), value: "Paused" },
+  { label: slaPhaseLabel("Resolved"), value: "Resolved" },
 ]);
 
 const colorOptions = computed(() => [
@@ -388,7 +419,7 @@ function saveStatus() {
     return;
   }
   if (!form.category) {
-    formError.value = __("Category is required.");
+    formError.value = __("SLA Phase is required.");
     return;
   }
   if (!isClosedStatus.value && form.different_view && !form.label_customer.trim()) {
