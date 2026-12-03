@@ -327,12 +327,17 @@ const ticketTypeList = createListResource({
 
 const autoUpdateTicketStatusList = computed(() => {
   return (
-    statuses.data?.map((s: HDTicketStatus) => {
-      return {
-        label: s.label_agent,
-        value: s.label_agent,
-      };
-    }) || []
+    statuses.data
+      ?.filter(
+        (s: HDTicketStatus) =>
+          s.enabled || s.label_agent === settingsData.value.updateStatusTo
+      )
+      ?.map((s: HDTicketStatus) => {
+        return {
+          label: s.label_agent,
+          value: s.label_agent,
+        };
+      }) || []
   );
 });
 
@@ -341,7 +346,9 @@ const autoCloseTicketStatusList = computed(() => {
     statuses.data
       ?.filter(
         (s: HDTicketStatus) =>
-          s.category === "Resolved" || s.category === "Paused"
+          ((s.category === "Resolved" || s.category === "Paused") &&
+            s.enabled) ||
+          s.label_agent === settingsData.value.autoCloseStatus
       )
       ?.map((s: HDTicketStatus) => {
         return {

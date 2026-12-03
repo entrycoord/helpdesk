@@ -35,6 +35,7 @@
    "label": "Label",
    "read_only_depends_on": "eval:doc.name==\"Closed\";",
    "reqd": 1,
+   "translatable": 1,
    "unique": 1
   },
   {
@@ -50,7 +51,8 @@
    "fieldname": "label_customer",
    "fieldtype": "Data",
    "label": "Label (customer view)",
-   "mandatory_depends_on": "eval:doc.different_view"
+   "mandatory_depends_on": "eval:doc.different_view",
+   "translatable": 1
   },
   {
    "description": "Open: SLA continues. <br>\nPaused: SLA is paused. <br>\nResolved: SLA timer stops.",
@@ -87,7 +89,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-06-26 18:18:39.871707",
+ "modified": "2026-12-03 14:45:00.000000",
  "modified_by": "Administrator",
  "module": "Helpdesk",
  "name": "HD Ticket Status",
@@ -142,5 +144,6 @@
  "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "translated_doctype": 1
 }

@@ -46,7 +46,7 @@
             :key="option.value"
             :value="option.value"
           >
-            {{ __(option.label) }}
+            {{ option.label }}
           </option>
         </select>
       </div>

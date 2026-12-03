@@ -19,13 +19,9 @@ import {
   ERPNextSettingsIcon,
   FieldDependencyIcon,
   PhoneIcon,
-} from "@/components/icons";
-import ERPNextIntegrationSettings from "@/components/erpnext-integration/ERPNextIntegrationSettings.vue";
-import {
-  FieldDependencyIcon,
-  PhoneIcon,
   SlidersIcon,
 } from "@/components/icons";
+import ERPNextIntegrationSettings from "@/components/erpnext-integration/ERPNextIntegrationSettings.vue";
 import TelephonyPage from "./Telephony/TelephonyPage.vue";
 import { EmailNotifications } from "./EmailNotifications";
 import { __ } from "@/translation";
@@ -39,6 +35,8 @@ import ProfilePage from "./Profile/ProfilePage.vue";
 import Preferences from "./Preferences/Preferences.vue";
 import IssueReport from "./IssueReport/IssueReport.vue";
 import LucideBug from "~icons/lucide/bug";
+import TicketStatuses from "./TicketStatuses.vue";
+import LucideCircleDot from "~icons/lucide/circle-dot";
 
 export const showSettingsModal = ref(false);
 
@@ -108,6 +106,12 @@ export const tabs = computed(() => {
           label: __("Teams"),
           icon: markRaw(LucideUsers),
           component: markRaw(TeamsConfig),
+          condition: () => auth.isAdmin || auth.isManager,
+        },
+        {
+          label: __("Ticket Statuses"),
+          icon: markRaw(LucideCircleDot),
+          component: markRaw(TicketStatuses),
           condition: () => auth.isAdmin || auth.isManager,
         },
         {
@@ -194,6 +198,7 @@ type TabName =
   | "Agents"
   | "Invite Agents"
   | "Teams"
+  | "Ticket Statuses"
   | "SLA Policies"
   | "Business Holidays"
   | "Assignment Rules"

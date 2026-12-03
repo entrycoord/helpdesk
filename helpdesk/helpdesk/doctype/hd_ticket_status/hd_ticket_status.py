@@ -7,23 +7,33 @@ from frappe.model.document import Document
 
 
 class HDTicketStatus(Document):
+    CLOSED_PROTECTED_FIELDS = (
+        "enabled",
+        "category",
+        "different_view",
+        "label_customer",
+        "label_agent",
+    )
+
     def before_rename(self, old, new, merge=False):
-        if old == "Closed":
-            frappe.throw(_("The 'Closed' status cannot be renamed."))
+        self.prevent_closed_rename(old)
 
     def validate(self):
         self.validate_closed_status_change()
         self.validate_required_categories()
         self.validate_disabling_status()
 
+    def prevent_closed_rename(self, old):
+        if old == "Closed":
+            frappe.throw(_("The 'Closed' status cannot be renamed."))
+
     def validate_closed_status_change(self):
         if self.is_new():
             return
-        old_name = (
-            self.get_doc_before_save().name if self.get_doc_before_save() else None
-        )
-        if old_name == "Closed" and not (
-            self.has_value_changed("order") or self.has_value_changed("color")
+        doc_before_save = self.get_doc_before_save()
+        old_name = doc_before_save.name if doc_before_save else None
+        if old_name == "Closed" and any(
+            self.has_value_changed(field) for field in self.CLOSED_PROTECTED_FIELDS
         ):
             frappe.throw(
                 _(
@@ -32,33 +42,30 @@ class HDTicketStatus(Document):
             )
 
     def validate_required_categories(self):
-        if self.is_new():
+        if self.is_new() or not self.has_value_changed("category"):
             return
-        if not self.has_value_changed("category"):
+        doc_before_save = self.get_doc_before_save()
+        old_category = doc_before_save.category if doc_before_save else None
+        if not old_category or old_category == self.category:
             return
-        old_category = (
-            self.get_doc_before_save().category if self.get_doc_before_save() else None
+
+        # Keep at least one status in the previous category
+        count = frappe.db.count(
+            "HD Ticket Status",
+            {"category": old_category, "name": ["!=", self.name]},
         )
-
-        if not old_category:
-            return
-
-        # If category is being changed, check if we're removing the last status of a required category
-        if old_category != self.category:
-            count = frappe.db.count(
-                "HD Ticket Status",
-                {"category": old_category, "name": ["!=", self.name]},
+        if count == 0:
+            frappe.throw(
+                _(
+                    "At least one ticket status with category '{0}' must exist in the system."
+                ).format(old_category)
             )
 
-            if count == 0:
-                frappe.throw(
-                    _(
-                        f"At least one ticket status with category '{old_category}' must exist in the system."
-                    )
-                )
+        if old_category == "Open":
+            self.validate_not_linked_as_default_or_reopen("change_category")
 
     def validate_disabling_status(self):
-        if self.is_new() or self.enabled:
+        if self.is_new() or self.enabled or not self.has_value_changed("enabled"):
             return
         count = frappe.db.count(
             "HD Ticket Status",
@@ -74,8 +81,9 @@ class HDTicketStatus(Document):
                     "At least one enabled status for <u>{0}</u> category must be enabled."
                 ).format(self.category)
             )
+        self.validate_not_linked_as_default_or_reopen("disable")
 
-        # check in HD Service Level Agreement if this status is used as default or reopen status
+    def validate_not_linked_as_default_or_reopen(self, action):
         sla_default_status = frappe.db.exists(
             "HD Service Level Agreement",
             {"default_ticket_status": self.name},
@@ -85,36 +93,57 @@ class HDTicketStatus(Document):
             {"ticket_reopen_status": self.name},
         )
         if sla_default_status or sla_reopen_status:
-            message = _(
-                "Cannot disable this status as it is linked in the following SLAs:<br><br>"
+            message = (
+                _(
+                    "Cannot disable this status as it is linked in the following SLAs:<br><br>"
+                )
+                if action == "disable"
+                else _(
+                    "Cannot change category from 'Open' as this status is linked in the following SLAs:<br><br>"
+                )
             )
             if sla_default_status:
                 message += _("- {0} as Default Status<br>").format(sla_default_status)
             if sla_reopen_status:
                 message += _("- {0} as Reopen Status<br>").format(sla_reopen_status)
-            message += _(
-                "<br>Please update the SLA(s) to use a different status before disabling this status."
+            message += (
+                _(
+                    "<br>Please update the SLA(s) to use a different status before disabling this status."
+                )
+                if action == "disable"
+                else _(
+                    "<br>Please update the SLA(s) to use a different status before changing this status category."
+                )
             )
             frappe.throw(message)
 
-        # check in HD Settings if this status is used as default or reopen status
         settings_default_status = frappe.db.get_single_value(
             "HD Settings", "default_ticket_status"
         )
-
         settings_reopen_status = frappe.db.get_single_value(
             "HD Settings", "ticket_reopen_status"
         )
-
         if self.name in [settings_default_status, settings_reopen_status]:
-            message = _(
-                "Cannot disable this status as it is linked in HD Settings:<br><br>"
+            message = (
+                _(
+                    "Cannot disable this status as it is linked in HD Settings:<br><br>"
+                )
+                if action == "disable"
+                else _(
+                    "Cannot change category from 'Open' as this status is linked in HD Settings:<br><br>"
+                )
             )
             if self.name == settings_default_status:
                 message += _("- Default Ticket Status<br>")
             if self.name == settings_reopen_status:
                 message += _("- Ticket Reopen Status<br>")
-            message += _(
-                "<br>Please update HD Settings to use a different status before disabling this status."
+            message += (
+                _(
+                    "<br>Please update HD Settings to use a different status before disabling this status."
+                )
+                if action == "disable"
+                else _(
+                    "<br>Please update HD Settings to use a different status before changing this status category."
+                )
             )
             frappe.throw(message)

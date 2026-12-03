@@ -32,7 +32,9 @@ function searchSubtitle(item: SearchItem): string {
     return __("Article");
   }
   const ticketId = ticketIdOf(item);
-  return [item.status, ticketId && `#${ticketId}`].filter(Boolean).join(" · ");
+  return [item.status && __(item.status), ticketId && `#${ticketId}`]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 function ticketIdOf(item: SearchItem): string {
