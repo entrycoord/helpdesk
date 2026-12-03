@@ -357,6 +357,7 @@ export interface Article {
   article_image: string | null;
   _user_tags: string | null;
   status: string;
+  visibility?: string;
   creation: string;
   content: string;
   modified: string;

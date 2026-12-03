@@ -9,6 +9,7 @@
  "field_order": [
   "title",
   "status",
+  "visibility",
   "published_on",
   "views",
   "column_break_7",
@@ -75,6 +76,16 @@
    "options": "Published\nDraft\nArchived"
   },
   {
+   "default": "Public",
+   "fieldname": "visibility",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Visibility",
+   "options": "Public\nInternal",
+   "reqd": 1
+  },
+  {
    "fieldname": "title_slug",
    "fieldtype": "Data",
    "is_virtual": 1,
@@ -89,8 +100,7 @@
   }
  ],
  "links": [],
- "make_attachments_public": 1,
- "modified": "2026-06-28 13:55:21.075010",
+ "modified": "2026-12-03 14:30:00.000000",
  "modified_by": "Administrator",
  "module": "Helpdesk",
  "name": "HD Article",
@@ -122,13 +132,28 @@
    "write": 1
   },
   {
+   "create": 1,
+   "delete": 1,
    "email": 1,
    "export": 1,
    "print": 1,
    "read": 1,
    "report": 1,
-   "role": "HD Customer",
-   "share": 1
+   "role": "Agent Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Helpdesk Maintainer",
+   "share": 1,
+   "write": 1
   },
   {
    "email": 1,
@@ -136,8 +161,15 @@
    "print": 1,
    "read": 1,
    "report": 1,
-   "role": "HD Customer Manager",
-   "share": 1
+   "role": "HD Customer"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HD Customer Manager"
   }
  ],
  "row_format": "Dynamic",

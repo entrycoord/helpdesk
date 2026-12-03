@@ -74,6 +74,7 @@ import { __ } from "@/translation";
 import { useRouter } from "vue-router";
 import LucideMerge from "~icons/lucide/merge";
 import LucideBookOpen from "~icons/lucide/book-open";
+import LucideLock from "~icons/lucide/lock";
 
 const router = useRouter();
 const { $dialog } = globalStore();
@@ -413,6 +414,25 @@ const options = computed(() => {
           return h(Badge, {
             ...statusMap[item],
           });
+        },
+      },
+      visibility: {
+        custom: ({ item }) => {
+          const val = item || "Public";
+          return val === "Internal"
+            ? h(
+                Badge,
+                {
+                  theme: "gray",
+                  variant: "subtle",
+                },
+                {
+                  prefix: () =>
+                    h(LucideLock, { class: "size-3 text-ink-gray-6" }),
+                  default: () => __("Internal"),
+                }
+              )
+            : h("span", { class: "text-sm text-ink-gray-5" }, __("Public"));
         },
       },
     },

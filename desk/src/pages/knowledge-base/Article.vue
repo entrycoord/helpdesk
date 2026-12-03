@@ -11,6 +11,17 @@
             size="md"
             >{{ __(article.data?.status) }}</Badge
           >
+          <Badge
+            v-if="!article.loading && article.data?.visibility === 'Internal'"
+            variant="subtle"
+            theme="gray"
+            size="md"
+          >
+            <template #prefix>
+              <LucideLock class="size-3 text-ink-gray-6" />
+            </template>
+            {{ __("Internal") }}
+          </Badge>
         </div>
       </template>
       <template #right-header v-if="!isCustomerPortal">
@@ -141,7 +152,21 @@
                     </template>
                   </Button>
                 </Dropdown>
-                <div class="flex gap-2" v-if="editable">
+                <div class="flex items-center gap-2" v-if="editable">
+                  <Select
+                    v-if="!isCustomerPortal"
+                    v-model="visibility"
+                    :options="visibilityOptions"
+                    :aria-label="__('Visibility')"
+                    class="w-32"
+                  >
+                    <template #prefix>
+                      <component
+                        :is="visibility === 'Internal' ? LucideLock : LucideGlobe"
+                        class="size-3.5 text-ink-gray-6"
+                      />
+                    </template>
+                  </Select>
                   <DiscardButton
                     :disabled="!isDirty"
                     :hide-dialog="!isDirty"
@@ -169,7 +194,7 @@
           :editable="editable"
           :upload-function="
             (file: any, options: any) =>
-              uploadFunction(file, 'HD Article', articleId, false, options)
+              uploadFunction(file, 'HD Article', articleId, true, options)
           "
           @change="(event:string) => { content = event; }"
           :placeholder="__('Write your article here...')"
@@ -293,9 +318,12 @@ import {
   debounce,
   Dropdown,
   LoadingIndicator,
+  Select,
   toast,
   usePageMeta,
 } from "frappe-ui";
+import LucideGlobe from "~icons/lucide/globe";
+import LucideLock from "~icons/lucide/lock";
 import {
   Editor,
   EditorContent,
@@ -366,7 +394,13 @@ const dislikes = ref(0);
 const views = ref(0);
 const content = ref("");
 const title = ref("");
+const visibility = ref<string>("Public");
 const feedback = ref<FeedbackAction>();
+
+const visibilityOptions = computed(() => [
+  { label: __("Public"), value: "Public" },
+  { label: __("Internal"), value: "Internal" },
+]);
 
 const titleRef = ref(null);
 watch(
@@ -397,6 +431,7 @@ const article: Resource<Article> = createResource({
   onSuccess: (data: Article) => {
     content.value = data.content;
     title.value = data.title;
+    visibility.value = data.visibility || "Public";
     feedback.value = data.feedback;
     if (isCustomerPortal.value) {
       capture("article_viewed", {
@@ -498,6 +533,7 @@ function handleDiscard() {
   isDirty.value = false;
   title.value = article.data.title;
   content.value = article.data.content;
+  visibility.value = article.data?.visibility || "Public";
   const original = addLinksToHeadings(article.data.content);
   textEditorContentWithIDs.value = null;
   nextTick(() => {
@@ -542,6 +578,7 @@ function handleArticleUpdate() {
       fieldname: {
         content: content.value,
         title: title.value,
+        visibility: visibility.value,
       },
     },
     {
@@ -618,10 +655,15 @@ watch(
   }
 );
 
-watch([() => content.value, () => title.value], ([newContent, newTitle]) => {
-  isDirty.value =
-    newContent !== article.data.content || newTitle !== article.data.title;
-});
+watch(
+  [() => content.value, () => title.value, () => visibility.value],
+  ([newContent, newTitle, newVisibility]) => {
+    isDirty.value =
+      newContent !== article.data?.content ||
+      newTitle !== article.data?.title ||
+      newVisibility !== (article.data?.visibility || "Public");
+  }
+);
 
 const editorScrollClass = computed(
   () =>

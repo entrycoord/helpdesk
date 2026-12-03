@@ -116,6 +116,7 @@ permission_query_conditions = {
     "HD Saved Reply": "helpdesk.helpdesk.doctype.hd_saved_reply.hd_saved_reply.permission_query",
     "HD Customer": "helpdesk.helpdesk.doctype.hd_customer.hd_customer.permission_query",
     "HD Maintainer Note": "helpdesk.helpdesk.doctype.hd_maintainer_note.hd_maintainer_note.permission_query",
+    "HD Article": "helpdesk.helpdesk.doctype.hd_article.hd_article.permission_query",
 }
 
 
@@ -126,6 +127,7 @@ has_permission = {
     "HD Customer": "helpdesk.helpdesk.doctype.hd_customer.hd_customer.has_permission",
     "Comment": "helpdesk.extends.comment.has_permission",
     "HD Maintainer Note": "helpdesk.helpdesk.doctype.hd_maintainer_note.hd_maintainer_note.has_permission",
+    "HD Article": "helpdesk.helpdesk.doctype.hd_article.hd_article.has_permission",
 }
 
 override_whitelisted_methods = {

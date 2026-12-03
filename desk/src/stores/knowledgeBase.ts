@@ -4,13 +4,14 @@ import { __ } from "@/translation";
 // Title
 export const newArticle = createResource({
   url: "frappe.client.insert",
-  makeParams({ title, content, category }) {
+  makeParams({ title, content, category, visibility = "Public" }) {
     return {
       doc: {
         doctype: "HD Article",
         title,
         content,
         category,
+        visibility,
       },
     };
   },

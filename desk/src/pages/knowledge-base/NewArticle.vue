@@ -23,7 +23,20 @@
             />
           </div>
           <!-- Action Buttons -->
-          <div class="flex gap-2">
+          <div class="flex items-center gap-2">
+            <Select
+              v-model="visibility"
+              :options="visibilityOptions"
+              :aria-label="__('Visibility')"
+              class="w-32"
+            >
+              <template #prefix>
+                <component
+                  :is="visibility === 'Internal' ? LucideLock : LucideGlobe"
+                  class="size-3.5 text-ink-gray-6"
+                />
+              </template>
+            </Select>
             <Button :label="__('Discard')" @click="handleArticleDiscard" />
             <Button
               :label="__('Create')"
@@ -54,7 +67,7 @@
           :extensions="extensions"
           :upload-function="
             (file: any, options: any) =>
-              uploadFunction(file, 'HD Article', null, false, options)
+              uploadFunction(file, null, null, true, options)
           "
           :placeholder="__('Write your article here...')"
         >
@@ -75,7 +88,9 @@
 </template>
 
 <script setup lang="ts">
-import { Breadcrumbs, toast, usePageMeta } from "frappe-ui";
+import { Breadcrumbs, Select, toast, usePageMeta } from "frappe-ui";
+import LucideGlobe from "~icons/lucide/globe";
+import LucideLock from "~icons/lucide/lock";
 import {
   Editor,
   EditorContent,
@@ -108,6 +123,12 @@ const { isManager } = useAuthStore();
 
 const title = ref("");
 const content = ref("");
+const visibility = ref<"Public" | "Internal">("Public");
+
+const visibilityOptions = computed(() => [
+  { label: __("Public"), value: "Public" },
+  { label: __("Internal"), value: "Internal" },
+]);
 
 const props = defineProps({
   id: {
@@ -121,7 +142,12 @@ const categoryName = computed(() => (route.query.title as string) || "");
 
 function handleCreateArticle() {
   newArticle.submit(
-    { title: title.value, content: content.value, category: categoryId.value },
+    {
+      title: title.value,
+      content: content.value,
+      category: categoryId.value,
+      visibility: visibility.value,
+    },
     {
       onSuccess: (article: Article) => {
         toast.success(__("Article created successfully."));
@@ -171,6 +197,7 @@ function handleArticleDiscard() {
 function resetState() {
   title.value = "";
   content.value = "";
+  visibility.value = "Public";
 }
 
 const breadcrumbs = computed(() => {

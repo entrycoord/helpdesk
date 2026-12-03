@@ -1,20 +1,32 @@
+from collections import Counter
+
 import frappe
 from bs4 import BeautifulSoup
 from frappe import _
 from frappe.rate_limiter import rate_limit
 from frappe.utils import get_user_info_for_avatar
 
-from helpdesk.utils import is_agent
+from helpdesk.helpdesk.doctype.hd_article.hd_article import (
+    can_access_internal_articles,
+)
 
 
-@frappe.whitelist(allow_guest=True)
+def _get_readable_article(name: str):
+    try:
+        doc = frappe.get_doc("HD Article", name)
+    except frappe.DoesNotExistError:
+        if not can_access_internal_articles():
+            frappe.throw(_("Access denied"), frappe.PermissionError)
+        raise
+    doc.check_permission("read")
+    return doc
+
+
+@frappe.whitelist()
 def get_article(name: str):
-    article = frappe.get_doc("HD Article", name).as_dict()
+    doc = _get_readable_article(name)
 
-    if not is_agent() and article["status"] != "Published":
-        frappe.throw(_("Access denied"), frappe.PermissionError)
-
-    author = get_user_info_for_avatar(article["author"])
+    author = get_user_info_for_avatar(doc.author)
     feedback = (
         frappe.db.get_value(
             "HD Article Feedback",
@@ -25,22 +37,21 @@ def get_article(name: str):
     )
 
     return {
-        "name": article.name,
-        "title": article.title,
-        "content": article.content,
+        "name": doc.name,
+        "title": doc.title,
+        "content": doc.content,
         "author": author,
-        "creation": article.creation,
-        "status": article.status,
-        "published_on": article.published_on,
-        "modified": article.modified,
+        "creation": doc.creation,
+        "status": doc.status,
+        "visibility": doc.visibility or "Public",
+        "published_on": doc.published_on,
+        "modified": doc.modified,
         "category_name": frappe.db.get_value(
-            "HD Article Category", article.category, "category_name"
+            "HD Article Category", doc.category, "category_name"
         ),
-        "category_id": article.category,
+        "category_id": doc.category,
         "feedback": int(feedback),
     }
-
-    return article
 
 
 @frappe.whitelist()
@@ -91,11 +102,17 @@ def get_categories():
     categories = frappe.get_list(
         "HD Article Category",
         fields=["name", "category_name", "modified"],
+        limit_page_length=0,
     )
+    articles = frappe.get_list(
+        "HD Article",
+        filters={"status": "Published"},
+        fields=["category"],
+        limit_page_length=0,
+    )
+    counts = Counter(a.category for a in articles if a.category)
     for c in categories:
-        c["article_count"] = frappe.db.count(
-            "HD Article", filters={"category": c.name, "status": "Published"}
-        )
+        c["article_count"] = counts.get(c.name, 0)
 
     categories.sort(key=lambda c: c["article_count"], reverse=True)
     categories = [c for c in categories if c["article_count"] > 0]
@@ -107,11 +124,19 @@ def get_category_articles(category: str):
     articles = frappe.get_list(
         "HD Article",
         filters={"category": category, "status": "Published"},
-        fields=["name", "title", "published_on", "modified", "author", "content"],
+        fields=[
+            "name",
+            "title",
+            "visibility",
+            "published_on",
+            "modified",
+            "author",
+            "content",
+        ],
     )
     for article in articles:
         article["author"] = get_user_info_for_avatar(article["author"])
-        soup = BeautifulSoup(article["content"], "html.parser")
+        soup = BeautifulSoup(article["content"] or "", "html.parser")
         article["content"] = str(soup.text)[:100]
 
     return articles
@@ -148,12 +173,21 @@ def get_general_category():
 
 @frappe.whitelist()
 def get_category_title(category: str):
+    frappe.has_permission("HD Article Category", "read", throw=True)
+    if not can_access_internal_articles():
+        visible = frappe.get_list(
+            "HD Article",
+            filters={"category": category, "status": "Published"},
+            limit=1,
+        )
+        if not visible:
+            frappe.throw(_("Access denied"), frappe.PermissionError)
     return frappe.db.get_value("HD Article Category", category, "category_name")
 
 
 @frappe.whitelist()
 @rate_limit(key="article", seconds=60 * 60)
 def increment_views(article: str):
-    views = frappe.db.get_value("HD Article", article, "views") or 0
-    views += 1
+    doc = _get_readable_article(article)
+    views = (doc.views or 0) + 1
     frappe.db.set_value("HD Article", article, "views", views, update_modified=False)
