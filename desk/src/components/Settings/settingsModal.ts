@@ -37,6 +37,8 @@ import IssueReport from "./IssueReport/IssueReport.vue";
 import LucideBug from "~icons/lucide/bug";
 import TicketStatuses from "./TicketStatuses.vue";
 import LucideCircleDot from "~icons/lucide/circle-dot";
+import TicketTypes from "./TicketTypes.vue";
+import LucideTag from "~icons/lucide/tag";
 
 export const showSettingsModal = ref(false);
 
@@ -112,6 +114,12 @@ export const tabs = computed(() => {
           label: __("Ticket Statuses"),
           icon: markRaw(LucideCircleDot),
           component: markRaw(TicketStatuses),
+          condition: () => auth.isAdmin || auth.isManager,
+        },
+        {
+          label: __("Ticket Types"),
+          icon: markRaw(LucideTag),
+          component: markRaw(TicketTypes),
           condition: () => auth.isAdmin || auth.isManager,
         },
         {
@@ -199,6 +207,7 @@ type TabName =
   | "Invite Agents"
   | "Teams"
   | "Ticket Statuses"
+  | "Ticket Types"
   | "SLA Policies"
   | "Business Holidays"
   | "Assignment Rules"
