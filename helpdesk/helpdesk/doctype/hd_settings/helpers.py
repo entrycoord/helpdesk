@@ -90,7 +90,13 @@ def get_default_email_content(type: str) -> str:
 """
 
 
-default_banner_msg = """Thanks for reaching out 👋. This ticket was created outside our working hours. You can expect the next response by {{ next_working_day }}."""
+def get_default_banner_msg() -> str:
+    return _(
+        "Thanks for reaching out 👋. This ticket was created outside our working hours. You can expect the next response by {{ next_working_day }}."
+    )
+
+
+default_banner_msg = "Thanks for reaching out 👋. This ticket was created outside our working hours. You can expect the next response by {{ next_working_day }}."
 
 
 @frappe.whitelist()
@@ -103,7 +109,7 @@ def get_banner_msg():
     enabled = frappe.db.get_single_value("HD Settings", "enable_outside_hours_banner")
 
     return {
-        "default": default_banner_msg,
+        "default": get_default_banner_msg(),
         "current": current_msg or None,
         "enabled": bool(enabled),
     }
@@ -115,7 +121,7 @@ def get_rendered_banner_msg(ticket_id):
     )
     ticket = frappe.get_doc("HD Ticket", ticket_id).as_dict()
     if not banner_msg:
-        banner_msg = default_banner_msg
+        banner_msg = get_default_banner_msg()
 
     next_working_day = None
     next_working_date = None

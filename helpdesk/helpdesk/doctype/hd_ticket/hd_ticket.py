@@ -901,9 +901,9 @@ class HDTicket(Document, CustomerEditController):
                 doc.attached_to_name = self.name
                 doc.save()
 
-    def send_reply_email_to_agent(
-        self, message: str = "Please check the latest update on the portal."
-    ):
+    def send_reply_email_to_agent(self, message: str | None = None):
+        if not message:
+            message = _("Please check the latest update on the portal.")
         assigned_agents = self.get_assigned_agents()
         if not assigned_agents:
             return
