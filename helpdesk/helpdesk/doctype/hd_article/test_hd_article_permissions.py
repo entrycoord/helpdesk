@@ -408,12 +408,14 @@ class TestHDArticleControllerLifecycle(_BaseArticleTestCase):
         with (
             patch.object(doc, "capture_article_created") as cap_mock,
             patch.object(doc, "attach_private_files_from_content") as attach_mock,
+            patch.object(doc, "enqueue_search_index_sync") as sync_mock,
         ):
             doc.after_insert()
             doc.on_update()
 
         cap_mock.assert_called_once()
         self.assertEqual(attach_mock.call_count, 2)
+        sync_mock.assert_called_once()
 
     def test_attach_private_files_from_content_filters_strictly(self) -> None:
         self._set_user("agent@example.com")

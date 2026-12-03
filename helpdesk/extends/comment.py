@@ -52,9 +52,10 @@ def after_insert(doc, method: str | None = None):
     """Notify assigned agents on internal ticket comments unless already mentioned."""
     if doc.reference_doctype != "HD Ticket" or doc.comment_type != "Comment":
         return
-    if not cint(
-        frappe.db.get_single_value("HD Settings", "notify_assigned_agents_on_comment")
-    ):
+    notify_setting = frappe.db.get_single_value(
+        "HD Settings", "notify_assigned_agents_on_comment"
+    )
+    if notify_setting is not None and not cint(notify_setting):
         return
 
     ticket = frappe.get_doc("HD Ticket", doc.reference_name)
