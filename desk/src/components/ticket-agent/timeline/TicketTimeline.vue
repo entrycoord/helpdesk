@@ -378,16 +378,43 @@ function isSelf(email: string): boolean {
   );
 }
 
-function reply(activity: EmailActivity) {
+// The server leaves out the user's and the site's mailbox addresses, so the browser never gets that list and an
+// answer never goes to our own mailbox. If it cannot answer, only the user's own addresses are left out, so the
+// user may have to drop a mailbox by hand.
+async function replyRecipients(activity: EmailActivity, replyAll: boolean) {
+  try {
+    return await call("helpdesk.api.reply_all.get_reply_all_recipients", {
+      communication: activity.data.name,
+      reply_all: replyAll ? 1 : 0,
+    });
+  } catch (error) {
+    console.warn(
+      "Could not get the reply recipients from the server; leaving out only your own addresses",
+      error
+    );
+  }
+}
+
+async function reply(activity: EmailActivity) {
   const { sender, content } = activity.data;
+  const recipients = await replyRecipients(activity, false);
+  if (recipients) {
+    emit("email:reply", { content, ...recipients });
+    return;
+  }
   emit("email:reply", {
     content,
     to: isSelf(sender) ? activity.data.to : sender,
   });
 }
 
-function replyAll(activity: EmailActivity) {
+async function replyAll(activity: EmailActivity) {
   const { sender, to, cc, bcc, content } = activity.data;
+  const recipients = await replyRecipients(activity, true);
+  if (recipients) {
+    emit("email:reply", { content, ...recipients });
+    return;
+  }
   const exclude = [authStore.userId, getUser(authStore.userId)?.email, sender];
   const filteredTo = splitRecipients(to, exclude);
   const filteredCc = splitRecipients(cc, exclude);
