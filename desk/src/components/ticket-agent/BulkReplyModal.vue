@@ -7,7 +7,6 @@
             ref="editorRef"
             v-model="content"
             v-model:attachments="attachments"
-            :show-signature="true"
             :show-attachments="true"
             :placeholder="__('Write your reply...')"
             :min-height="'min-h-[200px]'"

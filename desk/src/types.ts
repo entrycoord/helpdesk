@@ -323,6 +323,8 @@ export interface EmailAccount {
   enable_incoming?: boolean;
   default_outgoing?: boolean;
   default_incoming?: boolean;
+  add_signature?: boolean;
+  signature?: string;
 }
 
 export type TicketTab =

@@ -26,6 +26,7 @@ from pypika.functions import Count
 from pypika.queries import Query
 from pypika.terms import Criterion
 
+from helpdesk.api.signature import normalize_mode, sign_reply
 from helpdesk.consts import (
     MAINTAINER_ROLE,
     SERVER_COMPUTED_FIELDS,
@@ -699,7 +700,9 @@ class HDTicket(Document, CustomerEditController):
         cc: str | None = None,
         bcc: str | None = None,
         attachments: list[str] = [],
+        signature_mode: str | None = None,
     ):
+        """`signature_mode`: default | user | account | none, the composer's choice, see helpdesk.api.signature."""
         if not is_agent():
             frappe.throw(
                 _("You are not permitted to reply as an agent"), frappe.PermissionError
@@ -720,6 +723,16 @@ class HDTicket(Document, CustomerEditController):
 
         if recipients == "Administrator":
             recipients = frappe.get_value("User", "Administrator", "email")
+
+        if not skip_email_workflow:
+            message = sign_reply(
+                message,
+                "HD Ticket",
+                self.name,
+                email_account_name,
+                sender,
+                signature_mode,
+            )
 
         communication = frappe.get_doc(
             {
@@ -743,6 +756,9 @@ class HDTicket(Document, CustomerEditController):
         )
 
         communication.in_reply_to = self._last_threadable_communication()
+        # a signature step that runs on insert (hook providers) reads the composer's choice from the flags
+        communication.flags.email_signature_mode = normalize_mode(signature_mode)
+        communication.flags.email_signature_context = "manual"
 
         # Each reply needs its own id so the next reply can point at it. Saved after
         # the send below, not here.

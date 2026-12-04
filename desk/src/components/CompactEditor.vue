@@ -58,8 +58,6 @@ import {
   fullToolbar,
 } from "@/components/editor/config";
 import { AttachmentIcon } from "@/components/icons";
-import { getUserEmailInfo } from "@/composables/useUserEmailInfo";
-import { isContentEmpty } from "@/utils";
 import { FileUploader, LoadingIndicator, type UploadedFile } from "frappe-ui";
 import {
   Editor,
@@ -68,7 +66,7 @@ import {
   EditorFixedMenu,
   EditorTableMenu,
 } from "frappe-ui/editor";
-import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { computed, ref } from "vue";
 
 type UploadFunction = (file: File) => Promise<UploadedFile>;
 
@@ -78,7 +76,6 @@ const props = withDefaults(
     minHeight?: string;
     maxHeight?: string;
     extensions?: any[];
-    showSignature?: boolean;
     showAttachments?: boolean;
     uploadFn?: UploadFunction;
   }>(),
@@ -87,7 +84,6 @@ const props = withDefaults(
     minHeight: "min-h-[180px]",
     maxHeight: "max-h-80",
     extensions: () => [],
-    showSignature: false,
     showAttachments: false,
   }
 );
@@ -113,25 +109,6 @@ const editorClass = computed(() => [
   props.minHeight,
   props.maxHeight,
 ]);
-
-const userResource = getUserEmailInfo();
-
-function getDefaultContent(signature: string): string {
-  return `<p></p><p></p>${signature}`;
-}
-
-function applySignature(signature: string) {
-  if (!isContentEmpty(internalContent.value)) return;
-  const commands = editorRef.value?.editor?.commands;
-  if (commands) {
-    commands.setContent(signature);
-    setTimeout(() => {
-      editorRef.value?.editor?.commands?.focus("start");
-    }, 0);
-  } else {
-    internalContent.value = signature;
-  }
-}
 
 function addAttachment(file: UploadedFile) {
   attachments.value = [...(attachments.value ?? []), file];
@@ -162,39 +139,13 @@ function reset() {
     internalContent.value = "";
     return;
   }
-  const data = userResource?.data as { email_signature?: string } | null;
-  const sig = data?.email_signature
-    ? getDefaultContent(data.email_signature)
-    : "";
-  commands.setContent(sig || "<p></p>");
-  internalContent.value = sig;
+  commands.setContent("<p></p>");
+  internalContent.value = "";
   attachments.value = null;
   setTimeout(() => {
     editorRef.value?.editor?.commands?.focus("start");
   }, 0);
 }
-
-if (props.showSignature) {
-  // Late arrival: resource resolves after mount
-  watch(
-    () => userResource.data,
-    (data: { email_signature?: string } | null) => {
-      if (!data?.email_signature) return;
-      applySignature(getDefaultContent(data.email_signature));
-    }
-  );
-}
-
-onMounted(() => {
-  if (!props.showSignature) return;
-
-  nextTick(() => {
-    const data = userResource.data as { email_signature?: string } | null;
-    if (data?.email_signature) {
-      applySignature(getDefaultContent(data.email_signature));
-    }
-  });
-});
 
 defineExpose({
   getContent,

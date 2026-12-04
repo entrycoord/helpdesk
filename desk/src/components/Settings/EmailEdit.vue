@@ -127,6 +127,28 @@
                 <p class="text-p-sm text-ink-gray-4">{{ field.description }}</p>
               </div>
             </div>
+            <div class="flex flex-col gap-2" data-testid="email-signature">
+              <FormControl
+                v-model="state.add_signature"
+                type="checkbox"
+                :label="__('Add signature')"
+                name="add_signature"
+              />
+              <p class="text-p-sm text-ink-gray-4">
+                {{
+                  __(
+                    "If enabled, the signature below is added to emails sent from this account."
+                  )
+                }}
+              </p>
+              <span class="text-p-sm text-ink-gray-6">{{
+                __("Signature")
+              }}</span>
+              <CompactEditor
+                v-model="state.signature"
+                :placeholder="__('Write the signature of this account here.')"
+              />
+            </div>
             <ErrorMessage v-if="error" class="ms-1" :message="error" />
           </div>
         </div>
@@ -171,6 +193,7 @@ import { computed, h, reactive, ref, watch } from "vue";
 import CircleAlert from "~icons/lucide/circle-alert";
 import EmailProviderIcon from "./EmailProviderIcon.vue";
 import { Link } from "@/components";
+import CompactEditor from "@/components/CompactEditor.vue";
 import {
   emailIcon,
   getCustomIncomingFields,
@@ -207,6 +230,8 @@ interface EmailAccountBaseState {
   enable_outgoing: boolean;
   default_outgoing: boolean;
   default_incoming: boolean;
+  add_signature: boolean;
+  signature: string;
 }
 
 interface EmailAccountProviderAuthState extends EmailAccountBaseState {
@@ -260,6 +285,8 @@ const getInitialState = (): EmailAccountProviderAuthState => ({
   enable_outgoing: props.accountData.enable_outgoing || false,
   default_outgoing: props.accountData.default_outgoing || false,
   default_incoming: props.accountData.default_incoming || false,
+  add_signature: Boolean(props.accountData.add_signature),
+  signature: props.accountData.signature || "",
 });
 
 const state = reactive<EmailAccountProviderAuthState>(getInitialState());
@@ -376,6 +403,8 @@ function buildUpdatePayload() {
     enable_outgoing: state.enable_outgoing,
     default_incoming: state.default_incoming,
     default_outgoing: state.default_outgoing,
+    add_signature: state.add_signature,
+    signature: state.signature,
   };
 
   if (currentServiceName.value === "Frappe Mail") {

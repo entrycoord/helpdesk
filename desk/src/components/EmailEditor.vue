@@ -130,6 +130,44 @@
           </div>
         </div>
 
+        <!-- Signature the server adds when the reply is sent -->
+        <div
+          v-if="showSignature"
+          class="mx-6 md:mx-5 mb-2 flex flex-col gap-1 border-t pt-2"
+          data-testid="reply-signature"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span
+              class="min-w-0 flex-1 truncate text-p-xs text-ink-gray-5"
+              data-testid="reply-signature-label"
+            >
+              {{ signature.data.label }}
+            </span>
+            <div class="w-32 shrink-0">
+              <FormControl
+                v-model="signatureMode"
+                type="select"
+                variant="ghost"
+                data-testid="reply-signature-mode"
+                :options="signatureModeOptions"
+              />
+            </div>
+          </div>
+          <p
+            v-if="signature.data.warning"
+            class="text-p-xs text-ink-amber-3"
+            data-testid="reply-signature-warning"
+          >
+            {{ signature.data.warning }}
+          </p>
+          <div
+            v-if="signature.data.html"
+            class="prose-sm max-h-24 max-w-full overflow-y-auto text-ink-gray-6"
+            data-testid="reply-signature-preview"
+            v-html="signature.data.html"
+          />
+        </div>
+
         <!-- Attachments -->
         <AttachmentList
           class="px-5 my-2"
@@ -241,7 +279,6 @@ import { __ } from "@/translation";
 import { RenderedSavedReply } from "@/types";
 import {
   getFontFamily,
-  htmlToText,
   isContentEmpty,
   removeAttachmentFromServer,
   uploadFunction,
@@ -336,13 +373,6 @@ const cachedEmail = useStorage<null | string>(
 
 const newEmail = ref<null | string>(cachedEmail.value);
 
-const emailSignature = ref<string | null>(null);
-
-function isOnlySignature(content: string | null) {
-  if (!content || !emailSignature.value) return false;
-  return htmlToText(content) === htmlToText(emailSignature.value);
-}
-
 const userResource = getUserEmailInfo();
 
 const quotedContent = useStorage<null | string>(
@@ -408,6 +438,38 @@ const from = computed(() => {
   }));
 });
 
+// The signature is not part of the message: the server adds it when the reply
+// is sent. This only shows which one that will be.
+type SignatureMode = "default" | "user" | "account" | "none";
+const signatureMode = ref<SignatureMode>("default");
+const signatureModeOptions = computed(() => [
+  { label: __("Default"), value: "default" },
+  { label: __("Own"), value: "user" },
+  { label: __("Email Account"), value: "account" },
+  { label: __("None"), value: "none" },
+]);
+
+const signature = createResource({
+  url: "helpdesk.api.signature.get_signature_preview",
+  // a failed preview only hides the block; the reply is still sent and signed
+  onError: () => {},
+});
+
+const showSignature = computed(
+  () => !!signature.data && signature.data.show_preview !== false
+);
+
+function loadSignature() {
+  if (!props.ticketId) return;
+  signature.submit({
+    reference_doctype: props.doctype,
+    reference_name: props.ticketId,
+    email_account: selectedFromEmail.value?.email_account,
+    sender: selectedFromEmail.value?.email_id,
+    mode: signatureMode.value,
+  });
+}
+
 const hasMultipleSenders = computed(() => (from?.value.length ?? 0) > 1);
 
 const attachments = ref([]);
@@ -464,7 +526,7 @@ function insertSavedReply(reply: RenderedSavedReply) {
 
 /** Confirmed replace: the new reply's body and actions stand alone. */
 function replaceSavedReply(reply: RenderedSavedReply) {
-  newEmail.value = reply.message + (emailSignature.value ?? "");
+  newEmail.value = reply.message;
   savedReplyActionsRef.value?.add(reply);
   focusEditorAtStart();
 }
@@ -592,6 +654,7 @@ function submitMail() {
       cc: ccEmailsClone.value?.join(","),
       bcc: bccEmailsClone.value?.join(","),
       message,
+      signature_mode: signatureMode.value,
     },
   };
 
@@ -603,7 +666,7 @@ function submitMail() {
 }
 
 function getInitialContent() {
-  return emailSignature.value ? emailSignature.value : "<p></p>";
+  return "<p></p>";
 }
 
 function addToReply(
@@ -640,7 +703,7 @@ function addToReply(
 
 // Staged actions are left to `submit()`, which unstages them either way
 function resetState() {
-  newEmail.value = emailSignature.value ? emailSignature.value : null;
+  newEmail.value = null;
   attachments.value = [];
   quotedContent.value = null;
   isQuoteExpanded.value = false;
@@ -728,17 +791,10 @@ function handleKeydown(e: KeyboardEvent) {
 }
 
 watch(newEmail, (newValue, oldValue) => {
-  // The signature drops into an empty editor on load and on every reply. That
-  // is not the agent typing, and broadcasting it would show a typing indicator
-  // to everyone else on the ticket.
-  if (
-    newValue !== oldValue &&
-    !isContentEmpty(newValue) &&
-    !isOnlySignature(newValue)
-  ) {
+  if (newValue !== oldValue && !isContentEmpty(newValue)) {
     onUserType();
   }
-  cachedEmail.value = isOnlySignature(newValue) ? null : newValue;
+  cachedEmail.value = newValue;
 });
 
 watch(quotedContent, (newVal, oldVal) => {
@@ -751,19 +807,10 @@ watch(quotedContent, (newVal, oldVal) => {
   }
 });
 
+// the chosen sender decides which Email Account signature applies
 watch(
-  () => userResource.data,
-  (data: { email_signature?: string } | null) => {
-    if (!data?.email_signature) return;
-    emailSignature.value = `<br>${data.email_signature}`;
-    if (isOnlySignature(cachedEmail.value)) {
-      cachedEmail.value = null;
-    }
-    if (isContentEmpty(newEmail.value) && !quotedContent.value) {
-      newEmail.value = emailSignature.value;
-      focusEditorAtStart();
-    }
-  },
+  () => [selectedFromEmail.value?.email_id, signatureMode.value],
+  loadSignature,
   { immediate: true }
 );
 
