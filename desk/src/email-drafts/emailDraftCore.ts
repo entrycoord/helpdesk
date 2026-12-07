@@ -447,6 +447,8 @@ export class DraftSyncController {
   private retryTimer: unknown = null;
   private suspended = false;
   private disposed = false;
+  /** Bumped by attach() and detach(): a save that finishes under an older number belongs to a letter the box no longer shows. */
+  private generation = 0;
 
   constructor(options: ControllerOptions) {
     this.options = options;
@@ -524,6 +526,7 @@ export class DraftSyncController {
     inStepWithServer: boolean
   ): void {
     this.clearTimers();
+    this.generation += 1;
     this.current = snapshot;
     this.savedFingerprint = inStepWithServer ? fingerprint(snapshot) : null;
     this.state = {
@@ -539,6 +542,7 @@ export class DraftSyncController {
   /** The composer no longer belongs to a server draft (new letter, copy, after a discard). */
   detach(): void {
     this.clearTimers();
+    this.generation += 1;
     this.savedFingerprint = null;
     this.state = initialState();
     this.emit();
@@ -588,6 +592,7 @@ export class DraftSyncController {
     if (status === "gone") return "gone";
 
     this.patch({ status: "saving" });
+    const generation = this.generation;
     let outcome: SaveOutcome;
     try {
       outcome = await this.options.transport.save({
@@ -602,8 +607,13 @@ export class DraftSyncController {
         keepalive,
       });
     } catch (error) {
+      if (generation !== this.generation) return "nothing";
       return this.failed(error, Boolean(name));
     }
+
+    // The box was detached or attached to another draft while the request ran: the answer is about
+    // the old letter (its server draft stays, it is the person's text) and must not touch the new state.
+    if (generation !== this.generation) return "nothing";
 
     if (outcome.status === "conflict") {
       this.patch({

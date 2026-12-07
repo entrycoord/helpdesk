@@ -25,8 +25,8 @@
     />
     <div class="flex flex-col gap-2 border-t">
       <div class="px-4">
-        <div class="flex justify-between gap-2 overflow-hidden py-2.5">
-          <div class="flex min-w-0 flex-1 items-center overflow-x-auto">
+        <div class="flex flex-wrap justify-between gap-2 py-2.5">
+          <div class="flex min-w-0 flex-1 basis-64 flex-wrap items-center" data-testid="composer-toolbar">
             <div class="inline-flex items-center gap-1.5 p-1">
               <FileUploader private @success="onUploaded">
                 <template #default="{ openFileSelector, uploading }">
@@ -47,7 +47,7 @@
               </FileUploader>
               <div class="h-4 w-[2px] border-s ms-1" />
             </div>
-            <EditorFixedMenu :items="fullToolbar" />
+            <EditorFixedMenu :items="fullToolbar" class="min-w-0 flex-wrap" />
             <EditorTableMenu />
           </div>
           <div class="flex shrink-0 items-center justify-end gap-x-2">

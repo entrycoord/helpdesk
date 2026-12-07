@@ -525,6 +525,54 @@ test("settle: returns at once with nothing in flight, and a failed request does 
   assert.equal(transport.calls.length, 1);
 });
 
+test("generation: a save that finishes after detach or attach does not touch the new state", async () => {
+  const { clock, transport, controller } = setup();
+  let release;
+  transport.gate = new Promise((resolve) => (release = resolve));
+  controller.update(snap("<p>old letter</p>"));
+  await clock.advance(5_000);
+  assert.equal(controller.state.status, "saving");
+
+  controller.detach(); // new letter while the create is still on its way
+  controller.update(emptySnapshot()); // the box shows the blank letter
+  transport.gate = null;
+  release();
+  await controller.settle();
+  assert.equal(controller.state.name, null, "the late answer is not attached to the new letter");
+  assert.equal(controller.state.status, "idle");
+
+  // same for an attach to another draft
+  const second = setup();
+  let releaseSecond;
+  second.transport.gate = new Promise((resolve) => (releaseSecond = resolve));
+  second.controller.update(snap("<p>old letter</p>"));
+  await second.clock.advance(5_000);
+  second.controller.attach("D9", "2026-12-08 09:00:00", snap("<p>opened</p>"), true);
+  second.controller.update(snap("<p>opened</p>"));
+  second.transport.gate = null;
+  releaseSecond();
+  await second.controller.settle();
+  assert.equal(second.controller.state.name, "D9");
+  assert.equal(second.controller.state.modified, "2026-12-08 09:00:00");
+  assert.equal(second.controller.state.status, "saved");
+});
+
+test("generation: a failure of a save from before the detach is not counted or retried", async () => {
+  const { clock, transport, controller } = setup({ script: [new Error("boom")] });
+  let release;
+  transport.gate = new Promise((resolve) => (release = resolve));
+  controller.update(snap("<p>old letter</p>"));
+  await clock.advance(5_000);
+  controller.detach();
+  controller.update(emptySnapshot());
+  transport.gate = null;
+  release();
+  await controller.settle();
+  await clock.advance(120_000);
+  assert.equal(controller.state.failures, 0);
+  assert.equal(transport.calls.length, 1, "no retry timer was set");
+});
+
 test("attach: an opened draft is clean; a local copy with unsent changes saves itself", async () => {
   const { clock, transport, controller } = setup();
   controller.attach("D7", "2026-12-08 09:00:00", snap("<p>opened</p>"), true);

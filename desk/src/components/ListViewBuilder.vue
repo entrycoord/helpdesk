@@ -85,20 +85,52 @@
         />
       </ListRowItem>
     </ListRows>
-    <ListSelectBanner v-if="options.showSelectBanner">
-      <template #actions="{ selections, unselectAll }">
-        <div class="flex items-center gap-1">
+    <!--
+      The default slot of the frappe-ui banner is replaced: its own "Select all" button has a hard-coded English
+      caption and no icon, and its close button has no accessible name. Same layout otherwise.
+    -->
+    <ListSelectBanner v-if="options.showSelectBanner" class="max-w-full !min-w-0">
+      <template #default="{ selections, allRowsSelected, selectAll, unselectAll }">
+        <div class="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1 text-ink-gray-9">
+          <div class="flex items-center gap-3">
+            <Checkbox :modelValue="true" :disabled="true" class="text-ink-gray-9" />
+            <div>{{ selectedText(selections.size) }}</div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1">
+            <Button
+              v-for="action in selectBannerOptions(selections, unselectAll, true)"
+              :key="action.label"
+              :label="action.label"
+              :icon-left="action.icon"
+              variant="ghost"
+              @click="action.onClick"
+            />
+            <Dropdown :options="selectBannerOptions(selections, unselectAll)">
+              <Button
+                icon="lucide-more-horizontal"
+                variant="ghost"
+                :aria-label="__('More actions')"
+              />
+            </Dropdown>
+          </div>
+        </div>
+        <div class="flex shrink-0 items-center gap-1 border-s border-outline-gray-2 ps-3">
           <Button
-            v-for="action in selectBannerOptions(selections, unselectAll, true)"
-            :key="action.label"
-            :label="action.label"
-            :icon-left="action.icon"
+            class="text-ink-gray-7"
+            icon-left="lucide-check-check"
+            :label="__('Select all')"
+            :disabled="allRowsSelected"
             variant="ghost"
-            @click="action.onClick"
+            @click="selectAll()"
           />
-          <Dropdown :options="selectBannerOptions(selections, unselectAll)">
-            <Button icon="lucide-more-horizontal" variant="ghost" />
-          </Dropdown>
+          <Tooltip :text="__('Clear selection')">
+            <Button
+              icon="lucide-x"
+              variant="ghost"
+              :aria-label="__('Clear selection')"
+              @click="unselectAll()"
+            />
+          </Tooltip>
         </div>
       </template>
     </ListSelectBanner>
@@ -198,6 +230,7 @@ import { useStorage } from "@vueuse/core";
 import { useTicketStatusStore } from "@/stores/ticketStatus";
 import { __ } from "@/translation";
 import {
+  Checkbox,
   createResource,
   dayjsLocal,
   Dropdown,
@@ -205,6 +238,7 @@ import {
   LoadingIndicator,
   TabButtons,
   toast,
+  Tooltip,
 } from "frappe-ui";
 import {
   Icon as SpriteIcon,
@@ -448,6 +482,13 @@ const exposeFunctions = {
   reload,
   unselectAll: () => {},
 };
+
+/** "N rows selected" of the banner; frappe-ui's own text is English only. */
+function selectedText(count: number) {
+  return count === 1
+    ? __("1 row selected")
+    : __("{0} rows selected", [String(count)]);
+}
 
 /** Banner actions. `inline` picks the ones shown as buttons; the rest fill the "..." menu. */
 function selectBannerOptions(

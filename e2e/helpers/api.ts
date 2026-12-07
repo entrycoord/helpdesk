@@ -19,7 +19,7 @@ export class Api {
     const response = await context.post("/api/method/login", {
       form: { usr: user, pwd: password },
     });
-    if (!response.ok()) throw new Error(`Login failed for ${user}`);
+    if (!response.ok()) throw new Error(`Login failed for ${user}: ${response.status()} ${(await response.text()).slice(0, 300)}`);
     return new Api(context);
   }
 
@@ -74,7 +74,7 @@ export class Api {
   private async send(verb: "get" | "post" | "put" | "delete", url: string, data?: Doc) {
     const response = await this.context[verb](url, data ? { data } : {});
     if (!response.ok()) {
-      throw new Error(`${verb.toUpperCase()} ${url}: ${await response.text()}`);
+      throw new Error(`${verb.toUpperCase()} ${url}: ${response.status()} ${await response.text()}`);
     }
     return response.json();
   }

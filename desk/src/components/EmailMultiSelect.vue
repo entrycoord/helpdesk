@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="min-w-0">
     <div ref="pills" class="flex flex-wrap gap-1">
       <Button
         v-for="value in values"
@@ -9,6 +9,7 @@
         variant="subtle"
         :tooltip="copyOnClick ? __('Click to copy') : undefined"
         :class="[
+          'max-w-full min-w-0',
           {
             'rounded-4 !bg-surface-base hover:!bg-surface-gray-1 focus-visible:ring-outline-gray-4':
               variant === 'subtle',

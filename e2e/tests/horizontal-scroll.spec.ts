@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test, usePersona } from "../helpers/fixtures";
+import { openTicket } from "../helpers/ticket";
 import {
   clippedContent,
   horizontalScrollers,
@@ -152,6 +153,44 @@ for (const width of WIDTHS) {
     });
   });
 }
+
+test.describe("composer toolbars", () => {
+  // narrow enough that the formatting buttons do not fit in one row
+  test.use({ viewport: { width: 1000, height: 900 } });
+
+  test("the reply and comment composers wrap their toolbar instead of scrolling", async ({ page, ticket }) => {
+    await openTicket(page, ticket.name);
+    const offenders: Record<string, unknown> = {};
+    for (const [key, opener] of [
+      ["reply", page.getByRole("button", { name: /^Reply/ }).first()],
+      ["comment", page.getByRole("button", { name: "Comment", exact: true })],
+    ] as const) {
+      await opener.click();
+      const toolbar = '[data-testid="composer-toolbar"]';
+      await expect(page.locator(toolbar).last()).toBeVisible();
+      const found = [
+        ...(await horizontalScrollers(page, toolbar)),
+        ...(await clippedContent(page, toolbar)),
+        ...(await overflowingParent(page, toolbar)),
+      ];
+      // wrapped: the toolbar is taller than one row of buttons
+      const height = await page.locator(toolbar).last().evaluate((el) => el.getBoundingClientRect().height);
+      if (found.length) offenders[key] = found;
+      expect(height, `${key} toolbar wraps onto a second row`).toBeGreaterThan(40);
+      if (key === "reply") {
+        // the To row: the Cc / Bcc buttons wrap under the address box instead of running off the pane
+        const row = '[data-testid="composer-recipients"]';
+        const clipped = [
+          ...(await horizontalScrollers(page, row)),
+          ...(await clippedContent(page, row)),
+          ...(await overflowingParent(page, row)),
+        ];
+        if (clipped.length) offenders["reply recipients"] = clipped;
+      }
+    }
+    expect(offenders).toEqual({});
+  });
+});
 
 /**
  * Opens every dropdown / popup trigger of the page (menus, pickers, filter, sort, columns), one after

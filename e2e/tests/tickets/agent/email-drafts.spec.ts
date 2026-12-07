@@ -1,4 +1,5 @@
-import { expect, test, usePersona } from "../../../helpers/fixtures";
+import { expect, test, uid, usePersona } from "../../../helpers/fixtures";
+import { emailOf } from "../../../helpers/personas";
 import { openSettings, snapshotSettings } from "../../../helpers/settings";
 import { composer, openTicket } from "../../../helpers/ticket";
 import type { Api } from "../../../helpers/api";
@@ -27,6 +28,20 @@ async function draftsOn(api: Api, extra: Record<string, unknown> = {}) {
   return restore;
 }
 
+// the e2e agent only exists for these specs: whatever drafts a test leaves behind go, so the next
+// run starts with an empty "My drafts" page and the 20-draft limit is never in the way
+// Only the owner may delete a draft, so this runs as the agent. The agent's browser may still be
+// touching its User row, which can deadlock the login: retry a few times.
+test.afterEach(async ({ api, apiAs }) => {
+  const left = await api.list("HD Email Draft", { filters: { owner: emailOf("agent") } });
+  if (!left.length) return;
+  await expect(async () => {
+    const agent = await apiAs("agent");
+    for (const draft of left) await agent.delete("HD Email Draft", draft.name).catch(() => undefined);
+    expect(await api.list("HD Email Draft", { filters: { owner: emailOf("agent") } })).toEqual([]);
+  }).toPass({ intervals: [500, 1000, 2000], timeout: 15_000 });
+});
+
 const draftsOf = (api: Api, ticket: string) =>
   api.list("HD Email Draft", {
     fields: ["name", "content", "recipients", "saved_by", "modified"],
@@ -52,7 +67,7 @@ test("with drafts off the reply box has no draft controls and saves nothing on t
     await composer(page).pressSequentially("Only in this browser");
     await page.waitForTimeout(6500);
     await expect(page.getByRole("button", { name: "Save draft" })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Drafts" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Drafts", exact: true })).toHaveCount(0);
     expect(await draftsOf(api, ticket.name)).toEqual([]);
     // the text still survives a reload, as before
     await openReply(page, ticket.name);
@@ -123,7 +138,7 @@ test("New email keeps the first draft; the popup lists it, resumes it and delete
     await page.getByRole("button", { name: "Save draft" }).click();
     await expect.poll(async () => (await draftsOf(api, ticket.name)).length).toBe(1);
 
-    await page.getByRole("button", { name: "Drafts" }).click();
+    await page.getByRole("button", { name: "Drafts", exact: true }).click();
     await page.getByRole("button", { name: "New email" }).click();
     await expect(composer(page)).toHaveText("");
     await composer(page).click();
@@ -132,7 +147,7 @@ test("New email keeps the first draft; the popup lists it, resumes it and delete
     await expect.poll(async () => (await draftsOf(api, ticket.name)).length).toBe(2);
 
     // the popup lists the other draft, not the one being edited
-    await page.getByRole("button", { name: "Drafts" }).click();
+    await page.getByRole("button", { name: "Drafts", exact: true }).click();
     const cards = page.getByTestId("email-draft-card");
     await expect(cards).toHaveCount(1);
     await expect(cards.first()).toContainText("First letter");
@@ -140,7 +155,7 @@ test("New email keeps the first draft; the popup lists it, resumes it and delete
     await expect(composer(page)).toContainText("First letter");
 
     // delete the second one from the popup
-    await page.getByRole("button", { name: "Drafts" }).click();
+    await page.getByRole("button", { name: "Drafts", exact: true }).click();
     await expect(cards).toHaveCount(1);
     await cards.first().getByRole("button", { name: "Delete draft" }).click();
     await page.getByRole("dialog").last().getByRole("button", { name: "Delete" }).click();
@@ -224,20 +239,21 @@ test("a draft changed from another device is a conflict, nothing is overwritten,
 
 test("My drafts lists the drafts and opens one in its ticket", async ({ page, api, ticket }) => {
   const restore = await draftsOn(api);
+  const text = `Find me on the drafts page ${uid()}`;
   try {
     await openReply(page, ticket.name);
     await composer(page).click();
-    await composer(page).pressSequentially("Find me on the drafts page");
+    await composer(page).pressSequentially(text);
     await page.getByRole("button", { name: "Save draft" }).click();
     await expect.poll(async () => (await draftsOf(api, ticket.name)).length).toBe(1);
 
     await page.getByText("My drafts", { exact: true }).first().click();
     await expect(page).toHaveURL(/\/helpdesk\/drafts$/);
-    const card = page.getByTestId("email-draft-card").filter({ hasText: "Find me on the drafts page" });
+    const card = page.getByTestId("email-draft-card").filter({ hasText: text });
     await expect(card).toBeVisible();
     await card.click();
     await expect(page).toHaveURL(new RegExp(`/helpdesk/tickets/${ticket.name}$`));
-    await expect(composer(page)).toContainText("Find me on the drafts page");
+    await expect(composer(page)).toContainText(text);
   } finally {
     await restore();
   }
@@ -256,7 +272,7 @@ test("an admin switches drafts on and sets how long they are kept in the setting
     await dialog.getByRole("switch").first().click();
     await dialog.getByLabel("Keep drafts for (days)").fill("45");
     await dialog.getByLabel("Warn before deletion (days)").fill("7");
-    await dialog.getByRole("button", { name: "Save" }).click();
+    await dialog.getByRole("button", { name: "Save", exact: true }).click();
     await expect
       .poll(async () => {
         const settings = await api.get("HD Settings", "HD Settings");

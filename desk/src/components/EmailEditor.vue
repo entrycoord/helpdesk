@@ -33,11 +33,14 @@
             :options="from"
           />
         </div>
-        <div class="mx-6 md:mx-5 flex items-center gap-2 border-y py-2.5">
+        <div
+          class="mx-6 md:mx-5 flex flex-wrap items-center gap-2 border-y py-2.5"
+          data-testid="composer-recipients"
+        >
           <span class="text-p-xs text-ink-gray-4">{{ __("To") }}:</span>
           <EmailMultiSelect
             v-model="toEmailsClone"
-            class="flex-1"
+            class="min-w-40 flex-1"
             scope="contact"
             variant="ghost"
             allow-custom-email
@@ -45,7 +48,7 @@
             :validate="validateEmailWithZod"
             :custom-email-label="__('Add to recipients')"
           />
-          <div class="flex gap-1.5">
+          <div class="flex shrink-0 gap-1.5">
             <Button
               icon-left="lucide-copy"
               :label="__('Cc')"
@@ -79,7 +82,7 @@
           <EmailMultiSelect
             ref="ccInput"
             v-model="ccEmailsClone"
-            class="flex-1"
+            class="min-w-0 flex-1"
             scope="contact"
             variant="ghost"
             allow-custom-email
@@ -97,7 +100,7 @@
           <EmailMultiSelect
             ref="bccInput"
             v-model="bccEmailsClone"
-            class="flex-1"
+            class="min-w-0 flex-1"
             scope="contact"
             variant="ghost"
             allow-custom-email
@@ -191,9 +194,9 @@
         />
         <!-- Fixed Menu -->
         <div
-          class="flex justify-between gap-2 overflow-scroll px-4 py-2.5 items-center border-t"
+          class="flex flex-wrap justify-between gap-2 px-4 py-2.5 items-center border-t"
         >
-          <div class="flex min-w-0 flex-1 items-center overflow-x-auto">
+          <div class="flex min-w-0 flex-1 basis-64 flex-wrap items-center" data-testid="composer-toolbar">
             <div class="inline-flex items-center gap-1.5 p-1">
               <FileUploader
                 :doctype="doctype"
@@ -251,7 +254,7 @@
               </Tooltip>
               <div class="h-4 w-[2px] border-s ml-1" />
             </div>
-            <EditorFixedMenu :items="fullToolbar" />
+            <EditorFixedMenu :items="fullToolbar" class="min-w-0 flex-wrap" />
             <EditorTableMenu />
           </div>
           <div class="flex shrink-0 items-center justify-end gap-x-2">

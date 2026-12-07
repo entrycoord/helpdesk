@@ -15,6 +15,13 @@ BASE_URL=http://localhost:8000 SITE_NAME=e2e.localhost yarn test:e2e
 `SITE_NAME` sends `X-Frappe-Site-Name`, so no `/etc/hosts` entry is needed.
 Set `ADMIN_PASSWORD` if the site's Administrator password is not `admin`.
 
+### On the dev stack (`test.localhost`)
+
+`BASE_URL=http://localhost:8280 SITE_NAME=test.localhost ADMIN_PASSWORD=... yarn test:e2e` (see the root `AGENTS.md`).
+The seed inserts a default outgoing Email Account; Frappe then re-saves the other default accounts, which fails when one of
+them has incoming mail on a host that cannot be reached or a missing Company. On a site with such leftovers set
+`default_outgoing=0` on them first (database level) and restore it afterwards.
+
 ## Layout
 
 - `global.setup.ts` seeds the personas and saves a logged-in session for each.
