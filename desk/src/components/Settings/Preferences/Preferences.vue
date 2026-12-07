@@ -11,6 +11,7 @@
     <template #header-actions>
       <Transition name="fade">
         <Button
+          icon-left="lucide-save"
           v-if="isDirty"
           variant="solid"
           :label="__('Save')"

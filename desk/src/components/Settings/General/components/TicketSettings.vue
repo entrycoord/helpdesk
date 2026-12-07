@@ -239,6 +239,7 @@
           </p>
           <span v-else></span>
           <Button
+            icon-left="lucide-rotate-ccw"
             type="button"
             size="sm"
             variant="subtle"

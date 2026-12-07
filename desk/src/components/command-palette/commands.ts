@@ -10,6 +10,7 @@ import {
 import { router } from "@/router";
 import { useAgentStatusStore } from "@/stores/agentStatus";
 import { useAuthStore } from "@/stores/auth";
+import { useConfigStore } from "@/stores/config";
 import { useTelephonyStore } from "@/stores/telephony";
 import { parseColor } from "@/stores/ticketStatus";
 import { __ } from "@/translation";
@@ -84,8 +85,10 @@ export function recentTicketCommands(): Command[] {
 /** The sidebar's own nav list, so labels and icons can't drift from it. */
 function navigateCommands(): Command[] {
   const callingEnabled = useTelephonyStore().isCallingEnabled;
+  const draftsEnabled = useConfigStore().emailDraftsEnabled;
   return agentPortalSidebarOptions
     .filter((option) => callingEnabled || option.label !== __("Call Logs"))
+    .filter((option) => draftsEnabled || option.to !== "MyDrafts")
     .map((option) => ({
       id: `go-${option.to}`,
       title: __(option.label),

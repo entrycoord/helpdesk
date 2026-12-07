@@ -50,6 +50,21 @@ export const useConfigStore = defineStore("config", () => {
     () => !!parseInt(config.value.enable_comment_reactions)
   );
 
+  // Email drafts: off unless the settings say so. A missing value (removed
+  // field, older database) counts as its default, so nothing breaks.
+  const emailDraftsEnabled = computed(
+    () => !!parseInt(config.value.enable_email_drafts)
+  );
+  const emailDraftAutosave = computed(() =>
+    config.value.email_draft_autosave == null
+      ? true
+      : !!parseInt(config.value.email_draft_autosave)
+  );
+  const emailDraftAutosaveSeconds = computed(() => {
+    const seconds = parseInt(config.value.email_draft_autosave_seconds);
+    return [5, 10, 30, 60].includes(seconds) ? seconds : 5;
+  });
+
   $socket.on("helpdesk:settings-updated", () => configResource.reload());
 
   return {
@@ -68,5 +83,8 @@ export const useConfigStore = defineStore("config", () => {
     assignWithinTeam,
     disableGlobalScopeForSavedReplies,
     enableCommentReactions,
+    emailDraftsEnabled,
+    emailDraftAutosave,
+    emailDraftAutosaveSeconds,
   };
 });

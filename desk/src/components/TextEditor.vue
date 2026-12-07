@@ -40,6 +40,7 @@
             </div>
             <div class="flex items-center gap-2">
               <Button
+                icon-left="lucide-x"
                 :label="__('Discard')"
                 theme="gray"
                 variant="subtle"

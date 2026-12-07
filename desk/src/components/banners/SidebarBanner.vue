@@ -10,7 +10,12 @@
         <div class="text-ink-gray-7">{{ description }}</div>
       </div>
     </div>
-    <Button :label="__('Learn more')" theme="blue" @click="showDialog = true" />
+    <Button
+      icon-left="lucide-book-open"
+      :label="__('Learn more')"
+      theme="blue"
+      @click="showDialog = true"
+    />
   </div>
   <Button
     v-else
@@ -32,6 +37,7 @@
       <Button
         class="w-full"
         variant="solid"
+        icon-left="lucide-check"
         :label="confirmLabel || __('Got it')"
         :loading="confirming"
         @click="confirm"

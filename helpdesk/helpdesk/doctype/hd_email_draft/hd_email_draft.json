@@ -1,0 +1,228 @@
+{
+ "actions": [],
+ "creation": "2026-12-07 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "reference_doctype",
+  "reference_name",
+  "subject",
+  "subject_mode",
+  "in_reply_to",
+  "sender",
+  "saved_by",
+  "column_break_recipients",
+  "recipients",
+  "cc",
+  "bcc",
+  "section_content",
+  "content",
+  "quoted_content",
+  "section_options",
+  "signature_mode",
+  "email_template",
+  "column_break_options",
+  "last_edit_source",
+  "retention_reset_on",
+  "expiry_warned_on",
+  "section_attachments",
+  "attachments"
+ ],
+ "fields": [
+  {
+   "fieldname": "reference_doctype",
+   "fieldtype": "Link",
+   "label": "Reference DocType",
+   "options": "DocType",
+   "reqd": 1,
+   "default": "HD Ticket",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "reference_name",
+   "fieldtype": "Data",
+   "label": "Reference Name",
+   "reqd": 1,
+   "search_index": 1,
+   "in_list_view": 1,
+   "description": "Not a Dynamic Link on purpose: a draft must never block deleting its ticket. The ticket hooks follow delete and rename."
+  },
+  {
+   "fieldname": "subject",
+   "fieldtype": "Data",
+   "length": 255,
+   "label": "Subject"
+  },
+  {
+   "fieldname": "subject_mode",
+   "fieldtype": "Select",
+   "label": "Subject Mode",
+   "options": "default\nthread\ncustom\nnew_thread",
+   "default": "default"
+  },
+  {
+   "fieldname": "in_reply_to",
+   "fieldtype": "Data",
+   "label": "In Reply To",
+   "description": "Communication name. Not a Link: the parent mail may be deleted."
+  },
+  {
+   "fieldname": "sender",
+   "fieldtype": "Data",
+   "label": "Sender"
+  },
+  {
+   "fieldname": "saved_by",
+   "fieldtype": "Select",
+   "label": "Saved By",
+   "options": "Manual\nAuto",
+   "default": "Manual"
+  },
+  {
+   "fieldname": "column_break_recipients",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "recipients",
+   "fieldtype": "Small Text",
+   "label": "To"
+  },
+  {
+   "fieldname": "cc",
+   "fieldtype": "Small Text",
+   "label": "CC"
+  },
+  {
+   "fieldname": "bcc",
+   "fieldtype": "Small Text",
+   "label": "BCC"
+  },
+  {
+   "fieldname": "section_content",
+   "fieldtype": "Section Break",
+   "label": "Content"
+  },
+  {
+   "fieldname": "content",
+   "fieldtype": "Long Text",
+   "label": "Content"
+  },
+  {
+   "fieldname": "quoted_content",
+   "fieldtype": "Long Text",
+   "label": "Quoted Content"
+  },
+  {
+   "fieldname": "section_options",
+   "fieldtype": "Section Break",
+   "label": "Options"
+  },
+  {
+   "fieldname": "signature_mode",
+   "fieldtype": "Select",
+   "label": "Signature Mode",
+   "options": "default\nuser\naccount\nnone",
+   "default": "default"
+  },
+  {
+   "fieldname": "email_template",
+   "fieldtype": "Data",
+   "label": "Email Template"
+  },
+  {
+   "fieldname": "column_break_options",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "last_edit_source",
+   "fieldtype": "Data",
+   "length": 64,
+   "label": "Last Edit Source",
+   "read_only": 1
+  },
+  {
+   "fieldname": "retention_reset_on",
+   "fieldtype": "Datetime",
+   "label": "Retention Reset On",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "expiry_warned_on",
+   "fieldtype": "Datetime",
+   "label": "Expiry Warned On",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "section_attachments",
+   "fieldtype": "Section Break",
+   "label": "Attachments"
+  },
+  {
+   "fieldname": "attachments",
+   "fieldtype": "Table",
+   "label": "Attachments",
+   "options": "HD Email Draft Attachment"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-07 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Helpdesk",
+ "name": "HD Email Draft",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "Agent",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "if_owner": 1,
+   "email": 0,
+   "export": 0,
+   "print": 0,
+   "report": 0,
+   "share": 0
+  },
+  {
+   "role": "Agent Manager",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "if_owner": 1,
+   "email": 0,
+   "export": 0,
+   "print": 0,
+   "report": 0,
+   "share": 0
+  },
+  {
+   "role": "System Manager",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "email": 0,
+   "export": 0,
+   "print": 0,
+   "report": 0,
+   "share": 0
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "hash",
+ "naming_rule": "Random",
+ "allow_rename": 0,
+ "allow_import": 0,
+ "quick_entry": 0,
+ "track_changes": 0,
+ "grid_page_length": 50,
+ "title_field": "subject"
+}

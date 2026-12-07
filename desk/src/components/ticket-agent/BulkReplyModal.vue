@@ -19,9 +19,14 @@
     </template>
     <template #actions>
       <div class="flex items-center justify-end gap-2">
-        <Button :label="__('Discard')" @click="handleDiscard" />
+        <Button
+          icon-left="lucide-x"
+          :label="__('Discard')"
+          @click="handleDiscard"
+        />
         <Button
           variant="solid"
+          icon-left="lucide-send"
           :loading="bulkReplyResource.loading"
           :disabled="editorRef?.isUploading"
           @click="handleSubmit"

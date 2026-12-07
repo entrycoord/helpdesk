@@ -149,6 +149,7 @@
               </template>
             </Combobox>
             <Button
+              icon-left="lucide-x"
               v-if="sortValues?.size"
               class="!text-ink-gray-5"
               variant="ghost"

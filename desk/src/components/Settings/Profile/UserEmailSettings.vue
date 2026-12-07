@@ -8,6 +8,7 @@
       <Transition name="fade">
         <div v-if="isDirty">
           <Button
+            icon-left="lucide-check"
             variant="solid"
             :label="__('Update')"
             :loading="user.save.loading || saveEmailAccountsResource.loading"

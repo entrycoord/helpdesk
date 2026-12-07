@@ -65,6 +65,7 @@
                     />
                     <div v-if="customState.domain" class="flex gap-2">
                       <Button
+                        icon-left="lucide-pencil"
                         size="sm"
                         variant="subtle"
                         theme="gray"
@@ -143,6 +144,7 @@
         <!-- action button -->
         <div class="mt-auto flex justify-between -mb-8">
           <Button
+            icon-left="lucide-arrow-left"
             :label="__('Back')"
             theme="gray"
             variant="outline"
@@ -150,6 +152,7 @@
             @click="emit('update:step', 'email-list')"
           />
           <Button
+            icon-left="lucide-plus"
             :label="__('Create')"
             variant="solid"
             :loading="addEmailRes.loading"

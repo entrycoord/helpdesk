@@ -86,6 +86,7 @@
               >
                 <span class="inline-flex">
                   <Button
+                    icon-left="lucide-send"
                     :label="__('Send')"
                     theme="gray"
                     variant="solid"
@@ -344,6 +345,7 @@ function showConfirmationDialog() {
     actions: [
       {
         label: __("Confirm"),
+        iconLeft: "lucide-check",
         variant: "solid",
         onClick({ close }: { close: () => void }) {
           ticket.data.status = "Closed";

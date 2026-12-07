@@ -104,6 +104,7 @@
               >
                 <span class="inline-flex">
                   <Button
+                    icon-left="lucide-check"
                     :label="__('Submit')"
                     theme="gray"
                     variant="solid"
@@ -136,6 +137,7 @@
             >
               <span class="inline-flex">
                 <Button
+                  icon-left="lucide-check"
                   :label="__('Submit')"
                   theme="gray"
                   variant="solid"

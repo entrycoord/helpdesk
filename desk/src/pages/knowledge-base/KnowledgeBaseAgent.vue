@@ -326,6 +326,7 @@ function handleCategoryDelete(groupedRow) {
     actions: [
       {
         label: __("Confirm"),
+        iconLeft: "lucide-trash-2",
         variant: "solid",
         onClick({ close }: { close: () => void }) {
           deleteCategory.submit(

@@ -176,6 +176,7 @@
                   />
 
                   <Button
+                    icon-left="lucide-save"
                     :label="__('Save')"
                     @click="handleSave"
                     variant="solid"
@@ -316,6 +317,7 @@
               <div class="flex items-center gap-1.5">
                 <template v-if="confirmRestoreVersion === ver.name">
                   <Button
+                    icon-left="lucide-check"
                     size="sm"
                     variant="solid"
                     :loading="restoreVersion.loading"
@@ -323,6 +325,7 @@
                     @click="handleRestoreVersion(ver.name)"
                   />
                   <Button
+                    icon-left="lucide-x"
                     size="sm"
                     variant="ghost"
                     :label="__('Cancel')"
@@ -330,6 +333,7 @@
                   />
                 </template>
                 <Button
+                  icon-left="lucide-undo-2"
                   v-else-if="hasRestorableChanges(ver.changes)"
                   size="sm"
                   variant="outline"

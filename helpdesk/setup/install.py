@@ -9,6 +9,7 @@ from helpdesk.setup.comments import setup_comments_and_notifications
 from helpdesk.setup.default_views import add_default_views
 
 from .default_template import create_default_template
+from .email_draft import seed_email_draft_defaults
 from .file import create_helpdesk_folder
 from .issue_report import seed_issue_report_defaults
 from .maintainer import create_maintainer_role
@@ -41,6 +42,7 @@ def after_install():
     add_default_views()
     create_maintainer_role()
     seed_issue_report_defaults()
+    seed_email_draft_defaults()
     # Always keep this at last, because sql_ddl makes the db commit
     add_fts_index()
 

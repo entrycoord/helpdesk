@@ -11,6 +11,7 @@
     </template>
     <template #actions>
       <Button
+        icon-left="lucide-check"
         class="w-full"
         :label="__('Confirm')"
         variant="solid"

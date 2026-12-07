@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "serve": "vite preview",
+    "test:unit": "node --test \"tests/unit/*.test.mjs\" \"src/email-drafts/*.test.mjs\"",
     "postinstall": "patch-package"
   },
   "dependencies": {

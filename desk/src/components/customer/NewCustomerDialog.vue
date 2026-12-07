@@ -96,6 +96,7 @@
     <template #actions>
       <div class="flex justify-end gap-2">
         <Button
+          icon-left="lucide-plus"
           :label="__('Create')"
           theme="gray"
           variant="solid"

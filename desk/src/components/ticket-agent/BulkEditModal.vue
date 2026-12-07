@@ -20,8 +20,13 @@
     </template>
     <template #actions>
       <div class="flex items-center justify-end gap-2">
-        <Button :label="__('Cancel')" @click="open = false" />
         <Button
+          icon-left="lucide-x"
+          :label="__('Cancel')"
+          @click="open = false"
+        />
+        <Button
+          icon-left="lucide-check"
           variant="solid"
           :loading="loading"
           :label="__('Update {0} tickets', selections.size)"

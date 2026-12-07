@@ -14,6 +14,7 @@
       <Transition name="fade">
         <div v-if="isDirty.twilio || isDirty.exotel || isDirty.telephonyAgent">
           <Button
+            icon-left="lucide-save"
             :label="__('Save')"
             theme="gray"
             variant="solid"

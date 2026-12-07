@@ -329,6 +329,7 @@ export function useView(dt: string = null) {
         actions: [
           {
             label: __("Confirm"),
+            iconLeft: "lucide-check",
             variant: "solid",
             onClick({ close }: any) {
               close();

@@ -131,6 +131,7 @@ import UserMenu from "@/components/UserMenu.vue";
 import ViewModal from "@/components/ViewModal.vue";
 import { useDevice } from "@/composables";
 import { currentView, useView } from "@/composables/useView";
+import { useConfigStore } from "@/stores/config";
 import { useNotificationStore } from "@/stores/notification";
 import { useSidebarStore } from "@/stores/sidebar";
 import { useTelephonyStore } from "@/stores/telephony";
@@ -167,6 +168,7 @@ const device = useDevice();
 const notificationStore = useNotificationStore();
 const sidebarStore = useSidebarStore();
 const { isCallingEnabled } = storeToRefs(useTelephonyStore());
+const { emailDraftsEnabled } = storeToRefs(useConfigStore());
 const { pinnedViews, publicViews, viewActions, handleView } = useView();
 
 // Local modal state for the per-view kebab menu (edit/duplicate). The action
@@ -217,6 +219,7 @@ const navItems = computed(() => {
     : agentPortalSidebarOptions;
   return options
     .filter((item) => isCallingEnabled.value || item.label !== __("Call Logs"))
+    .filter((item) => emailDraftsEnabled.value || item.to !== "MyDrafts")
     .map((option, index) => ({
       label: option.label,
       icon: option.icon,

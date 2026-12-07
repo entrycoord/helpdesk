@@ -167,6 +167,13 @@ apiCall.submit({ ticket_id: "<id>", agent_id: "<agent>" });
   </template>
   ```
 
+### UI rules guarded by tests
+
+| Rule | How to follow it | Guard |
+|---|---|---|
+| Every button has an icon (rule 14) | Write `icon-left="lucide-..."` on every `<Button>` that has a caption, and `iconLeft: "lucide-..."` on every labelled `$dialog` / `<Dialog>` action. Buttons built at runtime (Form Script header actions, `$dialog` actions from scripts) get the table icon of their label from `desk/src/buttonIcons.ts`, else a fallback; a button group takes `buttonIcon`. Use literal icon names (the lucide plugin only emits CSS for names it sees in source) | `desk/tests/unit/buttonIconGuard.test.mjs` (every `.vue` template and every `actions: [...]` literal; the list of exceptions is empty and pinned to 0; also checks the icon names exist), `desk/tests/unit/buttonIcons.test.mjs`. Run `node --test tests/unit/*.test.mjs` in `desk/` |
+| No horizontal scrolling in Settings, dialogs, dropdowns, sidebars (ticket tables, composer toolbars and tab bars scroll on purpose) | `min-w-0` on every flex child that holds `truncate` text; toolbars that can overflow get `flex-wrap`, not `overflow-x-auto` (see `CompactEditor.vue`) | `e2e/tests/horizontal-scroll.spec.ts` (every Settings tab read from `[data-settings-group]`, its create form, popups of the list, ticket and new-ticket pages, create dialogs; 1280/1366/1760 px) with `e2e/helpers/horizontalScroll.ts` |
+
 ### State Management
 
 - Use Pinia stores for complex shared state

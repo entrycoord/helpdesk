@@ -12,6 +12,12 @@
   >
     <template #default>
       <div @keydown.capture="handleKeydown">
+        <!-- Draft notices: conflict, failed saves, other drafts of the ticket -->
+        <EmailDraftBar
+          :drafts="drafts"
+          :composer-empty="composerEmpty"
+          @open-list="showDraftsModal = true"
+        />
         <!-- Email headers -->
         <div
           v-if="hasMultipleSenders"
@@ -41,6 +47,7 @@
           />
           <div class="flex gap-1.5">
             <Button
+              icon-left="lucide-copy"
               :label="__('Cc')"
               variant="ghost"
               :class="[
@@ -51,6 +58,7 @@
               @click="toggleCC()"
             />
             <Button
+              icon-left="lucide-eye-off"
               :label="__('Bcc')"
               variant="ghost"
               :class="[
@@ -194,6 +202,7 @@
                 @success="
                   (f) => {
                     attachments.push(f);
+                    uploadedHere.add(f.name);
                   }
                 "
               >
@@ -223,13 +232,55 @@
                   <ZapIcon class="h-4 w-4" />
                 </button>
               </Tooltip>
+              <Tooltip v-if="drafts.active.value" :text="__('Drafts')">
+                <button
+                  class="relative flex rounded-4 p-1 text-ink-gray-8 transition-colors focus-within:ring-0 hover:bg-surface-gray-3"
+                  data-testid="email-drafts-button"
+                  :aria-label="__('Drafts')"
+                  @click="showDraftsModal = true"
+                >
+                  <LucideFilePenLine class="h-4 w-4" />
+                  <span
+                    v-if="drafts.otherDrafts.value"
+                    class="absolute -end-1 -top-1 grid min-w-3.5 place-items-center rounded-full bg-surface-gray-7 px-1 text-[10px] leading-3.5 text-ink-white"
+                    data-testid="email-drafts-badge"
+                  >
+                    {{ drafts.otherDrafts.value }}
+                  </span>
+                </button>
+              </Tooltip>
               <div class="h-4 w-[2px] border-s ml-1" />
             </div>
             <EditorFixedMenu :items="fullToolbar" />
             <EditorTableMenu />
           </div>
           <div class="flex shrink-0 items-center justify-end gap-x-2">
-            <Button :label="__('Discard')" @click="handleDiscard" />
+            <EmailDraftStatus
+              v-if="drafts.active.value"
+              :indicator="drafts.indicator.value"
+            />
+            <Tooltip
+              v-if="drafts.active.value"
+              :text="
+                isMac ? __('Save draft (⌘ + S)') : __('Save draft (Ctrl + S)')
+              "
+            >
+              <Button
+                icon="lucide-save"
+                :aria-label="__('Save draft')"
+                data-testid="email-draft-save"
+                :loading="drafts.state.value.status === 'saving'"
+                @click="drafts.saveNow()"
+              />
+            </Tooltip>
+            <!-- icon only on a phone, where the toolbar has no room to spare -->
+            <Button
+              :label="isMobileView ? undefined : __('Discard')"
+              :icon="isMobileView ? 'lucide-trash-2' : undefined"
+              :icon-left="isMobileView ? undefined : 'lucide-trash-2'"
+              :aria-label="__('Discard')"
+              @click="handleDiscard"
+            />
             <!-- A disabled button fires no pointer events, so the span
                  carries the hover for the tooltip -->
             <Tooltip
@@ -241,6 +292,7 @@
                   :disabled="isDisabled"
                   :loading="sendMail.loading"
                   :label="label"
+                  icon-left="lucide-send"
                   @click="
                     () => {
                       submitMail();
@@ -260,6 +312,11 @@
     @apply="applySavedReplies"
     :ticketId="ticketId"
   />
+  <EmailDraftsModal
+    v-if="drafts.active.value"
+    v-model="showDraftsModal"
+    :drafts="drafts"
+  />
 </template>
 
 <script setup lang="ts">
@@ -269,7 +326,9 @@ import EmailMultiSelect from "@/components/EmailMultiSelect.vue";
 import { createDialog } from "@/components/dialogs";
 import { AttachmentIcon } from "@/components/icons";
 import SavedReplyActions from "@/components/SavedReplyActions/SavedReplyActions.vue";
+import { useDevice } from "@/composables";
 import { useTyping } from "@/composables/realtime";
+import { useScreenSize } from "@/composables/screen";
 import { getUserEmailInfo } from "@/composables/useUserEmailInfo";
 import { useUploadTracker } from "@/composables/useUploadTracker";
 import { replyComposer } from "@/pages/ticket/modalStates";
@@ -284,6 +343,15 @@ import {
   uploadFunction,
   validateEmailWithZod,
 } from "@/utils";
+import EmailDraftBar from "@/email-drafts/EmailDraftBar.vue";
+import EmailDraftStatus from "@/email-drafts/EmailDraftStatus.vue";
+import EmailDraftsModal from "@/email-drafts/EmailDraftsModal.vue";
+import {
+  emptySnapshot,
+  type DraftSnapshot,
+  type LocalRecord,
+} from "@/email-drafts/emailDraftCore";
+import { useEmailDraft } from "@/email-drafts/useEmailDraft";
 import { useStorage } from "@vueuse/core";
 import {
   FileUploader,
@@ -309,6 +377,7 @@ import {
   ref,
   watch,
 } from "vue";
+import LucideFilePenLine from "~icons/lucide/file-pen-line";
 import ZapIcon from "~icons/lucide/zap";
 
 // ─── Props & Emits ────────────────────────────────────────────
@@ -366,19 +435,13 @@ function focusEditorAtStart() {
   }, 0);
 }
 
-const cachedEmail = useStorage<null | string>(
-  "emailBoxContent" + props.ticketId,
-  null
-);
-
-const newEmail = ref<null | string>(cachedEmail.value);
+// The text of the box and its quote. The browser's copy of both is restored
+// further down, once everything a draft keeps is declared.
+const newEmail = ref<null | string>(null);
 
 const userResource = getUserEmailInfo();
 
-const quotedContent = useStorage<null | string>(
-  "quotedEmailBoxContent" + props.ticketId,
-  null
-);
+const quotedContent = ref<null | string>(null);
 const quotedContentRef = ref<HTMLElement | null>(null);
 const isQuoteExpanded = ref(false);
 
@@ -489,6 +552,122 @@ async function removeAttachment(attachment) {
 const showSavedRepliesSelectorModal = ref(false);
 const savedReplyActionsRef = ref<InstanceType<typeof SavedReplyActions>>();
 
+// ─── Email drafts ─────────────────────────────────────────────
+// Off unless the settings switch them on; then the box saves itself on the
+// server and keeps a copy in this browser. Off, it behaves as it always did.
+const { isMac } = useDevice();
+const { isMobileView } = useScreenSize();
+const showDraftsModal = ref(false);
+/** Files the paperclip uploaded in this session: the only ones Discard deletes. */
+const uploadedHere = new Set<string>();
+
+const composerEmpty = computed(
+  () =>
+    isContentEmpty(newEmail.value ?? "") &&
+    isContentEmpty(quotedContent.value ?? "")
+);
+
+function currentSnapshot(): DraftSnapshot {
+  return {
+    content: newEmail.value ?? "",
+    quotedContent: quotedContent.value ?? "",
+    to: [...toEmailsClone.value],
+    cc: [...ccEmailsClone.value],
+    bcc: [...bccEmailsClone.value],
+    sender: selectedFromEmail.value?.email_id ?? "",
+    signatureMode: signatureMode.value,
+    attachments: attachments.value.map((file: any) => ({
+      name: file.name,
+      file_name: file.file_name,
+      file_url: file.file_url,
+      is_private: file.is_private,
+    })),
+  };
+}
+
+/** The quote is a contenteditable that only follows the ref when it goes from empty to filled. */
+async function setQuote(html: string) {
+  isQuoteExpanded.value = false;
+  if (quotedContent.value) {
+    quotedContent.value = null;
+    await nextTick();
+  }
+  quotedContent.value = html || null;
+  await nextTick();
+}
+
+/** Everything but the text, from a local copy or a draft. */
+function applySnapshotParts(snapshot: DraftSnapshot) {
+  if (snapshot.to.length || snapshot.cc.length || snapshot.bcc.length) {
+    toEmailsClone.value = [...snapshot.to];
+    ccEmailsClone.value = [...snapshot.cc];
+    bccEmailsClone.value = [...snapshot.bcc];
+  }
+  if (snapshot.sender) {
+    if (from.value.some((f) => f.value === snapshot.sender)) {
+      fromEmail.value = snapshot.sender;
+    } else {
+      toast.warning(
+        __(
+          "The sender address of this draft is no longer available; the default is used."
+        )
+      );
+    }
+  }
+  signatureMode.value = snapshot.signatureMode;
+  attachments.value = snapshot.attachments.map((file) => ({ ...file }));
+}
+
+async function applySnapshot(snapshot: DraftSnapshot) {
+  newEmail.value = snapshot.content || getInitialContent();
+  await setQuote(snapshot.quotedContent);
+  applySnapshotParts(snapshot);
+  showCC.value = false;
+  showBCC.value = false;
+  focusEditorAtStart();
+}
+
+async function resetBlank() {
+  const blank = emptySnapshot();
+  newEmail.value = getInitialContent();
+  await setQuote("");
+  toEmailsClone.value = [...props.toEmails];
+  ccEmailsClone.value = [...blank.cc];
+  bccEmailsClone.value = [...blank.bcc];
+  signatureMode.value = "default";
+  attachments.value = [];
+  showCC.value = false;
+  showBCC.value = false;
+  focusEditorAtStart();
+}
+
+/** The setting was switched on after this box opened: bring back the rest of the local copy, if the text is as it was. */
+function restoreLate(record: LocalRecord) {
+  if ((newEmail.value ?? "") === record.snapshot.content) {
+    applySnapshotParts(record.snapshot);
+  }
+}
+
+const drafts = useEmailDraft({
+  ticketId: String(props.ticketId),
+  doctype: props.doctype,
+  getSnapshot: currentSnapshot,
+  applySnapshot,
+  resetBlank,
+  restoreLate,
+});
+
+// The browser's copy, user-scoped: whoever sits at this computer next does not
+// get this agent's text. Recipients, sender, signature and attachments come
+// back only when drafts are on (as before, they were not kept).
+const localCopy = drafts.readLocal();
+if (localCopy) {
+  newEmail.value = localCopy.snapshot.content || null;
+  quotedContent.value = localCopy.snapshot.quotedContent || null;
+  if (drafts.active.value) applySnapshotParts(localCopy.snapshot);
+}
+if (drafts.active.value) drafts.activate(localCopy);
+
 /** A reply is only replaced when another one is already applied. */
 function applySavedReplies(reply: RenderedSavedReply) {
   const staged = savedReplyActionsRef.value?.stagedSummary();
@@ -503,9 +682,10 @@ function applySavedReplies(reply: RenderedSavedReply) {
       [reply.title, staged.count]
     ),
     actions: [
-      { label: __("Cancel") },
+      { label: __("Cancel"), iconLeft: "lucide-x" },
       {
         label: __("Replace"),
+        iconLeft: "lucide-replace",
         variant: "solid",
         onClick: ({ close }: { close: () => void }) => {
           replaceSavedReply(reply);
@@ -551,6 +731,8 @@ const sendMail = createResource({
     name ? pendingRow?.resolve(`email:${name}`) : pendingRow?.drop();
     pendingRow = null;
     sentDraft = null;
+    // sent first, deleted after: a failing delete is a warning, the draft stays
+    void drafts.afterSendSuccess();
     savedReplyActionsRef.value?.submit();
     emit("submit");
 
@@ -569,6 +751,7 @@ const sendMail = createResource({
       isQuoteExpanded.value = sentDraft.quoteExpanded;
       sentDraft = null;
     }
+    void drafts.afterSendFailure();
     emit("restore");
   },
   debounce: 300,
@@ -660,6 +843,8 @@ function submitMail() {
 
   // drop before resetState clears, or an unmount mid-send deletes what it carries
   dropUnused(message);
+  // the box is about to be emptied for the send: that must not overwrite the draft
+  drafts.beforeSend();
   resetState();
   emit("sending");
   sendMail.submit(params);
@@ -669,12 +854,14 @@ function getInitialContent() {
   return "<p></p>";
 }
 
-function addToReply(
+async function addToReply(
   body: string,
   toEmails: string[],
   ccEmails: string[],
   bccEmails: string[]
 ) {
+  // what is already typed stays behind as its own draft; the reply starts a new one
+  await drafts.keepBeforeReplace();
   toEmailsClone.value = toEmails;
   ccEmailsClone.value = ccEmails;
   bccEmailsClone.value = bccEmails;
@@ -710,7 +897,17 @@ function resetState() {
   focusEditorAtStart();
 }
 
-function handleDiscard() {
+async function handleDiscard() {
+  // with a saved draft this asks first and deletes it; false = the person said no
+  if (!(await drafts.discard())) return;
+  if (drafts.active.value) {
+    // the files this session uploaded for the draft go with it; older ones stay on the ticket
+    await Promise.allSettled(
+      attachments.value
+        .filter((file: any) => uploadedHere.has(file.name))
+        .map((file: any) => removeAttachmentFromServer(file.name))
+    );
+  }
   attachments.value = [];
   savedReplyActionsRef.value?.clear();
   newEmail.value = getInitialContent();
@@ -784,6 +981,12 @@ function handleKeydown(e: KeyboardEvent) {
     return;
   }
 
+  if ((e.metaKey || e.ctrlKey) && key === "s" && drafts.active.value) {
+    e.preventDefault();
+    void drafts.saveNow();
+    return;
+  }
+
   if (key === "backspace" || key === "delete") {
     handleDelete(e);
     return;
@@ -794,8 +997,23 @@ watch(newEmail, (newValue, oldValue) => {
   if (newValue !== oldValue && !isContentEmpty(newValue)) {
     onUserType();
   }
-  cachedEmail.value = newValue;
 });
+
+// every change of what a draft keeps: the local copy now, the server soon
+watch(
+  [
+    newEmail,
+    quotedContent,
+    toEmailsClone,
+    ccEmailsClone,
+    bccEmailsClone,
+    signatureMode,
+    attachments,
+    fromEmail,
+  ],
+  () => drafts.notifyChanged(),
+  { deep: true }
+);
 
 watch(quotedContent, (newVal, oldVal) => {
   if (!oldVal && newVal) {
@@ -840,6 +1058,8 @@ onMounted(() => {
 onBeforeUnmount(() => {
   replyComposer.value = null;
   cleanup();
+  // the ticket is being left: one last save, then the engine stops
+  void drafts.flush().finally(() => drafts.dispose());
   // the saved draft still references what it shows, so only what it dropped goes
   dropUnused(`${newEmail.value ?? ""}${quotedContent.value ?? ""}`);
 });
@@ -849,5 +1069,11 @@ defineExpose({
   editor,
   isUploading,
   submitMail,
+  /** Keep what was typed; the box is being hidden. */
+  flushDraft: () => drafts.flush(),
+  /** Continue a draft (global list, link). */
+  openDraft: (name: string) => drafts.resume(name),
+  openDraftsList: () => (showDraftsModal.value = true),
+  drafts,
 });
 </script>

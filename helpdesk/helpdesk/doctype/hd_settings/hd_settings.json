@@ -53,6 +53,16 @@
   "skip_email_workflow",
   "instantly_send_email",
   "column_break_aomm",
+  "email_drafts_tab",
+  "enable_email_drafts",
+  "email_draft_autosave",
+  "email_draft_autosave_seconds",
+  "column_break_email_drafts",
+  "email_draft_retention_days",
+  "email_draft_expiry_warning_days",
+  "email_draft_notify_section",
+  "email_draft_notify_roles",
+  "email_draft_notify_users",
   "branding_tab",
   "column_break_fsjn",
   "brand_name",
@@ -660,12 +670,79 @@
    "fieldname": "issue_report_allowed_extensions",
    "fieldtype": "Small Text",
    "label": "Report allowed extensions"
+  },
+  {
+   "fieldname": "email_drafts_tab",
+   "fieldtype": "Tab Break",
+   "label": "Email drafts"
+  },
+  {
+   "default": "0",
+   "description": "Agents can save a reply as a draft on the server, list the drafts of a ticket and continue them on any computer. Off: the reply box only keeps its text in the browser, as before.",
+   "fieldname": "enable_email_drafts",
+   "fieldtype": "Check",
+   "label": "Enable email drafts"
+  },
+  {
+   "default": "1",
+   "depends_on": "enable_email_drafts",
+   "fieldname": "email_draft_autosave",
+   "fieldtype": "Check",
+   "label": "Save drafts automatically"
+  },
+  {
+   "default": "5",
+   "depends_on": "eval:doc.enable_email_drafts && doc.email_draft_autosave",
+   "description": "Idle time before the reply box saves the draft.",
+   "fieldname": "email_draft_autosave_seconds",
+   "fieldtype": "Select",
+   "label": "Auto-save after (seconds)",
+   "options": "5\n10\n30\n60"
+  },
+  {
+   "fieldname": "column_break_email_drafts",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "90",
+   "depends_on": "enable_email_drafts",
+   "description": "A draft that was not changed for this many days is deleted. 0 keeps drafts for ever. Empty drafts are deleted after one day.",
+   "fieldname": "email_draft_retention_days",
+   "fieldtype": "Int",
+   "label": "Keep drafts for (days)"
+  },
+  {
+   "default": "14",
+   "depends_on": "eval:doc.enable_email_drafts && doc.email_draft_retention_days > 0",
+   "description": "Drafts that will be deleted within this many days are marked in the list, and the people below are told. A draft is only deleted after it was warned about on an earlier day. 0 = no warning period.",
+   "fieldname": "email_draft_expiry_warning_days",
+   "fieldtype": "Int",
+   "label": "Warn before deletion (days)"
+  },
+  {
+   "depends_on": "enable_email_drafts",
+   "fieldname": "email_draft_notify_section",
+   "fieldtype": "Section Break",
+   "label": "Who is told about the cleanup"
+  },
+  {
+   "description": "Roles and users who get one summary of the daily draft cleanup. When a cleanup fails and nobody is named here, the System Managers are told.",
+   "fieldname": "email_draft_notify_roles",
+   "fieldtype": "Table MultiSelect",
+   "label": "Notify roles",
+   "options": "HD Email Draft Notify Role"
+  },
+  {
+   "fieldname": "email_draft_notify_users",
+   "fieldtype": "Table MultiSelect",
+   "label": "Notify users",
+   "options": "HD Email Draft Notify User"
   }
  ],
  "grid_page_length": 50,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-03 15:00:00.000000",
+ "modified": "2026-12-07 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Helpdesk",
  "name": "HD Settings",

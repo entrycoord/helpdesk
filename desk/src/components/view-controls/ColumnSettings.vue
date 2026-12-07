@@ -128,12 +128,14 @@
             </div>
             <div class="flex w-full gap-2 border-t pt-2">
               <Button
+                icon-left="lucide-x"
                 variant="subtle"
                 :label="__('Cancel')"
                 class="w-full flex-1"
                 @click="cancelUpdate"
               />
               <Button
+                icon-left="lucide-check"
                 variant="solid"
                 :label="__('Update')"
                 class="w-full flex-1"

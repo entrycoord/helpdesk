@@ -163,6 +163,7 @@
           <!-- Save -->
           <div class="flex justify-end">
             <Button
+              icon-left="lucide-save"
               :label="__('Save')"
               variant="solid"
               theme="gray"

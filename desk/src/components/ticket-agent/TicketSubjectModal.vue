@@ -14,6 +14,7 @@
         />
         <Button
           variant="solid"
+          icon-left="lucide-pencil"
           :loading="isLoading"
           :label="
             isMobileView

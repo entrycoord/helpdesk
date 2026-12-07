@@ -102,6 +102,7 @@
         class="flex items-center border-t border-outline-gray-1 px-2 py-1.5"
       >
         <Button
+          icon-left="lucide-x"
           variant="ghost"
           size="sm"
           :label="__('Clear All')"

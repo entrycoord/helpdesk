@@ -18,12 +18,14 @@
       />
       <div class="flex">
         <Button
+          icon-left="lucide-rotate-ccw"
           v-if="completedPercentage != 0"
           variant="ghost"
           :label="__('Reset all')"
           @click="() => resetAll(afterResetAll)"
         />
         <Button
+          icon-left="lucide-skip-forward"
           v-if="completedPercentage != 100"
           variant="ghost"
           :label="__('Skip all')"
@@ -61,12 +63,14 @@
           </div>
         </component>
         <Button
+          icon-left="lucide-skip-forward"
           v-if="!step.completed && !isDependent(step)"
           :label="__('Skip')"
           class="!h-4 text-xs !text-ink-gray-6 hidden group-hover:flex"
           @click="() => skip(step.name, afterSkip)"
         />
         <Button
+          icon-left="lucide-rotate-ccw"
           v-else-if="!isDependent(step)"
           :label="__('Reset')"
           class="!h-4 text-xs !text-ink-gray-6 hidden group-hover:flex"

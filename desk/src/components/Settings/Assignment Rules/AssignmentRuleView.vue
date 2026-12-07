@@ -16,6 +16,7 @@
           <span class="text-sm text-ink-gray-7">{{ __("Enabled") }}</span>
         </div>
         <Button
+          icon-left="lucide-save"
           :disabled="Boolean(!isDirty && assignmentRulesActiveScreen.data)"
           :label="__('Save')"
           theme="gray"
@@ -173,6 +174,7 @@
                 {{ legacyConditionText[1] }}
               </span>
               <Button
+                icon-left="lucide-check"
                 :label="__('I understand, add conditions')"
                 variant="subtle"
                 theme="gray"
@@ -255,6 +257,7 @@
                 {{ legacyConditionText[1] }}
               </span>
               <Button
+                icon-left="lucide-check"
                 :label="__('I understand, add conditions')"
                 variant="subtle"
                 theme="gray"

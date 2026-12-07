@@ -61,7 +61,8 @@
           </div>
         </div>
         <div
-          class="flex flex-1 flex-col bg-surface-elevation-2 max-w-[816px] overflow-hidden relative"
+          data-settings-content
+          class="flex flex-1 flex-col min-w-0 bg-surface-elevation-2 max-w-[816px] overflow-hidden relative"
         >
           <component
             :is="activeTab.component"

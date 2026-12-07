@@ -35,6 +35,7 @@
           class="flex-row-reverse gap-x-2 ps-0"
         />
         <Button
+          icon-left="lucide-save"
           type="button"
           :label="__('Save')"
           theme="gray"
@@ -82,6 +83,7 @@
               </p>
               <span v-else></span>
               <Button
+                icon-left="lucide-rotate-ccw"
                 :disabled="content === defaultContent"
                 type="button"
                 size="sm"

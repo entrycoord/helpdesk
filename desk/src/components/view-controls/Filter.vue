@@ -147,6 +147,7 @@
               </template>
             </Autocomplete>
             <Button
+              icon-left="lucide-filter-x"
               v-if="filters?.size"
               class="!text-ink-gray-5"
               variant="ghost"

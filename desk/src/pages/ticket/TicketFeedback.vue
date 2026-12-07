@@ -41,6 +41,9 @@
             <Button
               v-for="o in options.data"
               :key="o.name"
+              :icon-left="
+                preset === o.name ? 'lucide-circle-check' : 'lucide-circle'
+              "
               :label="o.label"
               :theme="preset === o.name ? 'blue' : 'gray'"
               variant="subtle"

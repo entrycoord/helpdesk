@@ -20,7 +20,11 @@
       <p class="text-p-base text-ink-gray-6">
         {{ __("Failed to load analytics") }}
       </p>
-      <Button :label="__('Retry')" @click="analytics.reload()" />
+      <Button
+        icon-left="lucide-refresh-cw"
+        :label="__('Retry')"
+        @click="analytics.reload()"
+      />
     </div>
     <div v-else class="flex h-full flex-col items-center justify-center">
       <LoadingIndicator class="size-8" />

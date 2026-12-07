@@ -70,6 +70,7 @@
             </div>
             <div class="flex shrink-0 items-center justify-end gap-x-2">
               <Button
+                icon-left="lucide-x"
                 :label="__('Discard')"
                 @click="
                   () => {
@@ -88,6 +89,7 @@
                 <span class="inline-flex">
                   <Button
                     variant="solid"
+                    icon-left="lucide-message-square"
                     :label="__(label)"
                     :disabled="isDisabled"
                     :loading="loading"

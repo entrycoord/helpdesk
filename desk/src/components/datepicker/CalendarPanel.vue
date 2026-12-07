@@ -24,6 +24,7 @@
     </div>
     <div v-else class="flex items-center justify-between p-2 pb-0 gap-1">
       <Button
+        icon-left="lucide-calendar"
         variant="ghost"
         size="sm"
         class="text-sm-medium text-ink-gray-7"
@@ -42,6 +43,7 @@
         />
         <Button
           v-if="todayLabel && !hideToday"
+          icon-left="lucide-calendar-check"
           :label="todayLabel"
           variant="ghost"
           class="text-xs"

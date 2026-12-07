@@ -84,6 +84,7 @@
         :disableAddCondition="props.disableAddCondition"
       />
       <Button
+        icon-left="lucide-braces"
         variant="outline"
         v-if="props.isGroup && (props.level == 2 || props.level == 4)"
         @click="show = true"

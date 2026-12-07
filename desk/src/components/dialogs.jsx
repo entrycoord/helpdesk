@@ -1,4 +1,5 @@
 import { Dialog, ErrorMessage } from "frappe-ui";
+import { withDialogActionIcons } from "@/buttonIcons";
 import { reactive, ref } from "vue";
 
 let dialogs = ref([]);
@@ -51,7 +52,9 @@ function withLegacyCloseContext(actions) {
 
 export function createDialog(dialogOptions) {
   let dialog = reactive(dialogOptions);
-  dialog.actions = withLegacyCloseContext(dialog.actions);
+  dialog.actions = withLegacyCloseContext(
+    withDialogActionIcons(dialog.actions)
+  );
   dialog.key = "dialog-" + dialogs.value.length;
   dialog.show = false;
   setTimeout(() => {

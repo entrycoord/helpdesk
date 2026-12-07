@@ -20,6 +20,7 @@
         <!-- Actions -->
         <div class="flex gap-1">
           <Button
+            icon-left="lucide-save"
             :label="__('Save')"
             variant="solid"
             size="sm"

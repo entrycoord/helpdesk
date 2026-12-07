@@ -12,6 +12,7 @@
       <Transition name="fade">
         <div v-if="isDirty">
           <Button
+            icon-left="lucide-save"
             :label="__('Save')"
             variant="solid"
             @click="saveSettings"

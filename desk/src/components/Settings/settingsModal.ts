@@ -8,6 +8,8 @@ import FieldDependencyConfig from "./FieldDependency/FieldDependencyConfig.vue";
 import InviteAgents from "./InviteAgents.vue";
 import LucideMail from "~icons/lucide/mail";
 import LucideMailOpen from "~icons/lucide/mail-open";
+import LucideFilePenLine from "~icons/lucide/file-pen-line";
+import EmailDrafts from "./EmailDrafts/EmailDrafts.vue";
 import LucideUser from "~icons/lucide/user";
 import LucideUserPlus from "~icons/lucide/user-plus";
 import LucideUsers from "~icons/lucide/users";
@@ -80,6 +82,13 @@ export const tabs = computed(() => {
           label: __("Email Notifications"),
           icon: markRaw(LucideMailOpen),
           component: markRaw(EmailNotifications),
+        },
+        {
+          label: __("Email drafts"),
+          icon: markRaw(LucideFilePenLine),
+          component: markRaw(EmailDrafts),
+          // HD Settings.before_save needs System Manager (as for Issue reporting)
+          condition: () => auth.isAdmin,
         },
       ],
     },
@@ -202,6 +211,7 @@ type TabName =
   | "Preferences"
   | "Email Accounts"
   | "Email Notifications"
+  | "Email drafts"
   | "General"
   | "Agents"
   | "Invite Agents"

@@ -7,6 +7,7 @@
   >
     <template #header-actions>
       <Button
+        icon-left="lucide-save"
         :label="__('Save')"
         theme="gray"
         variant="solid"

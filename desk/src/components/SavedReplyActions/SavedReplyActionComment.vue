@@ -34,6 +34,7 @@
         {{ __("Visible to your team only, never sent to the customer.") }}
       </span>
       <Button
+        icon-left="lucide-rotate-ccw"
         v-if="isEdited"
         class="ms-auto"
         variant="ghost"

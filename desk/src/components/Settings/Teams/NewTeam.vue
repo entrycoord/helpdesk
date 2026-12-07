@@ -13,6 +13,7 @@
           </span>
         </div>
         <Button
+          icon-left="lucide-save"
           :label="__('Save')"
           variant="solid"
           @click="saveTeam()"

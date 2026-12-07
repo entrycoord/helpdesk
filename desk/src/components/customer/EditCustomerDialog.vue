@@ -70,6 +70,7 @@
 
           <div class="float-right flex space-x-2 pb-5">
             <Button
+              icon-left="lucide-save"
               :label="__('Save')"
               theme="gray"
               variant="solid"

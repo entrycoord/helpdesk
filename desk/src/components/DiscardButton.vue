@@ -1,5 +1,5 @@
 <template>
-  <Button :label="__(label)" @click="handleDiscard" />
+  <Button icon-left="lucide-x" :label="__(label)" @click="handleDiscard" />
 </template>
 
 <script setup lang="ts">

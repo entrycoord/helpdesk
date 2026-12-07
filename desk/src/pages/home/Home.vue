@@ -40,6 +40,7 @@
             :disabled="isLoading"
           />
           <Button
+            icon-left="lucide-x"
             v-if="editing"
             :label="__('Cancel')"
             variant="subtle"

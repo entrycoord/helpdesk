@@ -1,0 +1,132 @@
+{
+ "actions": [],
+ "creation": "2026-12-07 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "run_on",
+  "status",
+  "column_break_counts",
+  "expired_count",
+  "empty_count",
+  "deleted_count",
+  "warned_count",
+  "section_details",
+  "details",
+  "error",
+  "notified"
+ ],
+ "fields": [
+  {
+   "fieldname": "run_on",
+   "fieldtype": "Datetime",
+   "label": "Run On",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Planned\nDone\nFailed",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "column_break_counts",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "expired_count",
+   "fieldtype": "Int",
+   "label": "Expired",
+   "read_only": 1
+  },
+  {
+   "fieldname": "empty_count",
+   "fieldtype": "Int",
+   "label": "Empty",
+   "read_only": 1
+  },
+  {
+   "fieldname": "deleted_count",
+   "fieldtype": "Int",
+   "label": "Deleted",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "warned_count",
+   "fieldtype": "Int",
+   "label": "Warned",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "section_details",
+   "fieldtype": "Section Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "details",
+   "fieldtype": "JSON",
+   "label": "Details",
+   "read_only": 1
+  },
+  {
+   "fieldname": "error",
+   "fieldtype": "Long Text",
+   "label": "Error",
+   "read_only": 1
+  },
+  {
+   "fieldname": "notified",
+   "fieldtype": "Small Text",
+   "label": "Notified",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-07 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Helpdesk",
+ "name": "HD Email Draft Cleanup Log",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "delete": 1,
+   "create": 0,
+   "write": 0,
+   "email": 0,
+   "export": 0,
+   "print": 0,
+   "report": 0,
+   "share": 0
+  },
+  {
+   "role": "Agent Manager",
+   "read": 1,
+   "delete": 0,
+   "create": 0,
+   "write": 0,
+   "email": 0,
+   "export": 0,
+   "print": 0,
+   "report": 0,
+   "share": 0
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "hash",
+ "naming_rule": "Random",
+ "allow_import": 0,
+ "quick_entry": 0,
+ "read_only": 1
+}

@@ -59,6 +59,7 @@
                   />
                   <div v-if="customState.domain" class="flex gap-2">
                     <Button
+                      icon-left="lucide-pencil"
                       size="sm"
                       variant="subtle"
                       theme="gray"
@@ -156,6 +157,7 @@
         <!-- action buttons -->
         <div class="mt-auto flex justify-between -mb-8">
           <Button
+            icon-left="lucide-arrow-left"
             :label="__('Back')"
             theme="gray"
             variant="outline"
@@ -164,6 +166,7 @@
           />
           <div class="flex gap-2">
             <Button
+              icon-left="lucide-check"
               v-if="hasChanges"
               :label="__('Update Account')"
               variant="solid"
@@ -171,6 +174,7 @@
               :loading="loading"
             />
             <Button
+              icon-left="lucide-inbox"
               v-if="accountData.enable_incoming"
               :label="__('Pull Emails')"
               variant="subtle"

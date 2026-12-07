@@ -134,6 +134,7 @@
           </span>
         </div>
         <Button
+          icon-left="lucide-settings"
           :label="__('Configure')"
           @click="emit('updateStep', 'user-email-settings')"
         />

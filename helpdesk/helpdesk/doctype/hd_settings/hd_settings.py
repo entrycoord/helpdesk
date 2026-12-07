@@ -9,7 +9,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.model.naming import append_number_if_name_exists
 from frappe.realtime import get_website_room
-from frappe.utils import flt
+from frappe.utils import cint, flt
 from frappe.utils.jinja import validate_template
 
 from helpdesk.helpdesk.doctype.hd_ticket.hd_ticket import (
@@ -25,6 +25,19 @@ class HDSettings(Document):
         self.validate_email_contents()
         self.validate_send_feedback_when_ticket_closed()
         self.validate_default_agent_status()
+        self.validate_email_drafts()
+
+    def validate_email_drafts(self):
+        retention = cint(self.email_draft_retention_days)
+        warning = cint(self.email_draft_expiry_warning_days)
+        if retention < 0 or warning < 0:
+            frappe.throw(_("Draft retention and warning days cannot be negative."))
+        if retention and warning >= retention:
+            frappe.throw(
+                _(
+                    "The warning period of drafts must be shorter than the time they are kept."
+                )
+            )
 
     def validate_report_attachments(self):
         import re

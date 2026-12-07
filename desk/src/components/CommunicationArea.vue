@@ -16,6 +16,16 @@
           <template #prefix>
             <EmailIcon class="h-4" />
           </template>
+          <template v-if="draftBadge" #suffix>
+            <Tooltip :text="__('Your drafts on this ticket')">
+              <span
+                class="grid min-w-4 place-items-center rounded-full bg-surface-gray-7 px-1 text-[10px] leading-4 text-ink-white"
+                data-testid="reply-drafts-badge"
+              >
+                {{ draftBadge }}
+              </span>
+            </Tooltip>
+          </template>
         </Button>
         <Button
           variant="ghost"
@@ -162,7 +172,9 @@
 import { CommentTextEditor, EmailEditor, TypingIndicator } from "@/components";
 import { CommentIcon, EmailIcon } from "@/components/icons/";
 import MaintainerNoteEditor from "@/components/ticket-agent/maintainer-notes/MaintainerNoteEditor.vue";
+import { useTicketDrafts } from "@/email-drafts/useTicketDrafts";
 import { useAuthStore } from "@/stores/auth";
+import { useConfigStore } from "@/stores/config";
 import { isContentEmpty } from "@/utils";
 import LucideLock from "~icons/lucide/lock";
 import { useDevice } from "@/composables";
@@ -170,7 +182,10 @@ import { useScreenSize } from "@/composables/screen";
 import { useShortcut } from "@/composables/shortcuts";
 import { showCommentBox, showEmailBox } from "@/pages/ticket/modalStates";
 import { onClickOutside } from "@vueuse/core";
-import { nextTick, ref, watch } from "vue";
+import { Tooltip } from "frappe-ui";
+import { storeToRefs } from "pinia";
+import { computed, nextTick, ref, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
 
 const emit = defineEmits(["update", "open-maintainer-notes"]);
 const authStore = useAuthStore();
@@ -252,6 +267,50 @@ const props = defineProps({
     default: () => [],
   },
 });
+
+// ─── Email drafts: badge, hide = keep, deep link ───────────────
+const route = useRoute();
+const router = useRouter();
+const { emailDraftsEnabled } = storeToRefs(useConfigStore());
+const ticketDrafts = useTicketDrafts(String(props.ticketId));
+/** Number of drafts on this ticket, shown on the Reply button. Nothing when drafts are off. */
+const draftBadge = computed(() =>
+  emailDraftsEnabled.value ? ticketDrafts.items.length : 0
+);
+
+// hiding the box keeps the draft: the last changes go to the server now
+watch(showEmailBox, (open) => {
+  if (!open) void emailEditorRef.value?.flushDraft?.();
+});
+
+// `?draft=<name>` (from "My drafts"): open the box with that draft once drafts are ready
+const pendingDraft = ref<string>(
+  typeof route.query.draft === "string" ? route.query.draft : ""
+);
+watch(
+  () => route.query.draft,
+  (name) => {
+    if (typeof name === "string" && name) pendingDraft.value = name;
+  }
+);
+watch(
+  [pendingDraft, emailDraftsEnabled, emailEditorRef],
+  async ([name, enabled, editor]) => {
+    if (!name || !enabled || !editor) return;
+    pendingDraft.value = "";
+    const { draft: _drop, ...query } = route.query;
+    router.replace({ query });
+    toggleEmailBoxOpen();
+    await nextTick();
+    await editor.openDraft?.(name);
+  },
+  { immediate: true }
+);
+
+function toggleEmailBoxOpen() {
+  showCommentBox.value = false;
+  showEmailBox.value = true;
+}
 
 watch(showNoteBox, async (open) => {
   if (!open) return;

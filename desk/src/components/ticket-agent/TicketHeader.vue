@@ -22,7 +22,11 @@
         />
         <!-- Custom Actions -->
         <div v-if="normalActions.length" class="flex gap-2">
-          <Button v-for="action in normalActions" v-bind="action">
+          <Button
+            v-for="action in normalActions"
+            v-bind="action"
+            :icon-left="customActionIconLeft(action)"
+          >
             <template v-if="action.icon" #prefix>
               <Icon :icon="action.icon" class="h-4 w-4" />
             </template>
@@ -31,7 +35,12 @@
         <div v-if="groupedWithLabelActions.length">
           <div v-for="g in groupedWithLabelActions" :key="g.label">
             <Dropdown v-slot="{ open }" :options="g.action">
-              <Button :label="__(g.label)">
+              <Button
+                :label="__(g.label)"
+                :icon-left="
+                  resolveButtonIcon(g.icon, g.label, GROUP_BUTTON_FALLBACK_ICON)
+                "
+              >
                 <template #suffix>
                   <component
                     :is="open ? LucideChevronUp : LucideChevronDown"
@@ -83,6 +92,11 @@
 import LucideChevronUp from "~icons/lucide/chevron-up";
 import LucideChevronDown from "~icons/lucide/chevron-down";
 import Icon from "@/components/Icon.vue";
+import {
+  customActionIconLeft,
+  resolveButtonIcon,
+  GROUP_BUTTON_FALLBACK_ICON,
+} from "@/buttonIcons";
 import { MultipleAvatar } from "@/components";
 import LayoutHeader from "@/components/LayoutHeader.vue";
 import TicketMergeModal from "@/components/ticket/TicketMergeModal.vue";
@@ -293,9 +307,13 @@ const groupedWithLabelActions = computed(() => {
       );
       if (groupIndex > -1) {
         _actions[groupIndex].action.push(action);
+        if (!_actions[groupIndex].icon) {
+          _actions[groupIndex].icon = action.buttonIcon;
+        }
       } else {
         _actions.push({
           label: __(action.buttonLabel),
+          icon: action.buttonIcon,
           action: [action],
         });
       }

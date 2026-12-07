@@ -29,6 +29,7 @@
           <p class="text-p-xs text-ink-gray-5">{{ roleDescription }}</p>
         </div>
         <Button
+          icon-left="lucide-send"
           type="submit"
           variant="solid"
           class="w-fit mt-1"

@@ -28,6 +28,7 @@
     </template>
     <template #actions>
       <Button
+        icon-left="lucide-merge"
         class="w-full"
         variant="solid"
         :label="__('Merge')"

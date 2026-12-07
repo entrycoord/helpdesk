@@ -57,6 +57,7 @@
     <template #actions>
       <Button
         :label="modalInfo.buttonLabel"
+        :icon-left="modalInfo.buttonIcon"
         variant="solid"
         :disabled="!view.label.trim()"
         @click="emit('update', view, modalInfo.action)"
@@ -126,6 +127,12 @@ const modalInfo = computed(() => {
         : viewDialogConfig.value.mode === "duplicate"
         ? __("Duplicate")
         : __("Create"),
+    buttonIcon:
+      viewDialogConfig.value.mode === "edit"
+        ? "lucide-check"
+        : viewDialogConfig.value.mode === "duplicate"
+        ? "lucide-copy"
+        : "lucide-plus",
     action:
       viewDialogConfig.value.mode === "edit"
         ? "update"

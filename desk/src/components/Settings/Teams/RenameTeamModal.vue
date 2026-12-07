@@ -13,6 +13,7 @@
     </template>
     <template #actions>
       <Button
+        icon-left="lucide-check"
         variant="solid"
         class="flex w-full"
         @click="renameTeam"

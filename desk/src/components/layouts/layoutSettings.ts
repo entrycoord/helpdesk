@@ -6,6 +6,7 @@ import LucideLayoutDashboard from "~icons/lucide/layout-dashboard";
 import { OrganizationsIcon } from "../icons";
 import PhoneIcon from "../icons/PhoneIcon.vue";
 import LucideHome from "~icons/lucide/home";
+import LucideFilePenLine from "~icons/lucide/file-pen-line";
 import { __ } from "@/translation";
 
 /**
@@ -49,6 +50,12 @@ export const agentPortalSidebarOptions = [
     label: __("Call Logs"),
     icon: PhoneIcon,
     to: "CallLogs",
+  },
+  // shown only while email drafts are switched on (see AppSidebar and the palette)
+  {
+    label: __("My drafts"),
+    icon: LucideFilePenLine,
+    to: "MyDrafts",
   },
 ];
 

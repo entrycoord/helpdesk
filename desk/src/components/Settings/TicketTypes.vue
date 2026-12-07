@@ -154,6 +154,7 @@
     <template #actions>
       <div class="flex justify-end gap-2">
         <Button
+          icon-left="lucide-x"
           variant="subtle"
           theme="gray"
           :label="__('Cancel')"
@@ -161,6 +162,7 @@
         />
         <Button
           variant="solid"
+          :icon-left="isEditing ? 'lucide-save' : 'lucide-plus'"
           :label="isEditing ? __('Save') : __('Create')"
           :loading="isSaving"
           :disabled="isSaving || (isEditing && editDoc?.get.loading)"

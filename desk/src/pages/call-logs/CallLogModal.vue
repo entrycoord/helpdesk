@@ -114,6 +114,7 @@
             v-for="action in dialogOptions.actions"
             :key="action.label"
             v-bind="action"
+            :icon-left="action.iconLeft || 'lucide-check'"
             :label="__(action.label)"
             :loading="loading"
           />
@@ -228,6 +229,7 @@ const dialogOptions = computed<{
   actions: [
     {
       label: editMode.value ? __("Save") : __("Create"),
+      iconLeft: editMode.value ? "lucide-save" : "lucide-plus",
       variant: "solid",
       onClick: () => {
         if (editMode.value) {

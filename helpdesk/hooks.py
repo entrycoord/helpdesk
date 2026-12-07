@@ -33,7 +33,8 @@ sqlite_search = [
 
 scheduler_events = {
     "daily": [
-        "helpdesk.helpdesk.doctype.hd_ticket.hd_ticket.close_tickets_after_n_days"
+        "helpdesk.helpdesk.doctype.hd_ticket.hd_ticket.close_tickets_after_n_days",
+        "helpdesk.extends.email_draft.cleanup_expired_drafts",
     ],
     "hourly_long": [
         "helpdesk.helpdesk.doctype.hd_ticket.hd_ticket.update_sla_status_in_ticket"
@@ -102,7 +103,11 @@ doc_events = {
         "on_trash": "helpdesk.extends.comment.on_trash",
     },
     "HD Ticket": {
-        "on_trash": "helpdesk.extends.maintainer_note.on_ticket_trash",
+        "on_trash": [
+            "helpdesk.extends.maintainer_note.on_ticket_trash",
+            "helpdesk.extends.email_draft.on_ticket_trash",
+        ],
+        "after_rename": "helpdesk.extends.email_draft.on_ticket_rename",
     },
 }
 
@@ -112,6 +117,7 @@ permission_query_conditions = {
     "HD Saved Reply": "helpdesk.helpdesk.doctype.hd_saved_reply.hd_saved_reply.permission_query",
     "HD Customer": "helpdesk.helpdesk.doctype.hd_customer.hd_customer.permission_query",
     "HD Maintainer Note": "helpdesk.helpdesk.doctype.hd_maintainer_note.hd_maintainer_note.permission_query",
+    "HD Email Draft": "helpdesk.helpdesk.doctype.hd_email_draft.hd_email_draft.permission_query",
     "HD Article": "helpdesk.helpdesk.doctype.hd_article.hd_article.permission_query",
 }
 
@@ -123,6 +129,7 @@ has_permission = {
     "HD Customer": "helpdesk.helpdesk.doctype.hd_customer.hd_customer.has_permission",
     "Comment": "helpdesk.extends.comment.has_permission",
     "HD Maintainer Note": "helpdesk.helpdesk.doctype.hd_maintainer_note.hd_maintainer_note.has_permission",
+    "HD Email Draft": "helpdesk.helpdesk.doctype.hd_email_draft.hd_email_draft.has_permission",
     "HD Article": "helpdesk.helpdesk.doctype.hd_article.hd_article.has_permission",
 }
 

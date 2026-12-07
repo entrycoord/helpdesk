@@ -5,8 +5,13 @@
     </template>
     <template #actions>
       <div class="flex items-center justify-end gap-2">
-        <Button :label="__('Cancel')" @click="open = false" />
         <Button
+          icon-left="lucide-x"
+          :label="__('Cancel')"
+          @click="open = false"
+        />
+        <Button
+          icon-left="lucide-user-plus"
           variant="solid"
           :loading="loading"
           :disabled="!assignees.length"

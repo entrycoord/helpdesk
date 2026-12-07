@@ -10,7 +10,7 @@
       <template #default>
         <EditorBubbleMenu :items="commentToolbar" />
         <div
-          class="flex items-center overflow-x-auto rounded-t-4 border border-b-0 border-outline-gray-1 bg-surface-gray-1 px-1 py-1"
+          class="flex flex-wrap items-center rounded-t-4 border border-b-0 border-outline-gray-1 bg-surface-gray-1 px-1 py-1"
         >
           <div
             v-if="showAttachments"
@@ -35,7 +35,7 @@
             </FileUploader>
             <div class="h-4 w-[2px] border-s ms-1" />
           </div>
-          <EditorFixedMenu :items="fullToolbar" />
+          <EditorFixedMenu :items="fullToolbar" class="min-w-0 flex-wrap" />
           <EditorTableMenu />
         </div>
         <EditorContent :class="editorClass" />

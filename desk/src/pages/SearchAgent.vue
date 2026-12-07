@@ -80,6 +80,7 @@
               :label="__('Type')"
             />
             <Button
+              icon-left="lucide-filter-x"
               v-if="hasActiveFilters()"
               size="sm"
               class="ms-auto text-ink-gray-5"

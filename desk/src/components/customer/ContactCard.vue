@@ -223,6 +223,7 @@ function updateManagerRole(isManager: 0 | 1) {
     actions: [
       {
         label: __("Confirm"),
+        iconLeft: "lucide-check",
         variant: "solid",
         onClick: ({ close }: { close: () => void }) => {
           const contact = customer.doc.contacts?.find(
@@ -261,6 +262,7 @@ function updatePrimaryContact() {
     actions: [
       {
         label: __("Confirm"),
+        iconLeft: "lucide-check",
         variant: "solid",
         onClick: ({ close }: { close: () => void }) =>
           customer.setValue.submit(
@@ -290,6 +292,7 @@ function removeContact() {
     actions: [
       {
         label: __("Confirm"),
+        iconLeft: "lucide-user-minus",
         variant: "solid",
         onClick: ({ close }: { close: () => void }) => {
           return customer.setValue.submit(

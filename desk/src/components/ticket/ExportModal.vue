@@ -29,6 +29,7 @@
     </template>
     <template #actions>
       <Button
+        icon-left="lucide-download"
         :label="__('Download')"
         variant="solid"
         @click="() => emit('update', form)"

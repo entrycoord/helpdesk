@@ -73,6 +73,7 @@
     <template #actions>
       <div class="flex justify-end gap-2">
         <Button
+          icon-left="lucide-user-plus"
           variant="solid"
           :label="__('Invite')"
           :loading="customer.addContacts.loading"

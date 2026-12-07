@@ -223,6 +223,7 @@
       </template>
       <template #actions>
         <Button
+          icon-left="lucide-check"
           variant="solid"
           :disabled="!subjectInput"
           :loading="ticket.setValue.loading"
@@ -235,7 +236,11 @@
         >
           {{ __("Confirm") }}
         </Button>
-        <Button class="ms-2" @click="showSubjectDialog = false">
+        <Button
+          icon-left="lucide-x"
+          class="ms-2"
+          @click="showSubjectDialog = false"
+        >
           {{ __("Close") }}
         </Button>
       </template>

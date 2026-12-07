@@ -1164,3 +1164,45 @@ def head_stylesheets_broken() -> list[str]:
 def head_stylesheets_wrong_type() -> str:
     """Stub `helpdesk_head_stylesheets` hook returning a string, not a list."""
     return "/not-a-list.css"
+
+
+def make_email_draft_values(ticket: str, **values: Any) -> dict:
+    """The payload of `save_draft` for a ticket, with text in it. Override any key."""
+    payload = {
+        "reference_doctype": "HD Ticket",
+        "reference_name": ticket,
+        "subject": "Re: Test Ticket",
+        "recipients": "customer@example.com",
+        "content": "<p>Dear customer, we are looking into it.</p>",
+    }
+    payload.update(values)
+    return payload
+
+
+def make_private_file(
+    owner: str, ticket: str | None = None, content: str | None = None
+) -> str:
+    """A private File owned by `owner`, attached to `ticket` when given. Returns its name."""
+    token = frappe.generate_hash(length=8)
+    file = frappe.get_doc(
+        {
+            "doctype": "File",
+            "file_name": f"draft-{token}.txt",
+            "content": (content or f"draft attachment {token}").encode(),
+            "is_private": 1,
+            "attached_to_doctype": "HD Ticket" if ticket else None,
+            "attached_to_name": ticket,
+        }
+    ).insert(ignore_permissions=True)
+    frappe.db.set_value("File", file.name, "owner", owner)
+    return file.name
+
+
+def backdate_email_draft(name: str, days: float, **values: Any) -> None:
+    """Pretend the draft was last changed `days` ago (and set other columns, e.g. `expiry_warned_on`)."""
+    frappe.db.set_value(
+        "HD Email Draft",
+        name,
+        {"modified": add_to_date(now_datetime(), days=-days), **values},
+        update_modified=False,
+    )

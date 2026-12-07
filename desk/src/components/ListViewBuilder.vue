@@ -14,6 +14,7 @@
       v-if="!isMobileView"
     >
       <Button
+        icon-left="lucide-save"
         :label="__('Save Changes')"
         v-if="isViewUpdated && canSaveView"
         @click="handleViewUpdate"
@@ -135,6 +136,7 @@
       <template #right>
         <div class="flex items-center">
           <Button
+            icon-left="lucide-chevrons-down"
             v-if="
               list?.data?.row_count &&
               list?.data?.total_count &&
@@ -775,6 +777,7 @@ function handleViewUpdate() {
       actions: [
         {
           label: __("Save"),
+          iconLeft: "lucide-save",
           variant: "solid",
           onClick({ close }) {
             updateView(view, () => {
@@ -785,6 +788,7 @@ function handleViewUpdate() {
         },
         {
           label: __("Cancel"),
+          iconLeft: "lucide-x",
           variant: "outline",
           onClick({ close }) {
             close();

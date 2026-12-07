@@ -22,6 +22,7 @@
           </span>
         </div>
         <Button
+          icon-left="lucide-save"
           :label="__('Save')"
           theme="gray"
           variant="solid"
@@ -139,6 +140,7 @@
                   {{ legacyConditionText[1] }}
                 </span>
                 <Button
+                  icon-left="lucide-check"
                   :label="__('I understand, add conditions')"
                   variant="subtle"
                   theme="gray"

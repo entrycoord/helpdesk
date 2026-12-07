@@ -130,6 +130,11 @@ const portalRoutes = [
     name: "CallLogs",
     component: () => import("@/pages/call-logs/CallLogs.vue"),
   },
+  {
+    path: "/drafts",
+    name: "MyDrafts",
+    component: () => import("@/pages/drafts/MyDrafts.vue"),
+  },
 
   // Customer Portal Routes
   {

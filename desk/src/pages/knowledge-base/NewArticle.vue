@@ -37,8 +37,13 @@
                 />
               </template>
             </Select>
-            <Button :label="__('Discard')" @click="handleArticleDiscard" />
             <Button
+              icon-left="lucide-x"
+              :label="__('Discard')"
+              @click="handleArticleDiscard"
+            />
+            <Button
+              icon-left="lucide-plus"
               :label="__('Create')"
               variant="solid"
               @click="handleCreateArticle"
@@ -181,6 +186,7 @@ function handleArticleDiscard() {
     actions: [
       {
         label: __("Confirm"),
+        iconLeft: "lucide-x",
         variant: "solid",
         onClick({ close }: { close: () => void }) {
           router.push({
