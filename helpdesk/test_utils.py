@@ -1166,6 +1166,39 @@ def head_stylesheets_wrong_type() -> str:
     return "/not-a-list.css"
 
 
+def head_scripts_loader() -> list[str]:
+    """Stub `helpdesk_head_scripts` hook returning valid and invalid srcs."""
+    return [
+        "/assets/example/loader.js?v=1",
+        "https://cdn.example.com/loader.js",
+        "/assets/example/loader.js?v=1",
+        "https://",
+        "//evil.example.com/x.js",
+        "http://insecure.example.com/x.js",
+        "javascript:alert(1)",
+        "data:text/javascript,alert(1)",
+        '/x.js" onload="alert(1)',
+        "/x.js></script><script>alert(1)",
+        "",
+        None,
+    ]
+
+
+def head_scripts_second() -> list[str]:
+    """Stub `helpdesk_head_scripts` hook returning one extra src."""
+    return ["/assets/example/second.js"]
+
+
+def head_scripts_broken() -> list[str]:
+    """Stub `helpdesk_head_scripts` hook that always raises."""
+    raise RuntimeError("broken hook")
+
+
+def head_scripts_wrong_type() -> str:
+    """Stub `helpdesk_head_scripts` hook returning a string, not a list."""
+    return "/not-a-list.js"
+
+
 def make_email_draft_values(ticket: str, **values: Any) -> dict:
     """The payload of `save_draft` for a ticket, with text in it. Override any key."""
     payload = {

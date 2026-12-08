@@ -33,6 +33,29 @@ function headStylesheets() {
   };
 }
 
+// Renders the `helpdesk_head_scripts` hook srcs (see www/helpdesk/index.py) as
+// deferred <script src> tags after the head stylesheets. Build only, like above.
+function headScripts() {
+  return {
+    name: "helpdesk-head-scripts",
+    transformIndexHtml: {
+      order: "post",
+      handler(html, context) {
+        if (context.server) return html;
+        const end = html.lastIndexOf("</head>");
+        if (end === -1) {
+          throw new Error("helpdesk-head-scripts: no </head> in index.html");
+        }
+        return (
+          html.slice(0, end) +
+          `{% for src in head_scripts or [] %}<script src="{{ src | e }}" defer></script>{% endfor %}` +
+          html.slice(end)
+        );
+      },
+    },
+  };
+}
+
 export default defineConfig(async ({ mode }) => {
   const { useLocalFrappeUI, localFrappeUIAliases } = getLocalFrappeUIDevConfig({
     mode,
@@ -68,6 +91,7 @@ export default defineConfig(async ({ mode }) => {
       }),
       frameworkUI(),
       headStylesheets(),
+      headScripts(),
 
       vue(),
       vueJsx(),

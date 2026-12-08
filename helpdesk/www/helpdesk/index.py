@@ -12,6 +12,7 @@ def get_context(context):
     frappe.db.commit()  # nosemgrep
     context.boot = get_boot()
     context.head_stylesheets = get_head_stylesheets()
+    context.head_scripts = get_head_scripts()
     return context
 
 
@@ -59,28 +60,45 @@ def get_head_stylesheets() -> list[str]:
     A broken entry is logged and skipped, so it can never break the page.
     Only site-relative ("/x") and "https://<host>" hrefs are kept, in first-seen order.
     """
-    hrefs: list[str] = []
-    for path in frappe.get_hooks("helpdesk_head_stylesheets") or []:
+    return collect_head_urls(
+        "helpdesk_head_stylesheets", "Helpdesk head stylesheet hook failed"
+    )
+
+
+def get_head_scripts() -> list[str]:
+    """Collect script srcs from the `helpdesk_head_scripts` hook.
+
+    Same contract as `get_head_stylesheets`; index.html renders each src as a
+    deferred `<script src>` at the end of <head> (no inline code).
+    """
+    return collect_head_urls(
+        "helpdesk_head_scripts", "Helpdesk head script hook failed"
+    )
+
+
+def collect_head_urls(hook: str, error_title: str) -> list[str]:
+    urls: list[str] = []
+    for path in frappe.get_hooks(hook) or []:
         try:
             result = frappe.get_attr(path)()
             if not isinstance(result, (list, tuple)):
                 raise TypeError(
                     f"{path} returned {type(result).__name__}, expected list"
                 )
-            for href in result:
-                if is_allowed_stylesheet_href(href) and href not in hrefs:
-                    hrefs.append(href)
+            for url in result:
+                if is_allowed_head_url(url) and url not in urls:
+                    urls.append(url)
         except Exception:
             try:
-                frappe.log_error(title=f"Helpdesk head stylesheet hook failed: {path}")
+                frappe.log_error(title=f"{error_title}: {path}")
             except Exception:
                 pass  # logging must not break the page load either
-    return hrefs
+    return urls
 
 
-def is_allowed_stylesheet_href(href) -> bool:
-    if not isinstance(href, str) or any(c.isspace() or c in "\"'<>\\" for c in href):
+def is_allowed_head_url(url) -> bool:
+    if not isinstance(url, str) or any(c.isspace() or c in "\"'<>\\" for c in url):
         return False
-    if href.startswith("https://"):
-        return len(href) > len("https://")  # a bare scheme has no host
-    return href.startswith("/") and not href.startswith("//")
+    if url.startswith("https://"):
+        return len(url) > len("https://")  # a bare scheme has no host
+    return url.startswith("/") and not url.startswith("//")
