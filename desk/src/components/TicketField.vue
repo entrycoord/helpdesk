@@ -147,6 +147,26 @@ function withSavedValue(options: Option[]): Option[] {
   return [{ label: String(value), value: value as string }, ...options];
 }
 
+// same markup and hover behaviour as the clear button of the Link
+function clearButton() {
+  return h(
+    "button",
+    {
+      type: "button",
+      "aria-label": __("Clear"),
+      "data-slot": "clear",
+      class:
+        "group-hover:grid group-focus:grid group-focus-within:grid hidden size-4 place-items-center rounded-1 text-ink-gray-5 hover:bg-surface-gray-3 hover:text-ink-gray-7 focus:outline-none focus-visible:ring-2 focus-visible:ring-outline-gray-3",
+      onClick: (event: Event) => {
+        event.stopPropagation();
+        emitUpdate(props.field.fieldname, "");
+      },
+      onPointerdown: (event: Event) => event.stopPropagation(),
+    },
+    h("span", { class: "lucide-x size-3.5" })
+  );
+}
+
 // trigger: "button" keeps the search inside the popover, so the row still
 // reads as a value and not a text input
 function combobox(options: Option[]) {
@@ -175,32 +195,39 @@ const component = computed(() => {
       onRedirect: handleRedirect,
     };
     // Priority and type names are site vocabulary, so they are listed here
-    // with translated labels; the generic Link only shows the raw names.
+    // with translated labels; the generic Link only shows the raw names. It
+    // is a plain Combobox, so the clear (x) control of the Link is added back.
     if (TRANSLATED_LINKS.includes(props.field.options)) {
       const isPriority = props.field.options === "HD Ticket Priority";
       return h(
         Combobox,
         {
-          class: linkProps.class,
+          class: `group ${linkProps.class}`,
           options: withSavedValue(translatedLinkOptions.data || []),
         },
-        // item-prefix drives both the options and the control, so one slot
-        // puts the level icon everywhere
-        isPriority
-          ? {
-              "item-prefix": ({ item }: { item: { value: string } }) =>
-                h(TicketPriority, { priority: item.value, iconOnly: true }),
-              // typing can drop the committed value from the options, so the
-              // control falls back here; keep its icon until it changes
-              prefix: () =>
-                props.value
-                  ? h(TicketPriority, {
-                      priority: String(props.value),
-                      iconOnly: true,
-                    })
-                  : null,
-            }
-          : undefined
+        {
+          // item-prefix drives both the options and the control, so one slot
+          // puts the level icon everywhere
+          ...(isPriority
+            ? {
+                "item-prefix": ({ item }: { item: { value: string } }) =>
+                  h(TicketPriority, { priority: item.value, iconOnly: true }),
+                // typing can drop the committed value from the options, so the
+                // control falls back here; keep its icon until it changes
+                prefix: () =>
+                  props.value
+                    ? h(TicketPriority, {
+                        priority: String(props.value),
+                        iconOnly: true,
+                      })
+                    : null,
+              }
+            : {}),
+          // a filled field shows the clear control in place of the chevron
+          ...(props.value && !props.field.disabled
+            ? { suffix: () => clearButton() }
+            : {}),
+        }
       );
     }
     return h(Link, linkProps);
@@ -347,6 +374,12 @@ function handleRedirect(value: string) {
   gap: 0;
 }
 
+/* a long value or placeholder ends in an ellipsis instead of being cut */
+:deep(.form-control input:not([type="checkbox"])),
+:deep(.form-control select) {
+  text-overflow: ellipsis;
+}
+
 /* Select and Combobox reveal their chevron on hover like the Link fields.
    visibility, not display, so the row never reflows. */
 :deep(button.form-control[data-slot="trigger"] .lucide-chevron-down) {
@@ -366,7 +399,11 @@ function handleRedirect(value: string) {
   cursor: pointer;
 }
 
-:deep(.form-control button > div) {
+:deep(.form-control button > div),
+:deep(button.form-control > div) {
+  /* the Select's width sizer makes the column as wide as its longest text, so
+     without this the span never meets its own ellipsis and the div cuts it */
+  grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

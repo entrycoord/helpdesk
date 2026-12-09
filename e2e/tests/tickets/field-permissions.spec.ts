@@ -1,8 +1,21 @@
+import type { Page } from "@playwright/test";
 import type { Api } from "../../helpers/api";
 import { expect, test } from "../../helpers/fixtures";
 import { FormScripts } from "../../helpers/form-script";
 import { snapshotSettings } from "../../helpers/settings";
 import { openTicket } from "../../helpers/ticket";
+
+const HELP_URL = "https://docs.example.test/perm-levels-in-helpdesk";
+
+// The help link is shown only when the site delivers a help_url with get_config
+// (Branding Settings in platform_customize); a fresh test site has none.
+async function serveHelpUrl(page: Page, helpUrl: string) {
+  await page.route("**/api/method/helpdesk.api.config.get_config", async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    await route.fulfill({ response, json: { message: { ...body.message, help_url: helpUrl } } });
+  });
+}
 
 test.describe("field permission notice", () => {
   const NOTICE = "show_ticket_field_permission_notice";
@@ -30,6 +43,7 @@ test.describe("field permission notice", () => {
     await otherTab.goto("/helpdesk/tickets");
     await expect(otherTab.getByText(text)).toBeVisible();
     const page = await pageAs("manager");
+    await serveHelpUrl(page, HELP_URL);
     await page.goto("/helpdesk/tickets");
     const banner = page.getByText(text);
     await expect(banner).toBeVisible();
@@ -38,7 +52,7 @@ test.describe("field permission notice", () => {
     const dialog = page.getByRole("dialog", { name: "Ticket fields have changed" });
     await expect(dialog.getByRole("link", { name: "See how" })).toHaveAttribute(
       "href",
-      /perm-levels-in-helpdesk/
+      HELP_URL
     );
     await dialog.getByRole("button", { name: "Got it" }).click();
     await expect(dialog).toHaveCount(0);
@@ -49,6 +63,15 @@ test.describe("field permission notice", () => {
     await page.reload();
     await page.waitForLoadState("networkidle");
     await expect(banner).toHaveCount(0);
+  });
+
+  test("the dialog has no docs link while no help URL is configured", async ({ pageAs }) => {
+    const page = await pageAs("manager");
+    await page.goto("/helpdesk/tickets");
+    await page.getByRole("button", { name: "Learn more" }).click();
+    const dialog = page.getByRole("dialog", { name: "Ticket fields have changed" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("link", { name: "See how" })).toHaveCount(0);
   });
 
   test("agents and customers never see it", async ({ pageAs }) => {

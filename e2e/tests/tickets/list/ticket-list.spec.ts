@@ -148,7 +148,7 @@ test("an added datetime column renders relative time and can be removed", async 
 
   await page.getByRole("button", { name: "Columns" }).click();
   await page.getByRole("button", { name: "Add Column" }).click();
-  await page.getByPlaceholder("Select option").fill("Last Modified");
+  await page.getByPlaceholder("Search", { exact: true }).fill("Last Modified");
   await page.getByRole("option", { name: "Last Modified", exact: true }).click();
   await page.keyboard.press("Escape");
   // Regression: the column was saved with type "option" and showed the raw value.
