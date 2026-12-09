@@ -13,15 +13,12 @@
       <div
         class="flex shrink-0 items-center gap-2 border-b border-outline-gray-1 px-5"
       >
-        <TabList size="md" class="flex-1 !border-b-0 py-1.5">
-          <TabTrigger
-            v-for="tab in tabs"
-            :key="tab.value"
-            :value="tab.value"
-            :label="tab.label"
-            :icon-left="tab.iconLeft"
-          />
-        </TabList>
+        <OverflowTabList
+          :tabs="tabs"
+          :model-value="activeTab"
+          class="min-w-0 flex-1 !border-b-0 py-1.5"
+          @select="changeTabTo"
+        />
         <TicketCallActions v-if="activeTab === 'call'" />
       </div>
       <TabPanel
@@ -64,6 +61,7 @@ import {
   PhoneIcon,
 } from "@/components/icons";
 import TicketAnalyticsTab from "@/components/ticket-agent/analytics/TicketAnalyticsTab.vue";
+import OverflowTabList from "@/components/ticket-agent/OverflowTabList.vue";
 import MaintainerNotes from "@/components/ticket-agent/maintainer-notes/MaintainerNotes.vue";
 import MaintainerNotesProvider from "@/components/ticket-agent/maintainer-notes/MaintainerNotesProvider.vue";
 import TicketCallActions from "@/components/ticket/TicketCallActions.vue";
@@ -72,7 +70,7 @@ import { reloadTicketFeed } from "@/composables/useTicket";
 import { useAuthStore } from "@/stores/auth";
 import { useTelephonyStore } from "@/stores/telephony";
 import { TabObject, TicketSymbol } from "@/types";
-import { TabList, TabPanel, TabTrigger, Tabs } from "frappe-ui";
+import { TabPanel, Tabs } from "frappe-ui";
 import { storeToRefs } from "pinia";
 import { computed, ComputedRef, inject, ref } from "vue";
 import LucideChartNoAxesColumn from "~icons/lucide/chart-no-axes-column";

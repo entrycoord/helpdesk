@@ -7,7 +7,13 @@
     <div
       v-for="filter in quickFilters.data"
       :key="filter.name"
-      class="min-w-36"
+      :class="
+        ['Select', 'Link'].includes(filter.type)
+          ? 'min-w-36 shrink-0'
+          : filter.type === 'Data'
+          ? 'min-w-24'
+          : 'min-w-36'
+      "
     >
       <QuickFilterField
         :filter="filter"
@@ -28,6 +34,7 @@ const listViewData = inject("listViewData");
 const listViewActions = inject("listViewActions");
 const { list, quickFilters } = listViewData;
 
+// text boxes may shrink to the minimum width; selects and links keep the width of their label
 const directValueFilterTypes = ["Check", "Select", "Link", "Date", "Datetime"];
 
 function applyQuickFilter(filter, value) {

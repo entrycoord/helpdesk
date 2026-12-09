@@ -34,6 +34,7 @@
               :key="item.key"
               :id="item.id"
               :label="__(item.label)"
+              :title="__(item.label)"
               :active="item.isActive"
               :class="item.spacedTop && 'mt-4'"
               @click="item.onClick && item.onClick()"
@@ -56,7 +57,7 @@
                   v-if="item.shortcut"
                   class="me-2 flex items-center gap-0.5 font-medium text-ink-gray-5"
                 >
-                  <component :is="device.modifierIcon" class="h-3 w-3" />
+                  <span class="text-sm">{{ device.metaIcon }}</span>
                   <span class="text-sm">K</span>
                 </span>
                 <Badge

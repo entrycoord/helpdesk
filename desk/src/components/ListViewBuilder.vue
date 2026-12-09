@@ -174,9 +174,11 @@
               list?.data?.total_count &&
               list.data.row_count < list.data.total_count
             "
-            :label="__('Load More')"
+            :title="__('Load More')"
             @click="handlePageLength(defaultParams.page_length_count, true)"
-          />
+          >
+            <span class="max-sm:sr-only">{{ __("Load More") }}</span>
+          </Button>
           <div
             v-if="
               list?.data?.row_count &&
@@ -185,7 +187,9 @@
             "
             class="mx-3 h-[80%] border-l"
           />
-          <div class="flex items-center gap-1 text-base text-ink-gray-5">
+          <div
+            class="flex items-center gap-1 whitespace-nowrap text-base text-ink-gray-5"
+          >
             {{
               __("{0} of {1}", [
                 list?.data?.row_count || 0,

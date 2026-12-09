@@ -5,7 +5,7 @@
         <Breadcrumbs :items="breadcrumbs" />
       </template>
       <template #right-header>
-        <div class="absolute end-0 pe-2">
+        <div>
           <Dropdown :options="dropdownOptions">
             <template #default="{ open }">
               <Button :label="__(ticket.doc.status)">
@@ -96,17 +96,14 @@
               class="flex flex-col flex-1 overflow-hidden"
             >
               <div class="flex shrink-0">
-                <!-- Scroll here so the active underline isn't clipped. -->
-                <div class="min-w-0 flex-1 overflow-x-auto hide-scrollbar">
-                  <TabList size="md" class="w-max min-w-full px-3 py-1.5">
-                    <TabTrigger
-                      v-for="tab in visibleTabs"
-                      :key="tab.value"
-                      :value="tab.value"
-                      :label="tab.label"
-                      :icon-left="tab.iconLeft"
-                    />
-                  </TabList>
+                <!-- tabs that do not fit go to a "..." menu, nothing is cut off -->
+                <div class="min-w-0 flex-1">
+                  <OverflowTabList
+                    :tabs="visibleTabs"
+                    :model-value="activeTab"
+                    class="px-3 py-1.5"
+                    @select="changeTabTo"
+                  />
                 </div>
                 <!-- own border, so the tab underline runs on beneath it -->
                 <div
@@ -265,10 +262,8 @@ import {
   Dialog,
   Dropdown,
   FormControl,
-  TabList,
   TabPanel,
   Tabs,
-  TabTrigger,
   toast,
 } from "frappe-ui";
 import {
@@ -293,6 +288,7 @@ import {
   IndicatorIcon,
   PhoneIcon,
 } from "@/components/icons";
+import OverflowTabList from "@/components/ticket-agent/OverflowTabList.vue";
 import TicketCallActions from "@/components/ticket/TicketCallActions.vue";
 import TicketTimeline from "@/components/ticket-agent/timeline/TicketTimeline.vue";
 import MaintainerNotes from "@/components/ticket-agent/maintainer-notes/MaintainerNotes.vue";
@@ -453,7 +449,8 @@ const ticketFields = computed(() => {
         fieldtype: fieldMeta?.fieldtype,
         options: fieldMeta?.options || "",
         placeholder:
-          f.placeholder || `Enter ${fieldMeta?.label || f.fieldname}`,
+          f.placeholder ||
+          __("Enter {0}", [__(fieldMeta?.label || f.fieldname)]),
         readonly: Boolean(fieldMeta.read_only),
         disabled: Boolean(fieldMeta.read_only),
         url_method: f.url_method || "",

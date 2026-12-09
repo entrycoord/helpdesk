@@ -9,7 +9,8 @@
   />
   <FormControl
     v-else-if="filter.type === 'Select'"
-    class="form-control cursor-pointer [&_select]:cursor-pointer w-36"
+    class="form-control cursor-pointer [&_select]:cursor-pointer min-w-36 max-w-64"
+    :title="filter.label"
     type="select"
     :model-value="props.value || undefined"
     :options="filter.options"
@@ -21,7 +22,7 @@
     :model-value="props.value"
     :doctype="filter.options"
     :placeholder="filter.label"
-    :title="props.value ? String(props.value) : undefined"
+    :title="props.value ? String(props.value) : filter.label"
     class="!min-w-36 max-w-36"
     @update:model-value="(value) => updateFilter(filter, value ?? '')"
   />
