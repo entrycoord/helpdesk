@@ -45,7 +45,12 @@
 <script setup lang="ts">
 import { useAuthStore } from "@/stores/auth";
 import { __ } from "@/translation";
-import { ConfirmDelete, isContentEmpty } from "@/utils";
+import {
+  ConfirmDelete,
+  getDateFormat,
+  getTimeFormat,
+  isContentEmpty,
+} from "@/utils";
 import {
   CommentItem,
   type CommentActivity,
@@ -57,8 +62,8 @@ import {
   type MaintainerNote,
 } from "./useMaintainerNotes";
 
-// same as the framework's timeline, so every row's time reads alike
-const TOOLTIP_DATE_FORMAT = "ddd, MMM D, YYYY h:mm A";
+// the site's System Settings date and time format, like every other date in the desk
+const TOOLTIP_DATE_FORMAT = `${getDateFormat()} ${getTimeFormat()}`;
 
 const props = defineProps<{
   activity: CommentActivity;

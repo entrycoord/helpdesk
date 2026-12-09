@@ -89,6 +89,7 @@ import {
   useKeepOpen,
   useTypeable,
   useDateCoercion,
+  dateInputFormat,
   makeUnavailableCheck,
 } from "./composables";
 import type { Dayjs } from "dayjs/esm";
@@ -183,7 +184,7 @@ const checkUnavailable = makeUnavailableCheck(
   () => props.isDateUnavailable
 );
 
-const coerceToDayjs = useDateCoercion(() => props.format);
+const coerceToDayjs = useDateCoercion(() => dateInputFormat(props.format));
 
 // ── Value parsing ────────────────────────────────────────────────────────────
 
@@ -243,7 +244,7 @@ function formatOne(dateStr: string): string {
   if (!dateStr) return "";
   const d = dayjs(dateStr);
   if (!d.isValid()) return dateStr;
-  return props.format ? d.format(props.format) : dateStr;
+  return d.format(dateInputFormat(props.format));
 }
 function formatDisplay(from: string, to: string): string {
   if (!from && !to) return "";

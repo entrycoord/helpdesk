@@ -1,6 +1,7 @@
 import { ref, computed, watch } from "vue";
 import type { Dayjs } from "dayjs/esm";
 import { dayjs } from "../../../node_modules/frappe-ui/src/utils/dayjs";
+import { getDateFormat, getTimeFormat } from "@/utils";
 import { generateWeeks, monthStart, getDateValue } from "./utils";
 import type { CalendarPanelExposed } from "./calendarTypes";
 import type {
@@ -91,6 +92,16 @@ export function useTypeable(props: { typeable?: boolean }) {
 // `keepOpen` resolution.
 export function useKeepOpen(props: CommonDatePickerProps) {
   return computed(() => props.keepOpen === true);
+}
+
+/** Text format of a date input: the explicit `format`, else the site's System Settings date format (rule 15). */
+export function dateInputFormat(format?: string): string {
+  return format || getDateFormat();
+}
+
+/** Same for a date + time input. */
+export function dateTimeInputFormat(format?: string): string {
+  return format || `${getDateFormat()} ${getTimeFormat()}`;
 }
 
 // Coerce arbitrary string input to a Dayjs, respecting an optional explicit format.

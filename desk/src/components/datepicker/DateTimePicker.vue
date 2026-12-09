@@ -108,6 +108,7 @@ import {
   useKeepOpen,
   useTypeable,
   useDateCoercion,
+  dateTimeInputFormat,
 } from "./composables";
 import type { Dayjs } from "dayjs/esm";
 import type {
@@ -198,7 +199,7 @@ const timeValue = ref<string>("");
 
 const initialValue = ref(props.modelValue || "");
 
-const coerceToDayjs = useDateCoercion(() => props.format);
+const coerceToDayjs = useDateCoercion(() => dateTimeInputFormat(props.format));
 
 // ── Constraints ──────────────────────────────────────────────────────────────
 
@@ -271,8 +272,7 @@ const combinedValue = computed<string>(() => {
 
 const displayLabel = computed<string>(() => {
   if (!combinedValue.value) return "";
-  if (props.format) return dayjs(combinedValue.value).format(props.format);
-  return combinedValue.value;
+  return dayjs(combinedValue.value).format(dateTimeInputFormat(props.format));
 });
 
 const inputValue = ref<string>(displayLabel.value);

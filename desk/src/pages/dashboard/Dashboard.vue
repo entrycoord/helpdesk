@@ -20,7 +20,7 @@
         <Dropdown v-if="!showDatePicker" :options="options">
           <template #default>
             <div
-              class="flex justify-between !min-w-48 items-center border border-outline-gray-2 rounded-4 text-ink-gray-8 px-2 py-1.5 hover:border-outline-gray-3 hover:shadow-sm focus:border-outline-gray-4 focus:shadow-sm focus:ring-0 focus-visible:ring-0 transition-colors h-7 cursor-pointer"
+              class="flex justify-between gap-2 !min-w-48 items-center border border-outline-gray-2 rounded-4 text-ink-gray-8 px-2 py-1.5 hover:border-outline-gray-3 hover:shadow-sm focus:border-outline-gray-4 focus:shadow-sm focus:ring-0 focus-visible:ring-0 transition-colors h-7 cursor-pointer"
             >
               <div class="flex items-center">
                 <LucideCalendar class="size-4 text-ink-gray-5 me-2" />
@@ -37,7 +37,6 @@
           v-model="periodRange"
           variant="outline"
           :placeholder="__('Period')"
-          :format="'MMM D'"
           @update:open="onPickerToggle"
         >
           <template #prefix>
@@ -227,6 +226,7 @@ import { fieldValueLabel } from "@/components/Settings/FieldDependency/fieldDepe
 import { useAuthStore } from "@/stores/auth";
 import { DateRangePicker } from "@/components/datepicker";
 import { __ } from "@/translation";
+import { getDateFormat } from "@/utils";
 import { Link } from "@framework/ui";
 import { useStorage } from "@vueuse/core";
 import {
@@ -680,16 +680,9 @@ function formatter(range: string) {
   return __("{0} to {1}", [formatRange(from), formatRange(to)]);
 }
 
+// the site's System Settings date format, as in the range picker itself
 function formatRange(date: string) {
-  const dateObj = new Date(date);
-  return dateObj.toLocaleDateString((window as any).lang || "en-US", {
-    month: "short",
-    day: "numeric",
-    year:
-      dateObj.getFullYear() === new Date().getFullYear()
-        ? undefined
-        : "numeric",
-  });
+  return dayjs(date).format(getDateFormat());
 }
 
 watch(

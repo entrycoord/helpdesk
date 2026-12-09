@@ -154,7 +154,10 @@
             >
               {{ signature.data.label }}
             </span>
-            <div class="w-32 shrink-0">
+            <div
+              class="w-44 min-w-0 max-w-[60%] shrink-0 [&_select]:truncate"
+              :title="signatureModeLabel"
+            >
               <FormControl
                 v-model="signatureMode"
                 type="select"
@@ -514,6 +517,13 @@ const signatureModeOptions = computed(() => [
   { label: __("Email Account"), value: "account" },
   { label: __("None"), value: "none" },
 ]);
+
+// full text of the chosen mode as a tooltip: the select clips it on a narrow screen
+const signatureModeLabel = computed(
+  () =>
+    signatureModeOptions.value.find((o) => o.value === signatureMode.value)
+      ?.label ?? ""
+);
 
 const signature = createResource({
   url: "helpdesk.api.signature.get_signature_preview",

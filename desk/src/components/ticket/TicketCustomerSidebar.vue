@@ -66,7 +66,7 @@
         <div
           class="break-words text-base text-ink-gray-8 flex items-center gap-2"
         >
-          <Tooltip :text="dateFormat(data.value, dateTooltipFormat)">
+          <Tooltip :text="dateFormat(data.value)">
             <span class="truncate text-base" :class="data.textColor">
               {{ __(data.label) }}
             </span>
@@ -125,7 +125,7 @@ import {
 import { ITicket } from "@/pages/ticket/symbols";
 import { Field } from "@/types";
 import { __ } from "@/translation";
-import { dateFormat, dateTooltipFormat } from "@/utils";
+import { dateFormat, getDateFormat, getTimeFormat } from "@/utils";
 import { Avatar, dayjs, dayjsLocal, Tooltip } from "frappe-ui";
 import { computed, inject } from "vue";
 
@@ -179,9 +179,9 @@ const ticketBasicInfo = computed(() => [
 
 function storedStamp(field) {
   if (field.fieldtype === "Date")
-    return dayjs(field.raw).format("ddd, MMM D, YYYY");
+    return dayjs(field.raw).format(getDateFormat());
   if (field.fieldtype === "Datetime")
-    return dayjs(field.raw).format(dateTooltipFormat);
+    return dayjs(field.raw).format(`${getDateFormat()} ${getTimeFormat()}`);
   return "";
 }
 

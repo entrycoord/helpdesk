@@ -33,7 +33,7 @@
             class="!bg-surface-base w-full text-base px-0 focus:!ring-0 border-none hover:bg-surface-base outline-none no-underline focus:!outline-none"
           />
           <div v-else>
-            {{ dayjs(holiday[column.key]).format("DD MMM YYYY") }}
+            {{ dayjs(holiday[column.key]).format(getDateFormat()) }}
           </div>
         </div>
         <div class="flex justify-end">
@@ -58,7 +58,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { __ } from "@/translation";
-import { ConfirmDelete, getFormattedDate } from "@/utils";
+import { ConfirmDelete, getDateFormat, getFormattedDate } from "@/utils";
 import { holidayData } from "@/stores/holidayList";
 import AddHolidayModal from "./Modals/AddHolidayModal.vue";
 import { dayjs, Dropdown } from "frappe-ui";

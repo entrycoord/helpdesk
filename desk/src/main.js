@@ -19,7 +19,9 @@ import { createDialog } from "./components/dialogs";
 import "./index.css";
 import { router } from "./router";
 import { isCustomerPortal } from "@/utils";
-import { loadTranslations, translationPlugin } from "./translation";
+import * as frappeUiEditor from "frappe-ui/editor";
+import { __, loadTranslations, translationPlugin } from "./translation";
+import { installFrappeUiI18n } from "./frappeUiI18n";
 import CircleAlert from "~icons/lucide/circle-alert";
 import { initSocket } from "./socket";
 
@@ -74,6 +76,10 @@ app.use(spritePlugin);
 app.use(pinia);
 app.use(router);
 app.use(translationPlugin);
+// frappe-ui's editor toolbar presets carry English labels (Heading, Bold, ...): translate them via __()
+installFrappeUiI18n(frappeUiEditor, __);
+// plain script of the framework / reka-ui (see vite-plugins/frameworkI18nPatch.js) reads the global
+globalThis.__ = __;
 
 for (const c in globalComponents) {
   app.component(c, globalComponents[c]);

@@ -17,7 +17,7 @@
         }}</span>
       </div>
       <div class="ms-auto whitespace-nowrap">
-        <Tooltip :text="dateFormat(activity.creation, 'MMM D, dddd')">
+        <Tooltip :text="dateFormat(activity.creation)">
           <div class="text-sm text-ink-gray-5">
             {{ __(timeAgo(activity.creation)) }}
           </div>
@@ -57,7 +57,7 @@
         </div>
       </div>
       <div class="flex items-center flex-wrap gap-2">
-        <Badge :label="dateFormat(activity.creation, 'MMM D, dddd')">
+        <Badge :label="dateFormat(activity.creation)">
           <template #prefix>
             <CalendarIcon class="size-3" />
           </template>

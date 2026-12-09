@@ -6,7 +6,7 @@
       <div class="flex items-center gap-0.5">
         <UserAvatar v-bind="user" size="lg" expand strong :hide-avatar="true" />
         <LucideDot class="text-ink-gray-4 size-4" />
-        <Tooltip :text="dateFormat(date, dateTooltipFormat)">
+        <Tooltip :text="dateFormat(date)">
           <span class="text-ink-gray-5">
             {{ timeAgo(date) }}
           </span>
@@ -29,7 +29,7 @@
 <script setup lang="ts">
 import { AttachmentItem, UserAvatar } from "@/components";
 import { UserInfo } from "@/types";
-import { dateFormat, dateTooltipFormat, timeAgo } from "@/utils";
+import { dateFormat, timeAgo } from "@/utils";
 import { dayjs, Tooltip } from "frappe-ui";
 import sanitizeHtml from "sanitize-html";
 

@@ -218,7 +218,7 @@ import { LayoutHeader } from "@/components";
 import SearchMultiSelect from "@/components/SearchMultiSelect.vue";
 import { useShortcut } from "@/composables/shortcuts";
 import { __ } from "@/translation";
-import { isCustomerPortal } from "@/utils";
+import { getDateFormat, getTimeFormat, isCustomerPortal } from "@/utils";
 import LucideBookOpen from "~icons/lucide/book-open";
 import {
   Breadcrumbs,
@@ -481,7 +481,8 @@ function getTicketNumber(item: SearchResultItem) {
 
 function formatDate(date: number | string) {
   if (!date) return "";
-  let FORMAT = "MMM D, YYYY hh:mm A";
+  // the site's System Settings (date and time format), like every other date in the desk
+  const FORMAT = `${getDateFormat()} ${getTimeFormat()}`;
   try {
     // Handle Unix timestamp (seconds) - use dayjs.unix()
     if (typeof date === "number") {

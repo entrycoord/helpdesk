@@ -81,9 +81,7 @@
                     <IconDot class="h-4 w-4 text-ink-gray-5" />
                     <div class="text-base text-ink-gray-7">
                       {{
-                        dayjsLocal(article.data.modified).format(
-                          "MMM D, h:mm A"
-                        )
+                        dateFormat(article.data.modified)
                       }}
                     </div>
                   </div>
@@ -233,9 +231,7 @@
               </p>
               <div class="flex items-center gap-1">
                 <span class="text-p-xs text-ink-gray-6">
-                  {{
-                    dayjsLocal(article.data.modified).format("MMM D, h:mm A")
-                  }}
+                  {{ dateFormat(article.data.modified) }}
                 </span>
                 <IconDot
                   v-if="!editable && !isCustomerPortal && isMobileView"
@@ -311,7 +307,7 @@
                   {{ ver.owner?.name }}
                 </span>
                 <span class="text-xs text-ink-gray-5">
-                  {{ dayjsLocal(ver.creation).format("YYYY. MM. DD. HH:mm") }}
+                  {{ dateFormat(ver.creation) }}
                 </span>
               </div>
               <div class="flex items-center gap-1.5">
@@ -395,6 +391,7 @@ import { Article, Breadcrumb, Error, FeedbackAction, Resource } from "@/types";
 import {
   ConfirmDelete,
   copyToClipboard,
+  dateFormat,
   isCustomerPortal,
   uploadFunction,
 } from "@/utils";
@@ -404,7 +401,6 @@ import {
   Breadcrumbs,
   Button,
   createResource,
-  dayjsLocal,
   debounce,
   Dialog,
   Dropdown,

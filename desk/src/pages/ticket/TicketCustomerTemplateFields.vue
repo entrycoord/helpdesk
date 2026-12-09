@@ -27,7 +27,7 @@
       :key="data.title"
       class="flex items-center gap-4"
     >
-      <Tooltip :text="dayjs(data.value).format('LLLL')">
+      <Tooltip :text="dateFormat(data.value)">
         <span class="w-[150px] shrink-0 text-p-sm text-ink-gray-5">{{
           __(data.title)
         }}</span>
@@ -55,7 +55,7 @@
 </template>
 
 <script setup lang="ts">
-import { dayjs } from "frappe-ui";
+import { dateFormat } from "@/utils";
 import {
   slaLabel,
   slaTextColor,

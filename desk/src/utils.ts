@@ -187,8 +187,6 @@ export function prettyDate(date, mini = false) {
   }
 }
 
-export const dateTooltipFormat = "ddd, MMM D, YYYY h:mm A";
-
 export function errorMessage(title, message) {
   toast.error(message);
 }

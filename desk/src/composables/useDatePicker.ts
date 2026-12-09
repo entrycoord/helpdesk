@@ -32,7 +32,7 @@ export function useDatePicker() {
   });
 
   const formattedMonth = computed(() =>
-    firstOfMonth.value ? firstOfMonth.value.format("MMMM, YYYY") : ""
+    firstOfMonth.value ? firstOfMonth.value.format("MMMM YYYY") : ""
   );
 
   return { currentYear, currentMonth, today, datesAsWeeks, formattedMonth };

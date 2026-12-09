@@ -4,6 +4,7 @@ import vueJsx from "@vitejs/plugin-vue-jsx";
 import path from "path";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
+import frameworkI18nPatch from "./vite-plugins/frameworkI18nPatch.js";
 import {
   getLocalFrappeUIDevConfig,
   importFrappeUIPlugin,
@@ -90,6 +91,7 @@ export default defineConfig(async ({ mode }) => {
         },
       }),
       frameworkUI(),
+      frameworkI18nPatch(),
       headStylesheets(),
       headScripts(),
 

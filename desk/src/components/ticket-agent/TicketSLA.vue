@@ -138,8 +138,8 @@ function cardDetails(card: SLACard) {
 }
 
 function fmt(date: string): string {
-  // Year included: SLA breaches span months/years, so a bare "MMM D" makes the
-  // due/actual dates read as contradictory (e.g. resolved "before" the due date).
-  return dateFormat(date, "MMM D, YYYY, h:mm A");
+  // Year included (System Settings format): SLA breaches span months/years, so a bare
+  // day and month makes the due/actual dates read as contradictory.
+  return dateFormat(date);
 }
 </script>

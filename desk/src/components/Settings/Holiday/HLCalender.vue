@@ -67,7 +67,7 @@
                     {{ getHolidayDescription(date) }}
                   </div>
                   <div class="text-xs mt-1">
-                    {{ date.toLocaleDateString() }}
+                    {{ dayjs(date).format(getDateFormat()) }}
                   </div>
                 </div>
                 <Popover
@@ -175,7 +175,7 @@
 <script setup lang="ts">
 import { holidayData } from "@/stores/holidayList";
 import { __ } from "@/translation";
-import { getFormattedDate, htmlToText } from "@/utils";
+import { getDateFormat, getFormattedDate, htmlToText } from "@/utils";
 import { dayjs, Popover } from "frappe-ui";
 import { useDatePicker } from "@/composables/useDatePicker";
 import { computed, ref, watch } from "vue";

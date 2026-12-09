@@ -129,6 +129,7 @@ import type {
   TimelineEvent,
   TimelineNode,
 } from "./types";
+import { getDateFormat, getTimeFormat } from "@/utils";
 import { formatSeconds } from "./utils";
 
 const GREEN = "bg-[var(--ink-green-6)]";
@@ -373,11 +374,11 @@ function getOverdueTailSegments(
   markers: RailMarker[]
 ): RailSegment[] {
   const result: RailSegment[] = [];
-  let previousDay = dayjsLocal(deadline).format("MMM D");
+  let previousDay = dayjsLocal(deadline).format(getDateFormat());
   let previousYear = dayjsLocal(deadline).year();
   for (const event of events) {
     const at = dayjsLocal(event.at);
-    const day = at.format("MMM D");
+    const day = at.format(getDateFormat());
     result.push(...drainMarkers(markers, event.at, OVERDUE));
     result.push(getLine(OVERDUE, { width: 72, isGrowing: true }));
     result.push(
@@ -395,7 +396,7 @@ function getOverdueTailSegments(
     kind: "node",
     colorClass: TODAY,
     tooltip: [],
-    label: getLabel(__("Today"), dayjsLocal().format("MMM D")),
+    label: getLabel(__("Today"), dayjsLocal().format(getDateFormat())),
   });
   return result;
 }
@@ -472,11 +473,11 @@ function getEventSegments(
   const result: RailSegment[] = [];
   let previousEvent = carriedEvent;
   let isGroupStart = true;
-  let previousDay = startAt ? dayjsLocal(startAt).format("MMM D") : "";
+  let previousDay = startAt ? dayjsLocal(startAt).format(getDateFormat()) : "";
   let previousYear = dayjsLocal(startAt ?? undefined).year();
   for (const event of events) {
     const at = dayjsLocal(event.at);
-    const day = at.format("MMM D");
+    const day = at.format(getDateFormat());
     const isNewDay = day !== previousDay;
     const drained = drainMarkers(markers, event.at, IDLE);
     if (drained.length) {
@@ -501,9 +502,7 @@ function getDayTitle(
   at: ReturnType<typeof dayjsLocal>,
   previousYear: number
 ): string {
-  return at.year() === previousYear
-    ? at.format("MMM D")
-    : at.format("MMM D, YYYY");
+  return at.format(getDateFormat());
 }
 
 function getConnectorLine(
@@ -548,7 +547,7 @@ function getEventNode(event: TimelineEvent, dayTitle?: string): RailNode {
     colorClass: isSlowest ? RED : colorClass,
     tooltip: getEventTooltip(event, isSlowest),
     label: dayTitle
-      ? { title: dayTitle, subtitle: dayjsLocal(event.at).format("h:mm a") }
+      ? { title: dayTitle, subtitle: dayjsLocal(event.at).format(getTimeFormat()) }
       : undefined,
   };
 }
@@ -744,9 +743,7 @@ function formatDateTime(timestamp?: string | null): string | undefined;
 function formatDateTime(timestamp?: string | null): string | undefined {
   if (!timestamp) return undefined;
   const at = dayjsLocal(timestamp);
-  return at.year() === dayjsLocal().year()
-    ? at.format("MMM D, h:mm a")
-    : at.format("MMM D, YYYY, h:mm a");
+  return at.format(`${getDateFormat()} ${getTimeFormat()}`);
 }
 
 // the first label is centered under its dot but its left edge must sit on the

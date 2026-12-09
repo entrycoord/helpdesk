@@ -90,6 +90,7 @@ import {
   useKeepOpen,
   useTypeable,
   useDateCoercion,
+  dateInputFormat,
   makeUnavailableCheck,
 } from "./composables";
 import type { Dayjs } from "dayjs/esm";
@@ -182,7 +183,7 @@ const checkUnavailable = makeUnavailableCheck(
   () => props.isDateUnavailable
 );
 
-const coerceToDayjs = useDateCoercion(() => props.format);
+const coerceToDayjs = useDateCoercion(() => dateInputFormat(props.format));
 
 function syncFromValue(val?: string): void {
   if (!val) {
@@ -219,7 +220,7 @@ watch(
 // ── Display ──────────────────────────────────────────────────────────────────
 
 const displayLabel = computed<string>(() =>
-  props.format ? formatter(selected.value, props.format) : selected.value
+  selected.value ? formatter(selected.value, dateInputFormat(props.format)) : ""
 );
 
 function formatter(dateStr: string, format: string): string {
@@ -281,9 +282,9 @@ function selectDate(date: string | Date | Dayjs): void {
   }
 
   if (!isTyping.value) {
-    inputValue.value = props.format
-      ? formatter(selected.value, props.format)
-      : selected.value;
+    inputValue.value = selected.value
+      ? formatter(selected.value, dateInputFormat(props.format))
+      : "";
   }
 }
 

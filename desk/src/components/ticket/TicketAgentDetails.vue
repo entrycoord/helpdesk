@@ -27,7 +27,6 @@
 <script setup lang="ts">
 import {
   dateFormat,
-  dateTooltipFormat,
   formatDuration,
   formatTime,
   getTimeInSeconds,
@@ -149,15 +148,14 @@ function getCalculatedResolution() {
 const sections = computed(() => [
   {
     label: __("First Response"),
-    tooltipValue: dateFormat(props.ticket.response_by, dateTooltipFormat),
+    tooltipValue: dateFormat(props.ticket.response_by),
     badgeText: firstResponseBadge.value.label,
     badgeColor: firstResponseBadge.value.color,
   },
   {
     label: __("Resolution"),
     tooltipValue: dateFormat(
-      props.ticket.resolution_date || props.ticket.resolution_by,
-      dateTooltipFormat
+      props.ticket.resolution_date || props.ticket.resolution_by
     ),
     badgeText: resolutionBadge.value.label,
     badgeColor: resolutionBadge.value.color,
