@@ -25,6 +25,28 @@ export const PATCHES = [
     ],
   },
   {
+    // the accessible name of the sidebar's <nav> (read out by screen readers, not shown)
+    file: "frappe-ui/src/components/Sidebar/Sidebar.vue",
+    edits: [
+      {
+        find: "ariaLabel: 'Main',",
+        replace:
+          "ariaLabel: () => globalThis.__ ? globalThis.__('Main navigation') : 'Main navigation',",
+      },
+    ],
+  },
+  {
+    // the toast region's accessible name ("Notifications alt+T"; the hotkey part is appended by vue-sonner)
+    file: "frappe-ui/src/components/Toast/ToastProvider.vue",
+    edits: [
+      {
+        find: 'position="bottom-right"',
+        replace:
+          'position="bottom-right"\n    :container-aria-label="__(\'Notifications\')"',
+      },
+    ],
+  },
+  {
     // path relative to node_modules
     file: "reka-ui/dist/Combobox/ComboboxTrigger.js",
     edits: [
@@ -38,7 +60,7 @@ export const PATCHES = [
 ];
 
 /** Source msgids the patches introduce (for the translation catalog). */
-export const PATCH_MSGIDS = ["Clear", "Email content", "Show popup"];
+export const PATCH_MSGIDS = ["Clear", "Email content", "Main navigation", "Notifications", "Show popup"];
 
 /** Apply the declared edits of `file` to `code`; edits not found exactly once are returned in `missing`. */
 export function applyPatch(file, code, patches = PATCHES) {
