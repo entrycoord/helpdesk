@@ -131,6 +131,7 @@ import {
 import UserMenu from "@/components/UserMenu.vue";
 import ViewModal from "@/components/ViewModal.vue";
 import { useDevice } from "@/composables";
+import { mobileSidebarOpened } from "@/composables/mobile";
 import { currentView, useView } from "@/composables/useView";
 import { useConfigStore } from "@/stores/config";
 import { useNotificationStore } from "@/stores/notification";
@@ -263,12 +264,29 @@ const notificationItem = computed(() =>
       }
 );
 
+// Menu items of other apps (hook helpdesk_sidebar_items, validated by the server):
+// a click only says which one was chosen, the app's own script (head scripts) reacts.
+const extensionItems = ((window as any).sidebar_items || []).map(
+  (item: { key: string; label: string; icon: string }) => ({
+    label: item.label,
+    icon: () => getIcon(item.icon),
+    onClick: () => {
+      // the phone drawer traps the focus until it is closed
+      mobileSidebarOpened.value = false;
+      window.dispatchEvent(
+        new CustomEvent("helpdesk:sidebar-item", { detail: { key: item.key } })
+      );
+    },
+    key: item.key,
+  })
+);
+
 const mainItems = computed(() => {
   if (isCustomerPortal.value) return navItems.value;
   const top = props.mobile
     ? [notificationItem.value]
     : [searchItem.value, notificationItem.value];
-  return [...top, ...navItems.value];
+  return [...top, ...extensionItems, ...navItems.value];
 });
 
 const sections = computed(() => {

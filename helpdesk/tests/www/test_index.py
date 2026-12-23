@@ -5,7 +5,11 @@ from unittest.mock import patch
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
-from helpdesk.www.helpdesk.index import get_head_scripts, get_head_stylesheets
+from helpdesk.www.helpdesk.index import (
+    get_head_scripts,
+    get_head_stylesheets,
+    get_sidebar_items,
+)
 
 TEST_UTILS = "helpdesk.test_utils"
 
@@ -53,6 +57,34 @@ class TestHeadStylesheets(FrappeTestCase):
             hrefs = self.collect("head_stylesheets_broken", "head_stylesheets_second")
 
         self.assertEqual(hrefs, ["/assets/example/second.css"])
+
+
+class TestSidebarItems(FrappeTestCase):
+    def collect(self, *hook_functions: str) -> list[dict]:
+        paths = [f"{__name__}.{name}" for name in hook_functions]
+        with patch.object(frappe, "get_hooks", return_value=paths):
+            return get_sidebar_items()
+
+    def test_no_hook_gives_no_items(self):
+        self.assertEqual(self.collect(), [])
+
+    def test_keeps_valid_items_once_and_skips_broken_hooks(self):
+        with patch.object(frappe, "log_error") as log_error:
+            items = self.collect("sidebar_items_good", "sidebar_items_broken", "sidebar_items_twice")
+        self.assertEqual([(i["key"], i["tooltip"]) for i in items], [("calendar", "Calendar")])
+        self.assertEqual(log_error.call_count, 1)
+
+
+def sidebar_items_good():
+    return [{"key": "calendar", "label": "Calendar", "icon": "calendar"}]
+
+
+def sidebar_items_broken():
+    return [{"key": "x y", "label": "Broken", "icon": "calendar"}]
+
+
+def sidebar_items_twice():
+    return [{"key": "calendar", "label": "Second", "icon": "calendar"}]
 
 
 class TestHeadScripts(FrappeTestCase):

@@ -1,3 +1,5 @@
+import re
+
 import frappe
 from frappe import _
 from frappe.utils import cint, get_system_timezone
@@ -6,6 +8,8 @@ from frappe.utils.jinja_globals import is_rtl
 from helpdesk.utils import get_agent_name
 
 no_cache = 1
+
+SIDEBAR_NAME = re.compile(r"^[A-Za-z0-9_-]+$")
 
 
 def get_context(context):
@@ -45,12 +49,39 @@ def get_boot():
             "lang": frappe.local.lang,
             "dir": "rtl" if is_rtl() else "ltr",
             "apps": frappe.get_installed_apps(),
+            "sidebar_items": get_sidebar_items(),
         }
     )
 
 
 def get_default_route():
     return "/helpdesk"
+
+
+def get_sidebar_items() -> list[dict]:
+    """Menu items of other apps from the `helpdesk_sidebar_items` hook.
+
+    Each hook entry is a dotted path to a callable returning a list of
+    `{"key", "label", "icon", "tooltip"}` (`icon`: an icon name as the views use). A broken
+    entry is logged and skipped, and of two items with one key the first stays.
+    """
+    items: dict[str, dict] = {}
+    for path in frappe.get_hooks("helpdesk_sidebar_items") or []:
+        try:
+            for raw in frappe.get_attr(path)():
+                key, label, icon = raw["key"], raw["label"], raw["icon"]
+                if not SIDEBAR_NAME.match(key) or not label or not SIDEBAR_NAME.match(icon):
+                    raise ValueError(f"{path}: invalid sidebar item {raw!r}")
+                items.setdefault(
+                    key,
+                    {"key": key, "label": label, "icon": icon, "tooltip": raw.get("tooltip") or label},
+                )
+        except Exception:
+            try:
+                frappe.log_error(title=f"Helpdesk sidebar item hook failed: {path}")
+            except Exception:
+                pass  # logging must not break the page load either
+    return list(items.values())
 
 
 def get_head_stylesheets() -> list[str]:
