@@ -31,6 +31,7 @@
 		"./AvatarRow.vue": "./src/AvatarRow.vue",
 		"./ExportModal.vue": "./src/ExportModal.vue",
 		"./EmptyState.vue": "./src/EmptyState.vue",
+		"./documentationUrl": "./src/documentationUrl.ts",
 		"./ListViewSkeleton.vue": "./src/ListViewSkeleton.vue",
 		"./ArticleIcon.vue": "./src/ArticleIcon.vue",
 		"./OrganizationsIcon.vue": "./src/OrganizationsIcon.vue",
