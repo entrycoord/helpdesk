@@ -5,6 +5,7 @@ from frappe.website.utils import get_home_page
 
 from helpdesk.api.config import get_favicon, get_served_config
 from helpdesk.utils import can_read_knowledge_base, capture_customer_event
+from helpdesk.www.helpdesk.index import get_head_scripts, get_head_stylesheets
 
 
 def get_boot() -> dict:
@@ -37,9 +38,21 @@ def update_website_context(context):
     if doc and doc.doctype == "Studio App" and doc.name == "helpdesk":
         context.app_title = escape_for_shell(get_brand_name())
         context.favicon = context.favicon or escape_for_shell(get_favicon())
+        add_head_assets(context)
         # Once a day per customer, for daily active customers
         if frappe.session.user != "Guest":
             capture_customer_event("customer_portal_visited", interval="1d")
+
+
+def add_head_assets(context):
+    """The `helpdesk_head_stylesheets` and `helpdesk_head_scripts` hooks, as on the desk.
+    Frappe's published renderer has no slot for them, so the page extends it."""
+    # the editor's own renderer (preview, unbuilt app) stays as it is
+    if context.template != "templates/generators/app_renderer.html":
+        return
+    context.head_stylesheets = get_head_stylesheets()
+    context.head_scripts = get_head_scripts()
+    context.template = "templates/generators/helpdesk_portal.html"
 
 
 def escape_for_shell(value: str | None) -> str:

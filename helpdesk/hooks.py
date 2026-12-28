@@ -129,6 +129,8 @@ user_invitation = {
     "extra_invite_params": ["customer", "contact"],
 }
 
+# The portal is a published Studio app: platform_customize keeps it open while its AI switch is off.
+ai_functions_published_studio_apps = ["helpdesk"]
 studio_app_boot = {"helpdesk": "helpdesk.helpdesk.hooks.studio_app.get_boot"}
 update_website_context = "helpdesk.helpdesk.hooks.studio_app.update_website_context"
 get_website_user_home_page = (

@@ -1,0 +1,5 @@
+{% extends "templates/generators/app_renderer.html" %}
+{% block head %}
+{% for href in head_stylesheets or [] %}<link rel="stylesheet" href="{{ href | e }}">{% endfor %}
+{% for src in head_scripts or [] %}<script src="{{ src | e }}" defer></script>{% endfor %}
+{% endblock %}
