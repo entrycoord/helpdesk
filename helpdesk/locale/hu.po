@@ -6763,3 +6763,2350 @@ msgstr ""
 msgid "{} people reacted to your comment"
 msgstr ""
 
+#: studio/helpdesk/components/ticket/PortalAttachments.vue
+msgid "\"{0}\" was skipped — the file is empty."
+msgstr "A(z) „{0}” kimaradt: a fájl üres."
+
+#: desk/src/components/ticket/TicketMergeModal.vue
+msgid "#{0} will be closed, and the customer will get an email saying so. You can't undo this."
+msgstr "A(z) #{0} jegy lezárul, és az ügyfél e-mailt kap róla. Ez nem vonható vissza."
+
+#: desk/src/components/suspended-email/SuspendedEmailContent.vue
+msgid "(No subject)"
+msgstr "(Nincs tárgy)"
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "1 archived article is linked to a ticket. Deleting it removes it from the ticket."
+msgstr "1 archivált cikk jegyhez kapcsolódik. Törléskor a jegyről is lekerül."
+
+#: studio/helpdesk/components/knowledge_base/PortalArticleSearch.vue
+msgid "1 article"
+msgstr "1 cikk"
+
+#: desk/src/utils.ts
+msgid "1 article is linked to a ticket. Archive it to keep the link, or delete it and remove it from the ticket."
+msgstr "1 cikk jegyhez kapcsolódik. Archiválja, hogy a hivatkozás megmaradjon, vagy törölje, és vegye le a jegyről."
+
+#: shared/src/utils.ts
+msgid "1 day"
+msgstr "1 nap"
+
+#: studio/helpdesk/components/settings/PortalOrganizationList.vue
+msgid "1 member"
+msgstr "1 tag"
+
+#: shared/src/utils.ts
+msgid "1 min read"
+msgstr "1 perc olvasás"
+
+#: studio/helpdesk/studio_page/article/article.ts
+msgid "1 minute to read"
+msgstr "1 perces olvasmány"
+
+#: shared/src/utils.ts
+msgid "1 month"
+msgstr "1 hónap"
+
+#: studio/helpdesk/components/settings/PortalOrganizationList.vue
+msgid "1 ticket"
+msgstr "1 jegy"
+
+#: desk/src/pages/knowledge-base/Article.vue
+msgid "1 view"
+msgstr "1 megtekintés"
+
+#: shared/src/utils.ts
+msgid "1 year"
+msgstr "1 év"
+
+#: helpdesk/helpdesk/doctype/hd_article_category/hd_article_category.py
+msgid "A category cannot be its own parent"
+msgstr "A kategória nem lehet a saját szülője"
+
+#: helpdesk/helpdesk/doctype/hd_article_category/hd_article_category.py
+msgid "A category with subcategories cannot have a parent"
+msgstr "Alkategóriákkal rendelkező kategóriának nem lehet szülője"
+
+#: shared/src/settings/KnowledgeBaseForm.vue
+msgid "A footer will appear at the bottom of every knowledge base page."
+msgstr "A tudásbázis minden oldalának alján lábléc jelenik meg."
+
+#: shared/src/formScripts.ts
+msgid "A form script on this page failed to run"
+msgstr "Az oldal egyik űrlapszkriptje nem futott le"
+
+#: desk/src/components/knowledge-base/ArticleWeightModal.vue
+msgid "A higher weight lists first in its category. Leave 0 to keep the usual order, newest first."
+msgstr "A nagyobb súlyú cikk előrébb kerül a kategóriájában. A 0 a szokásos sorrendet tartja meg: a legújabb van elöl."
+
+#: helpdesk/api/suspended_email.py
+msgid "A machine sent this, such as an alert or a delivery failure, so no ticket was created and no reply was sent. Links and attachments are blocked."
+msgstr "Ezt gép küldte, például riasztás vagy kézbesítési hibaüzenet, ezért nem jött létre jegy, és válasz sem ment ki. A hivatkozások és a mellékletek le vannak tiltva."
+
+#: helpdesk/integrations/whatsapp/messages.py
+msgid "A new ticket #{{ new_ticket }} has been created. We will reply to you shortly."
+msgstr "Új jegy jött létre: #{{ new_ticket }}. Hamarosan válaszolunk."
+
+#: helpdesk/helpdesk/doctype/hd_article_category/hd_article_category.py
+msgid "A subcategory cannot be pinned"
+msgstr "Alkategória nem tűzhető ki"
+
+#: helpdesk/helpdesk/doctype/hd_article_category/hd_article_category.py
+msgid "A subcategory cannot have subcategories"
+msgstr "Alkategóriának nem lehet alkategóriája"
+
+#: desk/src/components/Settings/WhatsApp/AutomatedMessages.vue
+msgid "A tap creates a new ticket."
+msgstr "Koppintásra új jegy jön létre."
+
+#: desk/src/components/Settings/WhatsApp/AutomatedMessages.vue
+msgid "A tap creates no ticket."
+msgstr "Koppintásra nem jön létre jegy."
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "Access updated for every article in {0}."
+msgstr "A hozzáférés a(z) {0} minden cikkén frissült."
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "Access updated for the selected articles."
+msgstr "A kijelölt cikkek hozzáférése frissült."
+
+#: desk/src/pages/knowledge-base/Article.vue
+msgid "Access updated."
+msgstr "A hozzáférés frissült."
+
+#: desk/src/components/whatsapp/WhatsAppReplyBox.vue
+msgid "Add a caption..."
+msgstr "Képaláírás hozzáadása…"
+
+#: desk/src/components/knowledge-base/CategoryModal.vue
+msgid "Add a short description"
+msgstr "Rövid leírás hozzáadása"
+
+#: shared/src/settings/pinnedListText.ts
+msgid "Add article"
+msgstr "Cikk hozzáadása"
+
+#: desk/src/components/knowledge-base/CategoryModal.vue
+msgid "Add as a subcategory"
+msgstr "Hozzáadás alkategóriaként"
+
+#: shared/src/settings/pinnedListText.ts
+msgid "Add category"
+msgstr "Kategória hozzáadása"
+
+#: shared/src/settings/FooterColumns.vue
+msgid "Add link"
+msgstr "Hivatkozás hozzáadása"
+
+#: shared/src/settings/FooterLinkDialog.vue
+msgid "Add link to {0}"
+msgstr "Hivatkozás hozzáadása ide: {0}"
+
+#: shared/src/settings/KnowledgeBaseForm.vue
+msgid "Add links to your website, docs or social pages. They will appear at the top right of every knowledge base page."
+msgstr "Adjon hivatkozásokat a weboldalához, dokumentációjához vagy közösségi oldalaihoz. A tudásbázis minden oldalának jobb felső sarkában jelennek meg."
+
+#: studio/helpdesk/stores/settings/index.ts
+msgid "Agent portal"
+msgstr "Ügyintézői felület"
+
+#: helpdesk/helpdesk/doctype/hd_article_category/hd_article_category_tree.js
+msgid "All Categories"
+msgstr "Minden kategória"
+
+#: shared/src/settings/KnowledgeBaseForm.vue
+msgid "Allow guests to vote on articles"
+msgstr "A vendégek is értékelhetik a cikkeket"
+
+#: shared/src/settings/PortalPermissionsForm.vue
+msgid "Allow member invites"
+msgstr "Tagok meghívásának engedélyezése"
+
+#: shared/src/settings/PortalPermissionsForm.vue
+msgid "Allow organization management"
+msgstr "Szervezetkezelés engedélyezése"
+
+#: shared/src/settings/PortalPermissionsForm.vue
+msgid "Allow signup"
+msgstr "Regisztráció engedélyezése"
+
+#: helpdesk/api/suspended_email.py
+msgid "An agent marked this as spam, so its ticket was deleted. Links and attachments are blocked."
+msgstr "Egy ügyintéző levélszemétnek jelölte, ezért a jegye törlődött. A hivatkozások és a mellékletek le vannak tiltva."
+
+#: shared/src/settings/PortalPermissionsForm.vue
+msgid "Anyone can create a portal account. When off, system managers register new users."
+msgstr "Bárki létrehozhat portálfiókot. Kikapcsolva az új felhasználókat a rendszergazdák veszik fel."
+
+#: shared/src/settings/KnowledgeBaseForm.vue
+msgid "Anyone will be able to read articles without logging in."
+msgstr "Bárki bejelentkezés nélkül elolvashatja a cikkeket."
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "Anyone, including visitors who aren't logged in, can read the articles in this category."
+msgstr "A kategória cikkeit bárki elolvashatja, a be nem jelentkezett látogatók is."
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "Anyone, including visitors who aren't logged in, can read the selected articles."
+msgstr "A kijelölt cikkeket bárki elolvashatja, a be nem jelentkezett látogatók is."
+
+#: desk/src/pages/knowledge-base/Article.vue
+msgid "Anyone, including visitors who aren't logged in, can read this article."
+msgstr "Ezt a cikket bárki elolvashatja, a be nem jelentkezett látogatók is."
+
+#: desk/src/pages/knowledge-base/Article.vue
+msgid "Archive article"
+msgstr "Cikk archiválása"
+
+#: desk/src/pages/knowledge-base/Article.vue
+msgid "Archive it to keep the link, or delete it and remove it from those tickets."
+msgstr "Archiválja, hogy a hivatkozás megmaradjon, vagy törölje, és vegye le azokról a jegyekről."
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "Archive linked"
+msgstr "Kapcsoltak archiválása"
+
+#: shared/src/settings/PinnedListDialog.vue
+msgid "Are you sure you want to close? Unsaved changes will be lost."
+msgstr "Biztosan bezárja? A nem mentett módosítások elvesznek."
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "Are you sure you want to delete these {0} articles?"
+msgstr "Biztosan törli ezt a(z) {0} cikket?"
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "Are you sure you want to delete this article?"
+msgstr "Biztosan törli ezt a cikket?"
+
+#: studio/helpdesk/components/knowledge_base/PortalCopyForLLM.vue
+msgid "Article actions"
+msgstr "Cikkműveletek"
+
+#: desk/src/pages/knowledge-base/Article.vue
+msgid "Article archived."
+msgstr "A cikk archiválva."
+
+#: desk/src/pages/knowledge-base/Article.vue
+msgid "Article link copied to clipboard."
+msgstr "A cikk hivatkozása a vágólapra került."
+
+#: desk/src/pages/knowledge-base/Article.vue
+msgid "Article not found"
+msgstr "A cikk nem található"
+
+#: desk/src/pages/knowledge-base/Article.vue
+msgid "Article pinned to the home page."
+msgstr "A cikk kikerült a kezdőlapra."
+
+#: desk/src/pages/knowledge-base/Article.vue
+msgid "Article published."
+msgstr "A cikk közzétéve."
+
+#: desk/src/pages/knowledge-base/Article.vue
+msgid "Article restored as a draft."
+msgstr "A cikk piszkozatként visszaállítva."
+
+#: desk/src/pages/knowledge-base/Article.vue
+msgid "Article unpinned from the home page."
+msgstr "A cikk lekerült a kezdőlapról."
+
+#: desk/src/pages/knowledge-base/Article.vue
+msgid "Article unpublished."
+msgstr "A cikk közzététele visszavonva."
+
+#: desk/src/components/knowledge-base/MergeCategoryModal.vue
+msgid "Articles in this category are visible to agents only. Merged articles will have the same visibility."
+msgstr "A kategória cikkei csak az ügyintézőknek láthatók. Az egyesített cikkek láthatósága is ez lesz."
+
+#: desk/src/components/knowledge-base/MoveToCategoryModal.vue
+msgid "Articles in this category are visible to agents only. Moved articles will have the same visibility."
+msgstr "A kategória cikkei csak az ügyintézőknek láthatók. Az áthelyezett cikkek láthatósága is ez lesz."
+
+#: desk/src/components/knowledge-base/MergeCategoryModal.vue
+msgid "Articles in this category are visible to customers only. Merged public articles will have the same visibility."
+msgstr "A kategória cikkei csak az ügyfeleknek láthatók. Az egyesített nyilvános cikkek láthatósága is ez lesz."
+
+#: desk/src/components/knowledge-base/MoveToCategoryModal.vue
+msgid "Articles in this category are visible to customers only. Moved public articles will have the same visibility."
+msgstr "A kategória cikkei csak az ügyfeleknek láthatók. Az áthelyezett nyilvános cikkek láthatósága is ez lesz."
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "Articles in this category have different access. Choosing one applies it to every article."
+msgstr "A kategória cikkeinek hozzáférése eltérő. A választott érték minden cikkre érvényes lesz."
+
+#: studio/helpdesk/studio_page/category/category.json
+msgid "Articles show up here as they are published."
+msgstr "A közzétett cikkek itt jelennek meg."
+
+#: studio/helpdesk/composables/useTicketDetails.ts
+msgid "Assigned to agent"
+msgstr "Ügyintézőhöz rendelve"
+
+#: helpdesk/integrations/whatsapp/outgoing.py
+msgid "Attach a file uploaded to this ticket"
+msgstr "Ehhez a jegyhez feltöltött fájlt csatoljon"
+
+#: helpdesk/helpdesk/doctype/hd_ticket/api.py
+msgid "Attachments must be files uploaded with the ticket"
+msgstr "Mellékletnek csak a jeggyel feltöltött fájl adható meg"
+
+#: shared/src/settings/BannerPicker.vue
+msgid "Aurora Dusk"
+msgstr "Aurora alkony"
+
+#: shared/src/settings/BannerPicker.vue
+msgid "Aurora Mint"
+msgstr "Aurora menta"
+
+#: shared/src/settings/BannerPicker.vue
+msgid "Aurora Mist"
+msgstr "Aurora köd"
+
+#: desk/src/components/Settings/WhatsApp/WhatsApp.vue
+msgid "Automated messages"
+msgstr "Automatikus üzenetek"
+
+#: studio/helpdesk/composables/useTicketDetails.ts
+msgid "Awaiting assignment"
+msgstr "Kiosztásra vár"
+
+#: desk/src/components/AvailabilityPanel.vue
+msgid "Back to {0} {1}."
+msgstr "Vissza: {0} {1}."
+
+#: desk/src/pages/contact/Contact.vue
+msgid "Block contact"
+msgstr "Névjegy letiltása"
+
+#: desk/src/pages/suspended-email/SuspendedEmails.vue
+msgid "Block sender"
+msgstr "Feladó letiltása"
+
+#: desk/src/components/Settings/settingsModal.ts
+msgid "Blocked Senders"
+msgstr "Letiltott feladók"
+
+#: studio/helpdesk/components/knowledge_base/PortalArticleSidebar.vue
+msgid "Browse articles"
+msgstr "Cikkek böngészése"
+
+#: studio/helpdesk/studio_components/category_grid.json
+msgid "Browse articles in this category"
+msgstr "A kategória cikkeinek böngészése"
+
+#: desk/src/pages/ticket/Tickets.vue
+msgid "Bulk reply is unavailable for tickets raised via WhatsApp."
+msgstr "A csoportos válasz WhatsAppon érkezett jegyeknél nem érhető el."
+
+#: helpdesk/api/ticket.py
+msgid "Bulk reply is unavailable for tickets raised via WhatsApp: {0}"
+msgstr "A csoportos válasz WhatsAppon érkezett jegyeknél nem érhető el: {0}"
+
+#: desk/src/components/Settings/WhatsApp/AutomatedMessages.vue
+msgid "Button: no"
+msgstr "Gomb: nem"
+
+#: desk/src/components/Settings/WhatsApp/AutomatedMessages.vue
+msgid "Button: yes"
+msgstr "Gomb: igen"
+
+#: studio/helpdesk/components/knowledge_base/PortalCategoryByline.vue
+msgid "By {0}"
+msgstr "Szerző: {0}"
+
+#: studio/helpdesk/components/knowledge_base/PortalCategoryByline.vue
+msgid "By {0} and 1 other"
+msgstr "Szerző: {0} és 1 további"
+
+#: studio/helpdesk/components/knowledge_base/PortalCategoryByline.vue
+msgid "By {0} and {1} others"
+msgstr "Szerző: {0} és {1} további"
+
+#: studio/helpdesk/stores/settings/organization.ts
+msgid "Can raise tickets and see their own tickets."
+msgstr "Jegyet küldhet be, és a saját jegyeit látja."
+
+#: studio/helpdesk/stores/settings/organization.ts
+msgid "Can see tickets raised by everyone in the organization."
+msgstr "A szervezetben bárki által beküldött jegyeket látja."
+
+#: studio/helpdesk/components/settings/PortalMemberList.vue
+msgid "Cancel invitation"
+msgstr "Meghívás visszavonása"
+
+#: studio/helpdesk/components/ticket/PortalAttachments.vue
+msgid "Cancel upload"
+msgstr "Feltöltés megszakítása"
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "Category deleted successfully. 1 article was archived."
+msgstr "A kategória törölve. 1 cikk archiválva lett."
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "Category deleted successfully. {0} articles were archived."
+msgstr "A kategória törölve. {0} cikk archiválva lett."
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "Category link copied to clipboard."
+msgstr "A kategória hivatkozása a vágólapra került."
+
+#: desk/src/components/knowledge-base/CategoryModal.vue
+msgid "Category name"
+msgstr "Kategória neve"
+
+#: studio/helpdesk/studio_page/category/category.json
+msgid "Category not found"
+msgstr "A kategória nem található"
+
+#: desk/src/pages/knowledge-base/Article.vue
+msgid "Change access"
+msgstr "Hozzáférés módosítása"
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "Change access for 1 article"
+msgstr "1 cikk hozzáférésének módosítása"
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "Change access for {0} articles"
+msgstr "{0} cikk hozzáférésének módosítása"
+
+#: desk/src/pages/knowledge-base/Article.vue
+msgid "Change article access"
+msgstr "Cikk hozzáférésének módosítása"
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "Change category access"
+msgstr "Kategória hozzáférésének módosítása"
+
+#: shared/src/settings/PortalPermissionsForm.vue
+msgid "Change member roles, remove members and change the organization's logo."
+msgstr "Tagok szerepkörének módosítása, tagok eltávolítása és a szervezet logójának cseréje."
+
+#: shared/src/EmptyState.vue
+msgid "Change or clear the filters to see more."
+msgstr "A további találatokhoz módosítsa vagy törölje a szűrőket."
+
+#: studio/helpdesk/components/settings/PortalChangePassword.vue
+msgid "Change password"
+msgstr "Jelszó módosítása"
+
+#: studio/helpdesk/components/settings/PortalMemberList.vue
+msgid "Change role"
+msgstr "Szerepkör módosítása"
+
+#: studio/helpdesk/studio_page/category/category.json
+msgid "Check your connection and reload the page."
+msgstr "Ellenőrizze a kapcsolatot, és töltse újra az oldalt."
+
+#: shared/src/settings/BannerPicker.vue
+msgid "Choose a color, pattern or image to show behind the search bar to customize your knowledge base home page. For custom images recommended image size is minimum 1440x240 px in PNG or JPG."
+msgstr "Válasszon színt, mintát vagy képet a keresősáv mögé a tudásbázis kezdőlapjához. Saját kép ajánlott minimális mérete 1440×240 képpont, PNG vagy JPG."
+
+#: desk/src/components/knowledge-base/CategoryModal.vue
+msgid "Choose a parent category"
+msgstr "Válasszon szülőkategóriát"
+
+#: helpdesk/api/knowledge_base.py
+msgid "Choose an image to upload"
+msgstr "Válasszon feltöltendő képet"
+
+#: desk/src/components/AvailabilityPanel.vue
+msgid "Clear after"
+msgstr "Törlés ennyi idő után"
+
+#: desk/src/components/command-palette/availabilityCommands.ts
+msgid "Clear now"
+msgstr "Törlés most"
+
+#: desk/src/components/command-palette/availabilityCommands.ts
+msgid "Clear status after"
+msgstr "Állapot törlése ennyi idő után"
+
+#: studio/helpdesk/studio_page/ticket/ticket.json
+msgid "Close details"
+msgstr "Részletek bezárása"
+
+#: studio/helpdesk/studio_page/ticket/ticket.ts
+msgid "Close ticket"
+msgstr "Jegy lezárása"
+
+#: studio/helpdesk/studio_page/ticket/ticket.ts
+msgid "Closed by {0}"
+msgstr "Lezárta: {0}"
+
+#: desk/src/components/Settings/WhatsApp/AutomatedMessages.vue
+msgid "Closed ticket prompt"
+msgstr "Lezárt jegy kérdése"
+
+#: shared/src/settings/FooterColumns.vue
+msgid "Column title"
+msgstr "Oszlop címe"
+
+#: desk/src/components/communication-area/useComposerSend.ts
+msgid "Commenting"
+msgstr "Megjegyzés küldése"
+
+#: studio/helpdesk/components/ticket/PortalChatList.vue
+msgid "Conversation"
+msgstr "Beszélgetés"
+
+#: studio/helpdesk/studio_components/kb_settings.json
+msgid "Conversation layout"
+msgstr "Beszélgetés elrendezése"
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "Convert to category"
+msgstr "Átalakítás kategóriává"
+
+#: studio/helpdesk/components/knowledge_base/PortalCopyForLLM.vue
+msgid "Copied as Markdown"
+msgstr "Markdown formátumban másolva"
+
+#: studio/helpdesk/components/knowledge_base/PortalCopyForLLM.vue
+msgid "Copy as Markdown"
+msgstr "Másolás Markdownként"
+
+#: studio/helpdesk/components/knowledge_base/PortalArticleBody.vue
+msgid "Copy link to {0}"
+msgstr "Hivatkozás másolása ide: {0}"
+
+#: studio/helpdesk/studio_page/ticket/ticket.ts
+msgid "Could not close this ticket"
+msgstr "A jegyet nem sikerült lezárni"
+
+#: studio/helpdesk/components/knowledge_base/PortalCopyForLLM.vue
+msgid "Could not copy the article"
+msgstr "A cikket nem sikerült lemásolni"
+
+#: studio/helpdesk/components/ticket/NewTicketForm.vue
+msgid "Could not create the ticket"
+msgstr "A jegyet nem sikerült létrehozni"
+
+#: studio/helpdesk/stores/views.ts
+msgid "Could not create the view"
+msgstr "A nézetet nem sikerült létrehozni"
+
+#: studio/helpdesk/stores/views.ts
+msgid "Could not delete the view"
+msgstr "A nézetet nem sikerült törölni"
+
+#: desk/src/components/whatsapp/WhatsAppReplyBox.vue
+msgid "Could not insert the saved reply"
+msgstr "A mentett választ nem sikerült beszúrni"
+
+#: studio/helpdesk/stores/settings/organization.ts
+msgid "Could not invite {0}. Their account is disabled."
+msgstr "{0} nem hívható meg: a fiókja le van tiltva."
+
+#: studio/helpdesk/stores/settings/organization.ts
+msgid "Could not invite {0}. They may already be a member or have a pending invite."
+msgstr "{0} nem hívható meg. Lehet, hogy már tag, vagy függő meghívása van."
+
+#: studio/helpdesk/components/knowledge_base/PortalInfiniteScroll.vue
+msgid "Could not load more articles"
+msgstr "Nem sikerült további cikkeket betölteni"
+
+#: studio/helpdesk/stores/settings/core.ts
+msgid "Could not load settings"
+msgstr "A beállításokat nem sikerült betölteni"
+
+#: desk/src/components/whatsapp/WhatsAppConversation.vue
+msgid "Could not load the WhatsApp conversation"
+msgstr "A WhatsApp-beszélgetést nem sikerült betölteni"
+
+#: studio/helpdesk/components/ticket/ApiOptionsField.vue
+msgid "Could not load the options"
+msgstr "A választási lehetőségeket nem sikerült betölteni"
+
+#: studio/helpdesk/studio_page/category/category.json
+msgid "Could not load this category"
+msgstr "A kategóriát nem sikerült betölteni"
+
+#: studio/helpdesk/components/whatsapp/PortalWhatsAppThread.vue
+msgid "Could not load this conversation."
+msgstr "A beszélgetést nem sikerült betölteni."
+
+#: studio/helpdesk/stores/settings/organization.ts
+msgid "Could not open organization"
+msgstr "A szervezetet nem sikerült megnyitni"
+
+#: shared/src/settings/knowledgeBaseDraft.ts
+msgid "Could not open the preview"
+msgstr "Az előnézetet nem sikerült megnyitni"
+
+#: studio/helpdesk/stores/views.ts
+msgid "Could not rename the view"
+msgstr "A nézetet nem sikerült átnevezni"
+
+#: studio/helpdesk/composables/useTicketFeedback.ts
+msgid "Could not save the feedback"
+msgstr "A visszajelzést nem sikerült elmenteni"
+
+#: studio/helpdesk/composables/useReplyComposer.ts
+msgid "Could not send the message"
+msgstr "Az üzenetet nem sikerült elküldeni"
+
+#: studio/helpdesk/components/knowledge_base/articleFeedback.ts
+msgid "Could not submit feedback"
+msgstr "A visszajelzést nem sikerült elküldeni"
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "Could not update access"
+msgstr "A hozzáférést nem sikerült frissíteni"
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "Could not update access for some articles."
+msgstr "Néhány cikk hozzáférését nem sikerült frissíteni."
+
+#: shared/src/settings/knowledgeBaseDraft.ts
+msgid "Could not update the pinned categories"
+msgstr "A kitűzött kategóriákat nem sikerült frissíteni"
+
+#: studio/helpdesk/stores/views.ts
+msgid "Could not update the view"
+msgstr "A nézetet nem sikerült frissíteni"
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "Could not update the weight"
+msgstr "A súlyt nem sikerült frissíteni"
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "Could not update the weight for some articles."
+msgstr "Néhány cikk súlyát nem sikerült frissíteni."
+
+#: studio/helpdesk/studio_page/ticket/ticket.ts
+msgid "Could not update this ticket"
+msgstr "A jegyet nem sikerült frissíteni"
+
+#: shared/src/AvatarRow.vue
+msgid "Could not upload the image"
+msgstr "A képet nem sikerült feltölteni"
+
+#: desk/src/components/ListViewBuilder.vue
+msgid "Couldn't load the groups"
+msgstr "A csoportokat nem sikerült betölteni"
+
+#: desk/src/components/suspended-email/SuspendedEmailContent.vue
+msgid "Couldn't open this email"
+msgstr "Az e-mailt nem sikerült megnyitni"
+
+#: desk/src/components/knowledge-base/CategoryModal.vue
+msgid "Create category"
+msgstr "Kategória létrehozása"
+
+#: helpdesk/integrations/whatsapp/messages.py
+msgid "Create new ticket"
+msgstr "Új jegy létrehozása"
+
+#: shared/src/EmptyState.vue
+msgid "Create one to get started."
+msgstr "A kezdéshez hozzon létre egyet."
+
+#: desk/src/components/knowledge-base/CategoryModal.vue
+msgid "Create subcategory"
+msgstr "Alkategória létrehozása"
+
+#: studio/helpdesk/components/ticket/NewTicketForm.vue
+msgid "Create ticket"
+msgstr "Jegy létrehozása"
+
+#: desk/src/components/Settings/WhatsApp/WhatsAppTicketToggle.vue
+msgid "Create tickets"
+msgstr "Jegyek létrehozása"
+
+#: shared/src/settings/BannerPicker.vue
+msgid "Custom image"
+msgstr "Saját kép"
+
+#: shared/src/settings/PortalPermissionsForm.vue
+msgid "Customer managers"
+msgstr "Ügyfélmenedzserek"
+
+#: shared/src/settings/PortalPermissionsForm.vue
+msgid "Customers will land on the knowledge base when they log in, instead of their tickets."
+msgstr "Bejelentkezés után az ügyfelek a jegyeik helyett a tudásbázisra érkeznek."
+
+#: shared/src/themeMenu.ts
+msgid "Dark Mode"
+msgstr "Sötét mód"
+
+#: desk/src/pages/knowledge-base/Article.vue
+msgid "Delete archived article"
+msgstr "Archivált cikk törlése"
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "Delete archived articles"
+msgstr "Archivált cikkek törlése"
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "Delete article"
+msgstr "Cikk törlése"
+
+#: desk/src/components/knowledge-base/DeleteCategoryModal.vue
+msgid "Delete articles, archive linked"
+msgstr "Cikkek törlése, a kapcsoltak archiválása"
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "Delete categories"
+msgstr "Kategóriák törlése"
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "Delete categories and articles"
+msgstr "Kategóriák és cikkek törlése"
+
+#: desk/src/components/knowledge-base/DeleteCategoryModal.vue
+msgid "Delete category"
+msgstr "Kategória törlése"
+
+#: desk/src/pages/suspended-email/SuspendedEmails.vue
+msgid "Delete email"
+msgstr "E-mail törlése"
+
+#: desk/src/components/knowledge-base/DeleteCategoryModal.vue
+msgid "Delete everything"
+msgstr "Minden törlése"
+
+#: helpdesk/integrations/whatsapp/setup.py
+msgid "Delete the WhatsApp tickets first ({0} left). Uninstalling WhatsApp deletes their messages."
+msgstr "Előbb törölje a WhatsApp-jegyeket (még {0}). A WhatsApp eltávolítása törli az üzeneteiket."
+
+#: helpdesk/api/knowledge_base.py
+msgid "Delete the parent category instead"
+msgstr "Inkább a szülőkategóriát törölje"
+
+#: desk/src/pages/suspended-email/SuspendedEmails.vue
+msgid "Delete {0} emails"
+msgstr "{0} e-mail törlése"
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "Deleted successfully."
+msgstr "Sikeresen törölve."
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "Deleted successfully. 1 linked article was archived."
+msgstr "Sikeresen törölve. 1 kapcsolt cikk archiválva lett."
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "Deleted successfully. {0} linked articles were archived."
+msgstr "Sikeresen törölve. {0} kapcsolt cikk archiválva lett."
+
+#: studio/helpdesk/components/ticket/NewTicketForm.vue
+msgid "Describe your issue…"
+msgstr "Írja le a problémát…"
+
+#: desk/src/components/whatsapp/WhatsAppReplyBox.vue
+msgid "Dismiss reply"
+msgstr "Válasz elvetése"
+
+#: studio/helpdesk/components/ticket/PortalAttachments.vue
+msgid "Drag or paste files here, or click to browse"
+msgstr "Húzza vagy illessze be ide a fájlokat, vagy kattintson a tallózáshoz"
+
+#: studio/helpdesk/composables/useTicketDetails.ts
+msgid "Due {0}"
+msgstr "Határidő: {0}"
+
+#: shared/src/settings/knowledgeBaseDraft.ts
+msgid "Each column needs a different title"
+msgstr "Minden oszlopnak eltérő címet adjon"
+
+#: shared/src/settings/knowledgeBaseDraft.ts
+msgid "Each column needs a title"
+msgstr "Minden oszlopnak adjon címet"
+
+#: helpdesk/helpdesk/doctype/hd_settings/hd_settings.py
+msgid "Each footer column needs a different title"
+msgstr "A lábléc oszlopainak eltérő címet adjon"
+
+#: shared/src/settings/knowledgeBaseDraft.ts
+msgid "Each link needs a label and a URL"
+msgstr "Minden hivatkozáshoz felirat és URL kell"
+
+#: desk/src/components/knowledge-base/CategoryModal.vue
+msgid "Edit category"
+msgstr "Kategória szerkesztése"
+
+#: shared/src/settings/FooterLinkDialog.vue
+msgid "Edit link"
+msgstr "Hivatkozás szerkesztése"
+
+#: shared/src/AvatarRow.vue
+msgid "Edit name"
+msgstr "Név szerkesztése"
+
+#: desk/src/components/command-palette/ticketCommands.ts
+msgid "Edit tags"
+msgstr "Címkék szerkesztése"
+
+#: helpdesk/helpdesk/doctype/hd_ticket/api.py
+msgid "Email is not part of a ticket"
+msgstr "Az e-mail nem tartozik jegyhez"
+
+#: desk/src/pages/suspended-email/SuspendedEmails.vue
+msgid "Email successfully deleted"
+msgstr "Az e-mail törölve"
+
+#: desk/src/pages/suspended-email/SuspendedEmails.vue
+msgid "Email successfully recovered"
+msgstr "Az e-mail visszaállítva"
+
+#: desk/src/pages/suspended-email/SuspendedEmails.vue
+msgid "Emails from blocked senders show up here."
+msgstr "A letiltott feladók levelei itt jelennek meg."
+
+#: desk/src/pages/suspended-email/SuspendedEmails.vue
+msgid "Emails you open show up here."
+msgstr "A megnyitott levelek itt jelennek meg."
+
+#: helpdesk/api/suspended_email.py
+msgid "Enter an email address to block."
+msgstr "Adja meg a letiltandó e-mail-címet."
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "Every article in this category will be readable by anyone, including visitors who aren't logged in."
+msgstr "A kategória minden cikkét bárki elolvashatja, a be nem jelentkezett látogatók is."
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "Every article in this category will be readable only by agents, and the category will no longer appear on the customer portal."
+msgstr "A kategória cikkeit csak ügyintézők olvashatják, és a kategória eltűnik az ügyfélportálról."
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "Every article in this category will be readable only by logged-in customers and agents."
+msgstr "A kategória cikkeit csak bejelentkezett ügyfelek és ügyintézők olvashatják."
+
+#: shared/src/settings/pinnedListText.ts
+msgid "Every article is pinned"
+msgstr "Minden cikk ki van tűzve"
+
+#: shared/src/settings/pinnedListText.ts
+msgid "Every category is pinned"
+msgstr "Minden kategória ki van tűzve"
+
+#: desk/src/components/ticket/TicketMergeModal.vue
+msgid "Everything in #{0} (messages, comments and files) will move into #{1}."
+msgstr "A(z) #{0} jegy teljes tartalma (üzenetek, megjegyzések, fájlok) átkerül a(z) #{1} jegybe."
+
+#: desk/src/components/modals/ShortcutsModal.vue
+msgid "Expand reply box"
+msgstr "Válaszmező kinyitása"
+
+#: shared/src/knowledgeBaseBanner.ts
+msgid "Explore answers to frequently asked questions about {0}."
+msgstr "Válaszok a(z) {0} gyakori kérdéseire."
+
+#: shared/src/knowledgeBaseBanner.ts
+msgid "Explore answers to frequently asked questions."
+msgstr "Válaszok a gyakran ismételt kérdésekre."
+
+#: shared/src/ExportModal.vue
+msgid "Export all {0} tickets"
+msgstr "Mind a(z) {0} jegy exportálása"
+
+#: desk/src/components/ticket/MarkAsSpamDialog.vue
+msgid "Failed to mark the ticket as spam."
+msgstr "A jegyet nem sikerült levélszemétnek jelölni."
+
+#: desk/src/components/whatsapp/WhatsAppConversation.vue
+msgid "Failed to send message"
+msgstr "Az üzenetet nem sikerült elküldeni"
+
+#: desk/vite-plugins/frameworkI18nPatch.js
+msgid "Failed to upload the attachment."
+msgstr "A mellékletet nem sikerült feltölteni."
+
+#: studio/helpdesk/studio_page/public_kb/public_kb.json
+msgid "Featured"
+msgstr "Kiemelt"
+
+#: helpdesk/helpdesk/doctype/hd_ticket/customer_edit_controller.py
+msgid "Feedback cannot be changed once given"
+msgstr "A megadott visszajelzés már nem módosítható"
+
+#: helpdesk/helpdesk/doctype/hd_ticket/customer_edit_controller.py
+msgid "Feedback cannot be given while raising a ticket"
+msgstr "Jegy beküldésekor nem adható visszajelzés"
+
+#: desk/src/components/banners/TicketSourceBanner.vue
+msgid "Fieldname changed"
+msgstr "Megváltozott a mezőnév"
+
+#: studio/helpdesk/components/ticket/PortalAttachments.vue
+msgid "File is larger than {0}"
+msgstr "A fájl nagyobb, mint {0}"
+
+#: studio/helpdesk/studio_page/category/category.ts
+msgid "Find answers to common {0} questions."
+msgstr "Válaszok a gyakori kérdésekre: {0}."
+
+#: helpdesk/helpdesk/doctype/hd_settings/hd_settings.py
+msgid "Footer column {0} needs at least one link"
+msgstr "A lábléc „{0}” oszlopába legalább egy hivatkozás kell"
+
+#: helpdesk/helpdesk/doctype/hd_article_category/hd_article_category.py
+msgid "General cannot be a subcategory"
+msgstr "Az Általános nem lehet alkategória"
+
+#: studio/helpdesk/stores/settings/organization.ts
+msgid "Grant manager access"
+msgstr "Menedzseri jog megadása"
+
+#: shared/src/settings/FooterColumns.vue
+msgid "Group links under a heading. Each column shows side by side in the footer."
+msgstr "Rendezze a hivatkozásokat címek alá. Az oszlopok egymás mellett jelennek meg a láblécben."
+
+#: shared/src/settings/PortalPermissionsForm.vue
+msgid "Guests land on the knowledge base landing page instead of the login page."
+msgstr "A vendégek a bejelentkező oldal helyett a tudásbázis kezdőlapjára érkeznek."
+
+#: desk/src/components/knowledge-base/CategoryModal.vue
+msgid "Has subcategories, so it can't be nested."
+msgstr "Vannak alkategóriái, ezért nem sorolható be másik alá."
+
+#: shared/src/settings/KnowledgeBaseForm.vue
+msgid "Heading shown in the banner."
+msgstr "A sávban megjelenő cím."
+
+#: desk/src/pages/suspended-email/SuspendedEmails.vue
+msgid "Held as"
+msgstr "Visszatartás oka"
+
+#: helpdesk/api/suspended_email.py
+msgid "Held as automated mail"
+msgstr "Automatikus levélként visszatartva"
+
+#: helpdesk/api/suspended_email.py
+msgid "Held from a blocked sender"
+msgstr "Letiltott feladótól, visszatartva"
+
+#: helpdesk/api/suspended_email.py
+msgid "Held mail cannot be filtered as {0}"
+msgstr "A visszatartott levelek nem szűrhetők így: {0}"
+
+#: helpdesk/api/suspended_email.py
+msgid "Held mail cannot be filtered by {0}"
+msgstr "A visszatartott levelek nem szűrhetők e szerint: {0}"
+
+#: helpdesk/api/suspended_email.py
+msgid "Held mail cannot be sorted by {0}"
+msgstr "A visszatartott levelek nem rendezhetők e szerint: {0}"
+
+#: shared/src/knowledgeBaseBanner.ts
+msgid "Here's what might help"
+msgstr "Ez segíthet"
+
+#: shared/src/settings/KnowledgeBaseForm.vue
+msgid "Home page"
+msgstr "Kezdőlap"
+
+#: studio/helpdesk/studio_page/public_kb/public_kb.json
+msgid "How can we help?"
+msgstr "Miben segíthetünk?"
+
+#: desk/src/components/knowledge-base/CategoryModal.vue
+msgid "Icon deleted"
+msgstr "Ikon törölve"
+
+#: shared/src/settings/FooterSettings.vue
+msgid "Icons appear under your tagline."
+msgstr "Az ikonok a szlogen alatt jelennek meg."
+
+#: desk/src/components/banners/TicketSourceBanner.vue
+msgid "If your SLAs, assignment rules or saved views used Via Customer Portal, we have switched them to Source where we could. Every ticket has its Source filled in too."
+msgstr "Ahol az SLA-k, hozzárendelési szabályok vagy mentett nézetek az „Ügyfélportálon keresztül” mezőt használták, lehetőség szerint átállítottuk őket a Forrás mezőre. Minden jegy Forrása is ki van töltve."
+
+#: desk/src/components/banners/TicketSourceBanner.vue
+msgid "In each one, change the old field to Source:"
+msgstr "Mindegyikben cserélje a régi mezőt a Forrás mezőre:"
+
+#: helpdesk/api/knowledge_base.py
+msgid "Invalid access: {0}"
+msgstr "Érvénytelen hozzáférés: {0}"
+
+#: helpdesk/helpdesk/doctype/hd_article/hd_article.py
+msgid "Invalid vote"
+msgstr "Érvénytelen szavazat"
+
+#: studio/helpdesk/stores/settings/organization.ts
+msgid "Invitation cancelled"
+msgstr "Meghívás visszavonva"
+
+#: studio/helpdesk/stores/settings/organization.ts
+msgid "Invitation cancelled, but the notice could not be emailed"
+msgstr "A meghívás visszavonva, de az értesítést nem sikerült elküldeni"
+
+#: studio/helpdesk/stores/settings/organization.ts
+msgid "Invitation created, but the email could not be sent"
+msgstr "A meghívás létrejött, de az e-mailt nem sikerült elküldeni"
+
+#: studio/helpdesk/stores/settings/organization.ts
+msgid "Invitations created, but the emails could not be sent"
+msgstr "A meghívások létrejöttek, de az e-maileket nem sikerült elküldeni"
+
+#: desk/src/components/Settings/Agents.vue
+msgid "Invite one to get started."
+msgstr "A kezdéshez hívjon meg valakit."
+
+#: studio/helpdesk/studio_components/kb_settings.json
+msgid "Invite people"
+msgstr "Meghívás"
+
+#: shared/src/settings/PortalPermissionsForm.vue
+msgid "Invite people to their organization. Invited people get a portal login."
+msgstr "Hívjon meg személyeket a szervezetükbe. A meghívottak portálbelépést kapnak."
+
+#: studio/helpdesk/studio_components/kb_settings.json
+msgid "Invite people to your organization."
+msgstr "Hívjon meg személyeket a szervezetébe."
+
+#: studio/helpdesk/components/settings/PortalMemberList.vue
+msgid "Invited {0} by you"
+msgstr "Ön hívta meg: {0}"
+
+#: studio/helpdesk/components/settings/PortalMemberList.vue
+msgid "Invited {0} by {1}"
+msgstr "Meghívva: {0}, meghívta: {1}"
+
+#: desk/src/components/suspended-email/SuspendedEmailContent.vue
+msgid "It may have been deleted. Try again, or pick another email."
+msgstr "Lehet, hogy törölték. Próbálja újra, vagy válasszon másik e-mailt."
+
+#: studio/helpdesk/studio_page/ticket/ticket.json
+msgid "It may have been removed, or you may not have access to it."
+msgstr "Lehet, hogy törölték, vagy nincs hozzáférése."
+
+#: studio/helpdesk/studio_page/article/article.json
+msgid "It may have moved, or you may need to sign in to read it."
+msgstr "Lehet, hogy átkerült, vagy az olvasásához be kell jelentkeznie."
+
+#: studio/helpdesk/studio_page/category/category.json
+msgid "It may have moved, or you may need to sign in to see it."
+msgstr "Lehet, hogy átkerült, vagy a megtekintéséhez be kell jelentkeznie."
+
+#: helpdesk/helpdesk/doctype/hd_settings/hd_settings.py
+msgid "Knowledge base must be public to turn on {0}"
+msgstr "A(z) {0} bekapcsolásához a tudásbázisnak nyilvánosnak kell lennie"
+
+#: studio/helpdesk/studio_page/category/category.ts
+msgid "Last updated on {0}"
+msgstr "Utolsó frissítés: {0}"
+
+#: shared/src/themeMenu.ts
+msgid "Light Mode"
+msgstr "Világos mód"
+
+#: shared/src/settings/FooterColumns.vue
+msgid "Link columns"
+msgstr "Hivatkozásoszlopok"
+
+#: studio/helpdesk/components/ticket/PortalChatList.vue
+msgid "Load older messages"
+msgstr "Régebbi üzenetek betöltése"
+
+#: studio/helpdesk/studio_components/header.json
+msgid "Log in"
+msgstr "Bejelentkezés"
+
+#: shared/src/settings/KnowledgeBaseForm.vue
+msgid "Logged-in customers will see a Raise a ticket button in the knowledge base header."
+msgstr "A bejelentkezett ügyfelek a tudásbázis fejlécében látják a Jegy beküldése gombot."
+
+#: studio/helpdesk/stores/settings/organization.ts
+msgid "Logo removed"
+msgstr "Logó eltávolítva"
+
+#: studio/helpdesk/stores/settings/organization.ts
+msgid "Logo updated"
+msgstr "Logó frissítve"
+
+#: desk/src/components/Settings/BlockedSenders.vue
+msgid "Mails received from these email addresses are held in Suspended emails."
+msgstr "Az ezekről az e-mail-címekről érkező leveleket a Felfüggesztett e-mailek között tartjuk vissza."
+
+#: shared/src/settings/KnowledgeBaseForm.vue
+msgid "Make knowledge base public"
+msgstr "A tudásbázis legyen nyilvános"
+
+#: studio/helpdesk/stores/settings/organization.ts
+msgid "Manage Organization"
+msgstr "Szervezet kezelése"
+
+#: studio/helpdesk/stores/settings/organization.ts
+msgid "Manage the organizations you belong to and their members."
+msgstr "A saját szervezetei és tagjaik kezelése."
+
+#: desk/src/components/Settings/Customers/PortalPermissions.vue
+msgid "Manage what customers and visitors can do on the customer portal."
+msgstr "Állítsa be, mit tehetnek az ügyfelek és a látogatók az ügyfélportálon."
+
+#: desk/src/components/Settings/KnowledgeBase/KnowledgeBase.vue
+msgid "Manage who can read your knowledge base and how it looks."
+msgstr "Állítsa be, ki olvashatja a tudásbázist, és hogyan nézzen ki."
+
+#: studio/helpdesk/stores/settings/organization.ts
+msgid "Manage your organization's members and tickets."
+msgstr "A szervezet tagjainak és jegyeinek kezelése."
+
+#: desk/src/components/ticket-agent/TicketHeader.vue
+msgid "Mark as spam"
+msgstr "Megjelölés levélszemétként"
+
+#: desk/src/components/ticket/MarkAsSpamDialog.vue
+msgid "Mark as spam and block sender"
+msgstr "Levélszemétnek jelölés és a feladó letiltása"
+
+#: desk/src/components/ticket/MarkAsSpamDialog.vue
+msgid "Mark ticket #{0} as spam?"
+msgstr "Levélszemétnek jelöli a(z) #{0} jegyet?"
+
+#: desk/src/components/ticket/MarkAsSpamDialog.vue
+msgid "Marked as spam"
+msgstr "Levélszemétnek jelölve"
+
+#: desk/src/components/ticket/MarkAsSpamDialog.vue
+msgid "Marked as spam and sender blocked"
+msgstr "Levélszemétnek jelölve, a feladó letiltva"
+
+#: desk/src/components/Settings/WhatsApp/AutomatedMessages.vue
+msgid "Max {0} characters."
+msgstr "Legfeljebb {0} karakter."
+
+#: studio/helpdesk/stores/settings/roles.ts
+msgid "Member"
+msgstr "Tag"
+
+#: studio/helpdesk/components/settings/PortalMemberList.vue
+msgid "Member actions"
+msgstr "Tag műveletei"
+
+#: studio/helpdesk/stores/settings/organization.ts
+msgid "Member removed"
+msgstr "A tag eltávolítva"
+
+#: desk/src/components/ticket/TicketMergeModal.vue
+msgid "Merge into #{0}"
+msgstr "Beolvasztás ebbe: #{0}"
+
+#: shared/src/settings/BannerPicker.vue
+msgid "Mesh Blue"
+msgstr "Kék hálós"
+
+#: helpdesk/integrations/whatsapp/incoming.py
+msgid "Message on WhatsApp from {0}"
+msgstr "WhatsApp-üzenet tőle: {0}"
+
+#: studio/helpdesk/components/knowledge_base/PortalCopyForLLM.vue
+msgid "More ways to use this article"
+msgstr "A cikk további felhasználása"
+
+#: desk/src/components/knowledge-base/DeleteCategoryModal.vue
+msgid "Move articles to General"
+msgstr "Cikkek áthelyezése az Általánosba"
+
+#: desk/src/components/knowledge-base/DeleteCategoryModal.vue
+msgid "Move articles to parent category"
+msgstr "Cikkek áthelyezése a szülőkategóriába"
+
+#: shared/src/settings/tableRows.ts
+msgid "Move down"
+msgstr "Mozgatás le"
+
+#: desk/src/components/ticket/TicketMergeModal.vue
+msgid "Move into ticket"
+msgstr "Áthelyezés a jegybe"
+
+#: shared/src/settings/tableRows.ts
+msgid "Move up"
+msgstr "Mozgatás fel"
+
+#: desk/src/components/knowledge-base/MergeCategoryModal.vue
+msgid "Moves the articles and subcategories of {0} to the category you pick. You can't undo this."
+msgstr "A(z) {0} cikkei és alkategóriái átkerülnek a választott kategóriába. Ez nem vonható vissza."
+
+#: desk/src/components/knowledge-base/DeleteCategoryModal.vue
+msgid "Moving them also makes its subcategories top-level categories."
+msgstr "Áthelyezésükkor az alkategóriái is legfelső szintű kategóriák lesznek."
+
+#: studio/helpdesk/components/list/PortalViewModal.vue
+msgid "My open tickets"
+msgstr "Saját nyitott jegyeim"
+
+#: desk/src/components/banners/TicketSourceBanner.vue
+msgid "Needs your update"
+msgstr "Az Ön frissítését igényli"
+
+#: studio/helpdesk/studio_page/public_kb/public_kb.json
+msgid "New articles appear here as they're published."
+msgstr "Az új cikkek a közzétételkor itt jelennek meg."
+
+#: desk/src/components/knowledge-base/CategoryModal.vue
+msgid "New category"
+msgstr "Új kategória"
+
+#: helpdesk/helpdesk/doctype/hd_ticket/hd_ticket.py
+msgid "New reply on {0} (#{1})"
+msgstr "Új válasz: {0} (#{1})"
+
+#: desk/src/components/knowledge-base/CategoryModal.vue
+msgid "New subcategory"
+msgstr "Új alkategória"
+
+#: desk/src/pages/suspended-email/SuspendedEmails.vue
+msgid "Next email"
+msgstr "Következő e-mail"
+
+#: desk/src/components/Settings/Sla/SlaPolicyList.vue
+msgid "No SLA policies found"
+msgstr "Nincs SLA-szabályzat"
+
+#: studio/helpdesk/studio_page/category/category.json
+msgid "No articles in this category"
+msgstr "A kategóriában nincs cikk"
+
+#: studio/helpdesk/components/knowledge_base/PortalArticleSearch.vue
+msgid "No articles match “{0}”"
+msgstr "Nincs a keresésnek megfelelő cikk: „{0}”"
+
+#: studio/helpdesk/components/knowledge_base/PortalArticleSidebar.vue
+msgid "No articles match “{0}”."
+msgstr "Nincs a keresésnek megfelelő cikk: „{0}”."
+
+#: studio/helpdesk/studio_page/public_kb/public_kb.json
+msgid "No articles yet"
+msgstr "Még nincs cikk"
+
+#: desk/src/components/Settings/Assignment Rules/AssignmentRulesListView.vue
+msgid "No assignment rules found"
+msgstr "Nincs hozzárendelési szabály"
+
+#: desk/src/components/Settings/BlockedSenders.vue
+msgid "No blocked emails"
+msgstr "Nincs letiltott e-mail"
+
+#: desk/src/pages/call-logs/CallLogs.vue
+msgid "No call logs found"
+msgstr "Nincs hívásnapló"
+
+#: shared/src/settings/pinnedListText.ts
+msgid "No categories found"
+msgstr "Nincs kategória"
+
+#: shared/src/settings/FooterColumns.vue
+msgid "No columns added yet."
+msgstr "Még nincs oszlop."
+
+#: helpdesk/helpdesk/doctype/hd_customer/hd_customer.py
+msgid "No contact has the email {0}"
+msgstr "Nincs ilyen e-mail-című névjegy: {0}"
+
+#: desk/src/pages/suspended-email/SuspendedEmails.vue
+msgid "No email selected"
+msgstr "Nincs kijelölt e-mail"
+
+#: desk/src/components/Settings/FieldDependency/FieldDependencyList.vue
+msgid "No field dependencies found"
+msgstr "Nincs mezőfüggőség"
+
+#: desk/src/components/Settings/Holiday/HolidayList.vue
+msgid "No holiday lists found"
+msgstr "Nincs ünnepnaplista"
+
+#: shared/src/IconPicker.vue
+msgid "No icons found"
+msgstr "Nincs ikon"
+
+#: shared/src/settings/SettingsLinkTable.vue
+msgid "No links added yet."
+msgstr "Még nincs hivatkozás."
+
+#: studio/helpdesk/components/settings/PortalMemberList.vue
+msgid "No members match this filter."
+msgstr "Nincs a szűrésnek megfelelő tag."
+
+#: studio/helpdesk/components/ticket/PortalChatBubble.vue
+msgid "No message"
+msgstr "Nincs üzenet"
+
+#: studio/helpdesk/components/settings/PortalOrganizationList.vue
+msgid "No organizations"
+msgstr "Nincs szervezet"
+
+#: studio/helpdesk/components/settings/PortalOrganizationList.vue
+msgid "No organizations found"
+msgstr "Nincs szervezet"
+
+#: shared/src/settings/pinnedListText.ts
+msgid "No published articles found"
+msgstr "Nincs közzétett cikk"
+
+#: desk/src/components/Settings/WhatsApp/AutomatedMessages.vue
+msgid "No reply"
+msgstr "Nincs válasz"
+
+#: desk/src/pages/suspended-email/SuspendedEmails.vue
+msgid "No suspended emails"
+msgstr "Nincs felfüggesztett e-mail"
+
+#: desk/src/components/Settings/Teams/TeamsList.vue
+msgid "No teams found"
+msgstr "Nincs csapat"
+
+#: studio/helpdesk/components/settings/PortalOrganizationTickets.vue
+msgid "No tickets from this organization yet."
+msgstr "Ettől a szervezettől még nem érkezett jegy."
+
+#: studio/helpdesk/components/settings/PortalOrganizationTickets.vue
+msgid "No tickets match your search."
+msgstr "Nincs a keresésnek megfelelő jegy."
+
+#: desk/src/components/notifications/NotificationsEmptyState.vue
+msgid "No unread notifications at the moment."
+msgstr "Jelenleg nincs olvasatlan értesítés."
+
+#: studio/helpdesk/components/knowledge_base/PortalArticleFeedback.vue
+msgid "No, it wasn't helpful"
+msgstr "Nem, nem segített"
+
+#: helpdesk/integrations/whatsapp/messages.py
+msgid "No, thanks"
+msgstr "Nem, köszönöm"
+
+#: studio/helpdesk/components/ticket/PortalChatBubble.vue
+msgid "Not delivered"
+msgstr "Nem kézbesült"
+
+#: shared/src/settings/pinnedListText.ts
+msgid "Nothing pinned yet. The home page will list all categories alphabetically."
+msgstr "Még semmi nincs kitűzve. A kezdőlap minden kategóriát ábécérendben mutat."
+
+#: shared/src/settings/pinnedListText.ts
+msgid "Nothing pinned yet. The home page will show no featured articles."
+msgstr "Még semmi nincs kitűzve. A kezdőlapon nem lesz kiemelt cikk."
+
+#: helpdesk/integrations/whatsapp/messages.py
+msgid "Okay, we won't open a new ticket. Message us anytime if you need help."
+msgstr "Rendben, nem nyitunk új jegyet. Ha segítségre van szüksége, írjon bármikor."
+
+#: desk/src/components/ticket/MarkAsSpamDialog.vue
+msgid "On blocking the sender {0}, all future emails from the address will go to Suspended emails."
+msgstr "A(z) {0} feladó letiltása után a címről érkező összes levél a Felfüggesztett e-mailek közé kerül."
+
+#: studio/helpdesk/composables/useTicketDetails.ts
+msgid "On hold"
+msgstr "Várakozik"
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "Only agents can read the articles in this category. It doesn't appear on the customer portal."
+msgstr "A kategória cikkeit csak ügyintézők olvashatják. Az ügyfélportálon nem jelenik meg."
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "Only agents can read the selected articles."
+msgstr "A kijelölt cikkeket csak ügyintézők olvashatják."
+
+#: desk/src/pages/knowledge-base/Article.vue
+msgid "Only agents can read this article."
+msgstr "Ezt a cikket csak ügyintézők olvashatják."
+
+#: helpdesk/api/ticket_stats.py
+msgid "Only an Agent Manager can compare agents."
+msgstr "Az ügyintézőket csak az Agent Manager szerepkör hasonlíthatja össze."
+
+#: helpdesk/api/knowledge_base.py
+msgid "Only image icons can be deleted"
+msgstr "Csak képikon törölhető"
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "Only logged-in customers and agents can read the articles in this category."
+msgstr "A kategória cikkeit csak bejelentkezett ügyfelek és ügyintézők olvashatják."
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "Only logged-in customers and agents can read the selected articles."
+msgstr "A kijelölt cikkeket csak bejelentkezett ügyfelek és ügyintézők olvashatják."
+
+#: desk/src/pages/knowledge-base/Article.vue
+msgid "Only logged-in customers and agents can read this article."
+msgstr "Ezt a cikket csak bejelentkezett ügyfelek és ügyintézők olvashatják."
+
+#: helpdesk/api/knowledge_base.py
+msgid "Only published articles customers can read can be pinned"
+msgstr "Csak az ügyfelek által is olvasható, közzétett cikk tűzhető ki"
+
+#: studio/helpdesk/components/knowledge_base/PortalRelatedArticles.vue
+msgid "Open article"
+msgstr "Cikk megnyitása"
+
+#: desk/src/components/command-palette/savedReplyCommands.ts
+msgid "Open saved replies"
+msgstr "Mentett válaszok megnyitása"
+
+#: desk/src/components/whatsapp/WhatsAppReplyBox.vue
+msgid "Open ticket"
+msgstr "Jegy megnyitása"
+
+#: desk/src/components/knowledge-base/CategoryRow.vue
+msgid "Options for {0}"
+msgstr "Lehetőségek: {0}"
+
+#: shared/src/settings/pinnedListText.ts
+msgid "Other articles"
+msgstr "További cikkek"
+
+#: shared/src/settings/pinnedListText.ts
+msgid "Other categories"
+msgstr "További kategóriák"
+
+#: studio/helpdesk/studio_page/public_kb/public_kb.json
+msgid "Our help articles are on the way. In the meantime, our support team is happy to help directly."
+msgstr "A súgócikkeink hamarosan elérhetők. Addig ügyfélszolgálatunk szívesen segít közvetlenül."
+
+#: desk/src/components/knowledge-base/CategoryModal.vue
+msgid "Parent category"
+msgstr "Szülőkategória"
+
+#: studio/helpdesk/composables/useTicketDetails.ts
+msgid "Pending since {0}"
+msgstr "Függőben ekkortól: {0}"
+
+#: studio/helpdesk/stores/settings/profile.ts
+msgid "Photo removed"
+msgstr "Fénykép eltávolítva"
+
+#: studio/helpdesk/stores/settings/profile.ts
+msgid "Photo updated"
+msgstr "Fénykép frissítve"
+
+#: desk/src/components/ticket/TicketMergeModal.vue
+msgid "Pick a ticket"
+msgstr "Válasszon jegyet"
+
+#: desk/src/components/ticket/TicketMergeModal.vue
+msgid "Pick a ticket below. Everything in #{0} will move into it."
+msgstr "Válasszon jegyet alább. A(z) #{0} jegy teljes tartalma abba kerül át."
+
+#: helpdesk/helpdesk/doctype/hd_agent/hd_agent.py
+msgid "Pick a time in the future."
+msgstr "Jövőbeli időpontot válasszon."
+
+#: desk/src/pages/knowledge-base/Article.vue
+msgid "Pin to home page"
+msgstr "Kitűzés a kezdőlapra"
+
+#: shared/src/settings/PinnedListDialog.vue
+msgid "Pin {0}"
+msgstr "Kitűzés: {0}"
+
+#: desk/src/pages/knowledge-base/Article.vue
+msgid "Pinned article"
+msgstr "Kitűzött cikk"
+
+#: shared/src/settings/pinnedListText.ts
+msgid "Pinned articles"
+msgstr "Kitűzött cikkek"
+
+#: shared/src/settings/knowledgeBaseDraft.ts
+msgid "Pinned articles updated"
+msgstr "Kitűzött cikkek frissítve"
+
+#: shared/src/settings/pinnedListText.ts
+msgid "Pinned categories"
+msgstr "Kitűzött kategóriák"
+
+#: shared/src/settings/knowledgeBaseDraft.ts
+msgid "Pinned categories updated"
+msgstr "Kitűzött kategóriák frissítve"
+
+#: shared/src/settings/pinnedListText.ts
+msgid "Pinned categories will appear first on your knowledge base home page, in this order."
+msgstr "A kitűzött kategóriák ebben a sorrendben elöl jelennek meg a tudásbázis kezdőlapján."
+
+#: helpdesk/helpdesk/doctype/hd_article_category/hd_article_category.py
+msgid "Pinned order must be 1 or more"
+msgstr "A kitűzés sorrendje legalább 1 legyen"
+
+#: helpdesk/helpdesk/doctype/hd_article/hd_article.py
+msgid "Please enable cookies to vote"
+msgstr "A szavazáshoz engedélyezze a sütiket"
+
+#: studio/helpdesk/stores/settings/organization.ts
+msgid "Please enter an email address"
+msgstr "Adjon meg egy e-mail-címet"
+
+#: helpdesk/api/knowledge_base.py
+msgid "Please sign in to read the knowledge base"
+msgstr "A tudásbázis olvasásához jelentkezzen be"
+
+#: helpdesk/api/auth.py
+msgid "Please upload the picture rather than linking to it"
+msgstr "A képet töltse fel, ne hivatkozzon rá"
+
+#: studio/helpdesk/studio_page/public_kb/public_kb.ts
+msgid "Popular"
+msgstr "Népszerű"
+
+#: studio/helpdesk/stores/settings/profile.ts
+msgid "Preferences updated"
+msgstr "Beállítások frissítve"
+
+#: desk/src/pages/suspended-email/SuspendedEmails.vue
+msgid "Previous email"
+msgstr "Előző e-mail"
+
+#: studio/helpdesk/stores/settings/profile.ts
+msgid "Profile updated"
+msgstr "Profil frissítve"
+
+#: desk/src/pages/knowledge-base/Article.vue
+msgid "Publish article as"
+msgstr "Cikk közzététele"
+
+#: shared/src/settings/KnowledgeBaseForm.vue
+msgid "Quick links"
+msgstr "Gyorshivatkozások"
+
+#: helpdesk/integrations/whatsapp/outgoing.py
+msgid "Quote a message on this ticket"
+msgstr "Ennek a jegynek egy üzenetét idézze"
+
+#: desk/src/components/whatsapp/WhatsAppConversation.vue
+msgid "React"
+msgstr "Reagálás"
+
+#: desk/src/components/whatsapp/WhatsAppConversation.vue
+msgid "Reacted by"
+msgstr "Reagált"
+
+#: studio/helpdesk/components/ticket/PortalChatBubble.vue
+msgid "Reaction: {0}"
+msgstr "Reakció: {0}"
+
+#: studio/helpdesk/components/knowledge_base/PortalArticleSearch.vue
+msgid "Recently viewed"
+msgstr "Legutóbb megtekintett"
+
+#: desk/src/pages/suspended-email/SuspendedEmails.vue
+msgid "Recover"
+msgstr "Visszaállítás"
+
+#: desk/src/pages/suspended-email/SuspendedEmails.vue
+msgid "Recover as ticket"
+msgstr "Visszaállítás jegyként"
+
+#: desk/src/components/suspended-email/SuspendedEmailContent.vue
+msgid "Recover the email to open its attachments."
+msgstr "A mellékletek megnyitásához állítsa vissza az e-mailt."
+
+#: studio/helpdesk/components/knowledge_base/PortalRelatedArticles.vue
+msgid "Related articles:"
+msgstr "Kapcsolódó cikkek:"
+
+#: studio/helpdesk/studio_page/ticket/ticket.json
+msgid "Related help"
+msgstr "Kapcsolódó súgó"
+
+#: studio/helpdesk/components/settings/PortalMemberList.vue
+msgid "Remove from organization"
+msgstr "Eltávolítás a szervezetből"
+
+#: studio/helpdesk/stores/settings/organization.ts
+msgid "Remove member"
+msgstr "Tag eltávolítása"
+
+#: desk/src/components/knowledge-base/CategoryModal.vue
+msgid "Remove parent"
+msgstr "Szülő eltávolítása"
+
+#: desk/vite-plugins/frameworkI18nPatch.js
+msgid "Remove recipient"
+msgstr "Címzett eltávolítása"
+
+#: studio/helpdesk/components/list/PortalViewModal.vue
+msgid "Rename view"
+msgstr "Nézet átnevezése"
+
+#: studio/helpdesk/studio_page/ticket/ticket.ts
+msgid "Reopened by {0}"
+msgstr "Újranyitotta: {0}"
+
+#: studio/helpdesk/studio_components/kb_settings.json
+msgid "Replies will show as a timeline, or as a chat with your own messages on the right."
+msgstr "A válaszok idővonalként vagy csevegésként jelennek meg, az Ön üzenetei a jobb oldalon."
+
+#: studio/helpdesk/components/whatsapp/PortalWhatsAppContent.vue
+msgid "Reply buttons"
+msgstr "Válaszgombok"
+
+#: helpdesk/integrations/whatsapp/outgoing.py
+msgid "Reply to the customer from their ticket"
+msgstr "Az ügyfélnek a saját jegyéről válaszoljon"
+
+#: studio/helpdesk/components/whatsapp/PortalWhatsAppThread.vue
+msgid "Reply to this ticket on WhatsApp."
+msgstr "Erre a jegyre WhatsAppon válaszoljon."
+
+#: desk/src/components/whatsapp/WhatsAppConversation.vue
+msgid "Replying to"
+msgstr "Válasz erre:"
+
+#: studio/helpdesk/composables/useTicketDetails.ts
+msgid "Request received"
+msgstr "Kérés beérkezett"
+
+#: studio/helpdesk/components/ticket/NewTicketForm.vue
+msgid "Required: {0}"
+msgstr "Kötelező: {0}"
+
+#: shared/src/settings/PinnedListDialog.vue
+msgid "Reset changes"
+msgstr "Módosítások visszavonása"
+
+#: desk/src/components/communication-area/CommunicationArea.vue
+msgid "Resize composer"
+msgstr "Szerkesztő átméretezése"
+
+#: desk/src/pages/knowledge-base/Article.vue
+msgid "Restore article"
+msgstr "Cikk visszaállítása"
+
+#: studio/helpdesk/components/ticket/PortalAttachments.vue
+msgid "Retry upload"
+msgstr "Feltöltés újra"
+
+#: studio/helpdesk/components/ticket/PortalAttachments.vue
+msgid "Retry uploading {0}"
+msgstr "{0} feltöltése újra"
+
+#: studio/helpdesk/stores/settings/organization.ts
+msgid "Revoke manager access"
+msgstr "Menedzseri jog visszavonása"
+
+#: helpdesk/api/customer.py
+msgid "Role of primary contact cannot be changed"
+msgstr "Az elsődleges kapcsolattartó szerepköre nem módosítható"
+
+#: studio/helpdesk/stores/settings/organization.ts
+msgid "Role updated"
+msgstr "A szerepkör frissítve"
+
+#: studio/helpdesk/composables/useTicketDetails.ts
+msgid "SLA failed"
+msgstr "SLA nem teljesült"
+
+#: shared/src/AvatarRow.vue
+msgid "Save name"
+msgstr "Név mentése"
+
+#: studio/helpdesk/components/list/PortalViewModal.vue
+msgid "Saves the filters, sort order and columns currently on screen."
+msgstr "Elmenti a képernyőn látható szűrőket, rendezést és oszlopokat."
+
+#: studio/helpdesk/components/knowledge_base/PortalArticleSearch.vue
+msgid "Search articles"
+msgstr "Cikkek keresése"
+
+#: shared/src/settings/pinnedListText.ts
+msgid "Search articles to pin"
+msgstr "Kitűzendő cikk keresése"
+
+#: studio/helpdesk/studio_page/categories/categories.json
+msgid "Search categories"
+msgstr "Kategóriák keresése"
+
+#: shared/src/settings/pinnedListText.ts
+msgid "Search categories to pin"
+msgstr "Kitűzendő kategória keresése"
+
+#: shared/src/settings/PinnedListDialog.vue
+msgid "Search to find {0} more"
+msgstr "Keressen rá, hogy még {0} találatot lásson"
+
+#: studio/helpdesk/components/ui/PortalSkeleton.vue
+msgid "Security"
+msgstr "Biztonság"
+
+#: studio/helpdesk/components/settings/PortalOrganizationSwitcher.vue
+msgid "Select organizations"
+msgstr "Válasszon szervezeteket"
+
+#: desk/src/components/communication-area/CommunicationArea.vue
+msgid "Send a reply"
+msgstr "Válasz küldése"
+
+#: desk/src/components/Settings/WhatsApp/AutomatedMessages.vue
+msgid "Sent after the customer taps the no button."
+msgstr "Akkor megy ki, ha az ügyfél a „nem” gombra koppint."
+
+#: desk/src/components/Settings/WhatsApp/AutomatedMessages.vue
+msgid "Sent after the customer taps the yes button."
+msgstr "Akkor megy ki, ha az ügyfél az „igen” gombra koppint."
+
+#: desk/src/components/Settings/WhatsApp/AutomatedMessages.vue
+msgid "Sent when a customer writes after their last ticket is closed. Has the 2 buttons below."
+msgstr "Akkor megy ki, ha az ügyfél a legutóbbi jegye lezárása után ír. Alatta a 2 gomb látható."
+
+#: shared/src/settings/PortalPermissionsForm.vue
+msgid "Set knowledge base as guest home"
+msgstr "A tudásbázis legyen a vendégek kezdőlapja"
+
+#: desk/src/components/knowledge-base/ArticleWeightModal.vue
+msgid "Set weight"
+msgstr "Súly beállítása"
+
+#: desk/src/components/knowledge-base/ArticleWeightModal.vue
+msgid "Set weight for {0} articles"
+msgstr "{0} cikk súlyának beállítása"
+
+#: shared/src/settings/FooterSettings.vue
+msgid "Short line under your logo."
+msgstr "Rövid sor a logó alatt."
+
+#: shared/src/settings/KnowledgeBaseForm.vue
+msgid "Show Raise a ticket button"
+msgstr "Jegy beküldése gomb megjelenítése"
+
+#: shared/src/settings/KnowledgeBaseForm.vue
+msgid "Show footer"
+msgstr "Lábléc megjelenítése"
+
+#: shared/src/settings/FooterSettings.vue
+msgid "Shown at the bottom of the footer."
+msgstr "A lábléc alján jelenik meg."
+
+#: shared/src/settings/FooterSettings.vue
+msgid "Social links"
+msgstr "Közösségi hivatkozások"
+
+#: shared/src/settings/BannerPicker.vue
+msgid "Soft Grain"
+msgstr "Finom szemcsés"
+
+#: shared/src/IconPicker.vue
+msgid "Square SVG or PNG, at least 64 px."
+msgstr "Négyzet alakú SVG vagy PNG, legalább 64 képpont."
+
+#: shared/src/utils.ts
+msgid "Start with http://, https://, mailto: or /"
+msgstr "Kezdődjön így: http://, https://, mailto: vagy /"
+
+#: desk/src/components/knowledge-base/CategoryModal.vue
+msgid "Subcategory name"
+msgstr "Alkategória neve"
+
+#: shared/src/settings/KnowledgeBaseForm.vue
+msgid "Subtitle"
+msgstr "Alcím"
+
+#: desk/src/components/ViewBreadcrumbs.vue
+msgid "Suspended emails"
+msgstr "Felfüggesztett e-mailek"
+
+#: shared/src/themeMenu.ts
+msgid "System Default"
+msgstr "Rendszer szerinti"
+
+#: shared/src/settings/FooterSettings.vue
+msgid "Tagline"
+msgstr "Szlogen"
+
+#: desk/src/components/Settings/WhatsApp/WhatsApp.vue
+msgid "Templates, Flows, accounts and the Meta Cloud API connection."
+msgstr "Sablonok, folyamatok, fiókok és a Meta Cloud API kapcsolat."
+
+#: shared/src/settings/KnowledgeBaseForm.vue
+msgid "Text under the heading."
+msgstr "A cím alatti szöveg."
+
+#: studio/helpdesk/components/knowledge_base/articleFeedback.ts
+msgid "Thanks for your feedback!"
+msgstr "Köszönjük a visszajelzést!"
+
+#: desk/src/components/whatsapp/WhatsAppReplyBox.vue
+msgid "The 24-hour reply window has closed. Send an approved template to restart the conversation."
+msgstr "A 24 órás válaszadási ablak lezárult. A beszélgetés folytatásához küldjön jóváhagyott sablont."
+
+#: desk/src/components/banners/TicketSourceBanner.vue
+msgid "The Via Customer Portal field on tickets is now called Source. Instead of a checkbox, Source says whether a ticket came in by Email or through the Portal. Tickets that agents raise count as Portal, as before."
+msgstr "A jegyek „Ügyfélportálon keresztül” mezője mostantól Forrás néven szerepel. Jelölőnégyzet helyett azt mutatja, hogy a jegy e-mailben vagy a portálon érkezett. Az ügyintézők által felvett jegyek továbbra is portálosnak számítanak."
+
+#: desk/src/pages/knowledge-base/Article.vue
+msgid "The article leaves its category and readers can't open it. Restore it later as a Draft."
+msgstr "A cikk kikerül a kategóriájából, és az olvasók nem tudják megnyitni. Később piszkozatként visszaállítható."
+
+#: desk/src/components/whatsapp/WhatsAppReplyBox.vue
+msgid "The customer opened a newer ticket."
+msgstr "Az ügyfél újabb jegyet nyitott."
+
+#: desk/src/components/whatsapp/WhatsAppReplyBox.vue
+msgid "The customer opened ticket #{0}. Reply there."
+msgstr "Az ügyfél megnyitotta a(z) #{0} jegyet. Ott válaszoljon."
+
+#: helpdesk/helpdesk/doctype/hd_settings/hd_settings.py
+msgid "The footer can have at most {0} link columns"
+msgstr "A láblécben legfeljebb {0} hivatkozásoszlop lehet"
+
+#: studio/helpdesk/stores/settings/organization.ts
+msgid "The invitation sent to {0} will no longer be usable."
+msgstr "A(z) {0} címre küldött meghívás érvényét veszti."
+
+#: helpdesk/integrations/whatsapp/outgoing.py
+msgid "The reply window has closed. Send an approved template to restart the conversation."
+msgstr "A válaszadási ablak lezárult. A beszélgetés folytatásához küldjön jóváhagyott sablont."
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "The selected articles have different access. Choosing one applies it to all of them."
+msgstr "A kijelölt cikkek hozzáférése eltérő. A választott érték mindegyikre érvényes lesz."
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "The selected articles will be readable by anyone, including visitors who aren't logged in."
+msgstr "A kijelölt cikkeket bárki elolvashatja majd, a be nem jelentkezett látogatók is."
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "The selected articles will be readable only by agents."
+msgstr "A kijelölt cikkeket csak ügyintézők olvashatják majd."
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "The selected articles will be readable only by logged-in customers and agents."
+msgstr "A kijelölt cikkeket csak bejelentkezett ügyfelek és ügyintézők olvashatják majd."
+
+#: helpdesk/api/suspended_email.py
+msgid "The sender is blocked, so no ticket was created and no reply was sent. Links and attachments are blocked."
+msgstr "A feladó le van tiltva, ezért nem jött létre jegy, és válasz sem ment ki. A hivatkozások és a mellékletek le vannak tiltva."
+
+#: helpdesk/helpdesk/doctype/hd_ticket/hd_ticket.py
+msgid "The ticket source cannot be changed."
+msgstr "A jegy forrása nem módosítható."
+
+#: helpdesk/integrations/whatsapp/messages.py
+msgid "The two buttons need different titles"
+msgstr "A két gombnak eltérő feliratot adjon"
+
+#: desk/src/components/banners/TicketSourceBanner.vue
+msgid "These stay broken until you fix them."
+msgstr "Ezek addig nem működnek, amíg ki nem javítja őket."
+
+#: desk/src/pages/suspended-email/SuspendedEmails.vue
+msgid "These {0} emails move to the trash and no tickets are made."
+msgstr "Ez a(z) {0} e-mail a kukába kerül, és nem lesz belőlük jegy."
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "This also deletes the categories' subcategories and all their articles."
+msgstr "Ez a kategóriák alkategóriáit és minden cikkét is törli."
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "This also deletes the category's subcategories and all its articles."
+msgstr "Ez a kategória alkategóriáit és minden cikkét is törli."
+
+#: desk/src/pages/knowledge-base/Article.vue
+msgid "This archived article is linked to tickets. Deleting it removes it from those tickets."
+msgstr "Ez az archivált cikk jegyekhez kapcsolódik. Törléskor azokról is lekerül."
+
+#: desk/src/pages/knowledge-base/Article.vue
+msgid "This article is linked to tickets"
+msgstr "Ez a cikk jegyekhez kapcsolódik"
+
+#: desk/src/components/whatsapp/WhatsAppReplyBox.vue
+msgid "This contact has not messaged on WhatsApp yet"
+msgstr "Ez a névjegy még nem írt WhatsAppon"
+
+#: studio/helpdesk/components/whatsapp/PortalWhatsAppThread.vue
+msgid "This conversation is not available right now."
+msgstr "A beszélgetés most nem érhető el."
+
+#: desk/src/components/suspended-email/SuspendedEmailContent.vue
+msgid "This email has no text."
+msgstr "Az e-mailnek nincs szövege."
+
+#: helpdesk/api/suspended_email.py
+msgid "This email is no longer held."
+msgstr "Ez az e-mail már nincs visszatartva."
+
+#: desk/src/pages/suspended-email/SuspendedEmails.vue
+msgid "This email moves to the trash and no ticket is made from it."
+msgstr "Az e-mail a kukába kerül, és nem lesz belőle jegy."
+
+#: helpdesk/api/customer.py
+msgid "This invitation does not belong to your organization"
+msgstr "Ez a meghívás nem az Ön szervezetéhez tartozik"
+
+#: helpdesk/helpdesk/doctype/hd_article_category/hd_article_category.py
+msgid "This is the only article in {0}. Move another article in first, or delete the category."
+msgstr "Ez az egyetlen cikk itt: {0}. Előbb helyezzen át ide másik cikket, vagy törölje a kategóriát."
+
+#: helpdesk/api/suspended_email.py
+msgid "This mail has no sender, so it cannot become a ticket."
+msgstr "A levélnek nincs feladója, ezért nem lehet jegy belőle."
+
+#: helpdesk/integrations/whatsapp/outgoing.py
+msgid "This template belongs to another WhatsApp number"
+msgstr "A sablon másik WhatsApp-számhoz tartozik"
+
+#: helpdesk/api/suspended_email.py
+msgid "This ticket has no received emails to mark as spam."
+msgstr "A jegyhez nem érkezett levél, amelyet levélszemétnek lehetne jelölni."
+
+#: helpdesk/api/suspended_email.py
+msgid "This ticket no longer exists."
+msgstr "Ez a jegy már nem létezik."
+
+#: desk/src/components/ticket/MarkAsSpamDialog.vue
+msgid "This ticket will be deleted. Its emails will move to Suspended emails, where you can recover them."
+msgstr "A jegy törlődik. A levelei a Felfüggesztett e-mailek közé kerülnek, ahonnan visszaállíthatók."
+
+#: desk/src/stores/statusExpiry.ts
+msgid "This week"
+msgstr "Ezen a héten"
+
+#: studio/helpdesk/components/ticket/NewTicketForm.vue
+msgid "Ticket created"
+msgstr "A jegy létrejött"
+
+#: helpdesk/integrations/whatsapp/outgoing.py
+msgid "Ticket {0} has no WhatsApp conversation"
+msgstr "A(z) {0} jegyhez nincs WhatsApp-beszélgetés"
+
+#: helpdesk/integrations/whatsapp/outgoing.py
+msgid "Ticket {0} is not a WhatsApp ticket"
+msgstr "A(z) {0} jegy nem WhatsApp-jegy"
+
+#: studio/helpdesk/studio_page/customer_tickets/customer_tickets.ts
+msgid "Tickets you raise will show up here."
+msgstr "A beküldött jegyei itt jelennek meg."
+
+#: helpdesk/helpdesk/doctype/hd_article/hd_article.py
+msgid "Too many pinned articles"
+msgstr "Túl sok a kitűzött cikk"
+
+#: studio/helpdesk/components/knowledge_base/PortalArticleSearch.vue
+msgid "Try other words, or ask our team."
+msgstr "Próbálkozzon más szavakkal, vagy kérdezze meg a csapatunkat."
+
+#: desk/src/pages/contact/Contact.vue
+msgid "Unblock contact"
+msgstr "Névjegy tiltásának feloldása"
+
+#: desk/src/pages/suspended-email/SuspendedEmails.vue
+msgid "Unblock sender"
+msgstr "Feladó tiltásának feloldása"
+
+#: desk/src/components/suspended-email/SuspendedEmailContent.vue
+msgid "Unknown sender"
+msgstr "Ismeretlen feladó"
+
+#: helpdesk/api/auth.py
+msgid "Unknown time zone: {0}"
+msgstr "Ismeretlen időzóna: {0}"
+
+#: helpdesk/api/suspended_email.py
+msgid "Unnamed file"
+msgstr "Névtelen fájl"
+
+#: desk/src/pages/knowledge-base/Article.vue
+msgid "Unpin from home page"
+msgstr "Levétel a kezdőlapról"
+
+#: shared/src/settings/PinnedListDialog.vue
+msgid "Unpin {0}"
+msgstr "Levétel: {0}"
+
+#: studio/helpdesk/components/whatsapp/PortalWhatsAppContent.vue
+msgid "Unsupported message"
+msgstr "Nem támogatott üzenet"
+
+#: studio/helpdesk/stores/views.ts
+msgid "Untitled view"
+msgstr "Névtelen nézet"
+
+#: shared/src/settings/pinnedListText.ts
+msgid "Up to {0} pinned articles will appear as featured articles on your knowledge base home page, in this order."
+msgstr "Legfeljebb {0} kitűzött cikk jelenik meg kiemelt cikként a tudásbázis kezdőlapján, ebben a sorrendben."
+
+#: desk/src/pages/knowledge-base/Article.vue
+msgid "Update access"
+msgstr "Hozzáférés frissítése"
+
+#: desk/src/components/banners/TicketSourceBanner.vue
+msgid "Updated for you"
+msgstr "Automatikusan frissítve"
+
+#: desk/src/pages/knowledge-base/Article.vue
+msgid "Updated on {0}"
+msgstr "Frissítve: {0}"
+
+#: helpdesk/api/knowledge_base.py
+msgid "Upload a PNG, JPG or SVG image"
+msgstr "PNG, JPG vagy SVG képet töltsön fel"
+
+#: shared/src/IconPicker.vue
+msgid "Upload an icon"
+msgstr "Ikon feltöltése"
+
+#: shared/src/IconPicker.vue
+msgid "Uploaded icon {0}"
+msgstr "Feltöltött ikon: {0}"
+
+#: studio/helpdesk/components/ticket/PortalAttachments.vue
+msgid "Uploading… {0}%"
+msgstr "Feltöltés… {0}%"
+
+#: shared/src/settings/PortalPermissionsForm.vue
+msgid "Use knowledge base as customer home"
+msgstr "A tudásbázis legyen az ügyfelek kezdőlapja"
+
+#: desk/src/components/banners/TicketSourceBanner.vue
+msgid "Via Customer Portal field is now called Source"
+msgstr "Az „Ügyfélportálon keresztül” mező neve mostantól Forrás"
+
+#: desk/src/components/banners/TicketSourceBanner.vue
+msgid "Via Customer Portal is now Source"
+msgstr "Az „Ügyfélportálon keresztül” mező mostantól Forrás"
+
+#: studio/helpdesk/stores/settings/organization.ts
+msgid "View Organization"
+msgstr "Szervezet megtekintése"
+
+#: studio/helpdesk/components/list/PortalViewBreadcrumbs.vue
+msgid "View actions"
+msgstr "Nézet műveletei"
+
+#: studio/helpdesk/studio_page/public_kb/public_kb.json
+msgid "View all"
+msgstr "Összes megtekintése"
+
+#: studio/helpdesk/studio_page/public_kb/public_kb.json
+msgid "View all categories"
+msgstr "Összes kategória megtekintése"
+
+#: studio/helpdesk/components/knowledge_base/PortalCopyForLLM.vue
+msgid "View as Markdown"
+msgstr "Megtekintés Markdownként"
+
+#: studio/helpdesk/stores/views.ts
+msgid "View created"
+msgstr "A nézet létrejött"
+
+#: studio/helpdesk/stores/views.ts
+msgid "View deleted"
+msgstr "A nézet törölve"
+
+#: studio/helpdesk/studio_page/public_kb/public_kb.json
+msgid "View my tickets"
+msgstr "Saját jegyeim"
+
+#: studio/helpdesk/stores/settings/organization.ts
+msgid "View the organizations you belong to and their members."
+msgstr "A saját szervezetei és tagjaik megtekintése."
+
+#: studio/helpdesk/stores/views.ts
+msgid "View updated"
+msgstr "A nézet frissítve"
+
+#: studio/helpdesk/stores/settings/organization.ts
+msgid "View your organization's members and tickets."
+msgstr "A szervezet tagjainak és jegyeinek megtekintése."
+
+#: shared/src/settings/KnowledgeBaseForm.vue
+msgid "Visitors who aren't logged in will be able to mark articles as helpful or not."
+msgstr "A be nem jelentkezett látogatók is megjelölhetik, hogy egy cikk hasznos volt-e."
+
+#: studio/helpdesk/components/whatsapp/PortalWhatsAppContent.vue
+msgid "Voice message"
+msgstr "Hangüzenet"
+
+#: helpdesk/helpdesk/doctype/hd_article/hd_article.py
+msgid "Voting requires an account"
+msgstr "A szavazáshoz fiók szükséges"
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "Weight updated for the selected articles."
+msgstr "A kijelölt cikkek súlya frissült."
+
+#: desk/src/pages/knowledge-base/Article.vue
+msgid "Weight updated."
+msgstr "A súly frissült."
+
+#: desk/src/pages/knowledge-base/Article.vue
+msgid "Weight {0}"
+msgstr "Súly: {0}"
+
+#: desk/src/components/banners/TicketSourceBanner.vue
+msgid "What changed"
+msgstr "Mi változott"
+
+#: desk/src/components/knowledge-base/DeleteCategoryModal.vue
+msgid "What should happen to the articles in {0}?"
+msgstr "Mi legyen a(z) {0} cikkeivel?"
+
+#: desk/src/components/whatsapp/WhatsAppConversation.vue
+msgid "WhatsApp messages"
+msgstr "WhatsApp-üzenetek"
+
+#: helpdesk/helpdesk/doctype/hd_ticket/api.py
+msgid "WhatsApp tickets cannot be merged"
+msgstr "WhatsApp-jegyek nem vonhatók össze"
+
+#: helpdesk/helpdesk/doctype/hd_ticket/api.py
+msgid "WhatsApp tickets cannot be split"
+msgstr "WhatsApp-jegyek nem bonthatók szét"
+
+#: desk/src/components/Settings/General/components/WorkflowSettings.vue
+msgid "Workflow Settings"
+msgstr "Munkafolyamat beállításai"
+
+#: desk/src/components/Settings/WhatsApp/AutomatedMessages.vue
+msgid "Yes reply"
+msgstr "„Igen” válasz"
+
+#: studio/helpdesk/components/knowledge_base/PortalArticleFeedback.vue
+msgid "Yes, it was helpful"
+msgstr "Igen, segített"
+
+#: helpdesk/api/customer.py
+msgid "You are not permitted to change member roles"
+msgstr "Nincs jogosultsága a tagok szerepkörét módosítani"
+
+#: helpdesk/api/customer.py
+msgid "You are not permitted to change the organization's logo"
+msgstr "Nincs jogosultsága a szervezet logóját módosítani"
+
+#: helpdesk/api/customer.py
+msgid "You are not permitted to invite members"
+msgstr "Nincs jogosultsága tagokat meghívni"
+
+#: helpdesk/api/customer.py
+msgid "You are not permitted to manage {0}"
+msgstr "Nincs jogosultsága a következő kezelésére: {0}"
+
+#: helpdesk/api/customer.py
+msgid "You are not permitted to remove members"
+msgstr "Nincs jogosultsága tagokat eltávolítani"
+
+#: helpdesk/api/customer.py
+msgid "You can invite up to {0} people an hour"
+msgstr "Óránként legfeljebb {0} személyt hívhat meg"
+
+#: helpdesk/api/customer.py
+msgid "You can invite up to {0} people at a time"
+msgstr "Egyszerre legfeljebb {0} személyt hívhat meg"
+
+#: shared/src/settings/PinnedListDialog.vue
+msgid "You can pin up to {0} articles"
+msgstr "Legfeljebb {0} cikket tűzhet ki"
+
+#: helpdesk/api/customer.py
+msgid "You cannot change your own role"
+msgstr "A saját szerepkörét nem módosíthatja"
+
+#: desk/src/components/banners/TicketSourceBanner.vue
+msgid "You only need to update your own customizations. These still use the old field:"
+msgstr "Csak a saját testreszabásait kell frissítenie. Ezek még a régi mezőt használják:"
+
+#: studio/helpdesk/components/settings/PortalOrganizationList.vue
+msgid "You'll see your organization here once someone adds you to one."
+msgstr "A szervezete itt jelenik meg, amint valaki felveszi egybe."
+
+#: desk/src/components/notifications/NotificationsEmptyState.vue
+msgid "You're all caught up"
+msgstr "Mindent látott"
+
+#: helpdesk/integrations/whatsapp/messages.py
+msgid "Your previous ticket #{{ closed_ticket }} is closed. Do you want to raise a new one?"
+msgstr "A korábbi, #{{ closed_ticket }} jegye le van zárva. Szeretne újat nyitni?"
+
+#: desk/src/components/suspended-email/SuspendedEmailContent.vue
+msgid "and 1 other"
+msgstr "és még 1"
+
+#: desk/src/components/suspended-email/SuspendedEmailContent.vue
+msgid "and {0} others"
+msgstr "és még {0}"
+
+#: desk/src/stores/statusExpiry.ts
+msgid "at {0}"
+msgstr "ekkor: {0}"
+
+#: desk/src/components/suspended-email/SuspendedEmailContent.vue
+msgid "cc"
+msgstr "másolat"
+
+#: desk/src/components/suspended-email/SuspendedEmailContent.vue
+msgid "date"
+msgstr "dátum"
+
+#: studio/helpdesk/components/ticket/PortalAttachments.vue
+msgid "drop, browse or"
+msgstr "húzza ide, tallózzon vagy"
+
+#: shared/src/settings/FooterLinkDialog.vue
+msgid "https://example.com/contact"
+msgstr "https://pelda.hu/kapcsolat"
+
+#: desk/src/components/Settings/BlockedSenders.vue
+msgid "name@example.com"
+msgstr "nev@pelda.hu"
+
+#: desk/src/stores/statusExpiry.ts
+msgid "on {0} at {1}"
+msgstr "{0}, {1}"
+
+#: desk/src/components/suspended-email/SuspendedEmailContent.vue
+msgid "subject"
+msgstr "tárgy"
+
+#: desk/src/components/suspended-email/SuspendedEmailContent.vue
+msgid "to"
+msgstr "címzett"
+
+#: desk/src/components/command-palette/HDCommandPalette.vue
+msgid "to clear"
+msgstr "törléshez"
+
+#: desk/src/components/command-palette/HDCommandPalette.vue
+msgid "to go back"
+msgstr "visszalépéshez"
+
+#: desk/src/components/command-palette/HDCommandPalette.vue
+msgid "to remove context"
+msgstr "a környezet eltávolításához"
+
+#: desk/src/components/suspended-email/SuspendedEmailContent.vue
+msgid "to {0}"
+msgstr "címzett: {0}"
+
+#: desk/src/stores/statusExpiry.ts
+msgid "tomorrow at {0}"
+msgstr "holnap ekkor: {0}"
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "{0} archived articles are linked to tickets. Deleting them removes them from those tickets."
+msgstr "{0} archivált cikk jegyekhez kapcsolódik. Törléskor azokról is lekerülnek."
+
+#: desk/src/utils.ts
+msgid "{0} articles are linked to tickets. Archive them to keep the links, or delete them and remove them from those tickets."
+msgstr "{0} cikk jegyekhez kapcsolódik. Archiválja őket, hogy a hivatkozások megmaradjanak, vagy törölje, és vegye le őket azokról a jegyekről."
+
+#: desk/src/components/Settings/WhatsApp/AutomatedMessages.vue
+msgid "{0} becomes the number of the customer's closed ticket, for example #0003."
+msgstr "A(z) {0} helyére az ügyfél lezárt jegyének száma kerül, például #0003."
+
+#: desk/src/components/Settings/WhatsApp/AutomatedMessages.vue
+msgid "{0} becomes the number of the new ticket, for example #0042."
+msgstr "A(z) {0} helyére az új jegy száma kerül, például #0042."
+
+#: desk/src/composables/senderBlock.ts
+msgid "{0} blocked"
+msgstr "{0} letiltva"
+
+#: desk/src/components/Settings/BlockedSenders.vue
+msgid "{0} blocked."
+msgstr "{0} letiltva."
+
+#: helpdesk/integrations/whatsapp/messages.py
+msgid "{0} can have at most {1} characters"
+msgstr "A(z) {0} legfeljebb {1} karakter lehet"
+
+#: studio/helpdesk/studio_page/ticket/ticket.ts
+msgid "{0} closed the ticket"
+msgstr "{0} lezárta a jegyet"
+
+#: desk/src/pages/suspended-email/SuspendedEmails.vue
+msgid "{0} emails successfully deleted"
+msgstr "{0} e-mail törölve"
+
+#: desk/src/pages/suspended-email/SuspendedEmails.vue
+msgid "{0} emails successfully recovered"
+msgstr "{0} e-mail visszaállítva"
+
+#: desk/src/components/knowledge-base/DeleteCategoryModal.vue
+msgid "{0} has no articles."
+msgstr "A(z) {0} kategóriában nincs cikk."
+
+#: helpdesk/api/knowledge_base.py
+msgid "{0} has subcategories, and {1} is a subcategory. Move its subcategories first, or merge into a top-level category."
+msgstr "A(z) {0} kategóriának vannak alkategóriái, a(z) {1} pedig alkategória. Előbb helyezze át az alkategóriáit, vagy egyesítse legfelső szintű kategóriával."
+
+#: helpdesk/api/customer.py
+msgid "{0} is not a member of {1}"
+msgstr "{0} nem tagja ennek: {1}"
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "{0} is now a category"
+msgstr "A(z) {0} mostantól kategória"
+
+#: desk/src/pages/knowledge-base/KnowledgeBaseAgent.vue
+msgid "{0} is now a subcategory and was unpinned from the knowledge base home"
+msgstr "A(z) {0} mostantól alkategória, és lekerült a tudásbázis kezdőlapjáról"
+
+#: studio/helpdesk/components/settings/PortalOrganizationList.vue
+msgid "{0} members"
+msgstr "{0} tag"
+
+#: studio/helpdesk/studio_page/article/article.ts
+msgid "{0} minutes to read"
+msgstr "{0} perces olvasmány"
+
+#: studio/helpdesk/studio_page/ticket/ticket.ts
+msgid "{0} reopened the ticket"
+msgstr "{0} újranyitotta a jegyet"
+
+#: studio/helpdesk/components/settings/PortalOrganizationList.vue
+msgid "{0} tickets"
+msgstr "{0} jegy"
+
+#: studio/helpdesk/composables/useTicketDetails.ts
+msgid "{0} today"
+msgstr "Ma {0}"
+
+#: studio/helpdesk/composables/useTicketDetails.ts
+msgid "{0} tomorrow"
+msgstr "Holnap {0}"
+
+#: desk/src/composables/senderBlock.ts
+msgid "{0} unblocked"
+msgstr "{0} tiltása feloldva"
+
+#: desk/src/components/Settings/BlockedSenders.vue
+msgid "{0} unblocked."
+msgstr "{0} tiltása feloldva."
+
+#: desk/src/pages/ticket/TicketAgent.vue
+msgid "{0} updated {1} to {2}"
+msgstr "{0} frissítette: {1} → {2}"
+
+#: desk/src/pages/knowledge-base/Article.vue
+msgid "{0} views"
+msgstr "{0} megtekintés"
+
+#: studio/helpdesk/stores/settings/organization.ts
+msgid "{0} will get access to tickets raised by everyone in the organization."
+msgstr "{0} a szervezetben bárki által beküldött jegyeket látni fogja."
+
+#: studio/helpdesk/stores/settings/organization.ts
+msgid "{0} will lose access to this organization's tickets."
+msgstr "{0} elveszíti a hozzáférést a szervezet jegyeihez."
+
+#: studio/helpdesk/stores/settings/organization.ts
+msgid "{0} will only see their own tickets going forward."
+msgstr "{0} ezentúl csak a saját jegyeit látja."
+
+#: helpdesk/helpdesk/doctype/hd_article_category/hd_article_category.py
+msgid "{0} would be left empty. Move or add an article to it first"
+msgstr "A(z) {0} üresen maradna. Előbb helyezzen át vagy adjon hozzá cikket"
+
+#: helpdesk/helpdesk/doctype/hd_settings/hd_settings.py
+msgid "{0}: No footer column is titled {1}"
+msgstr "{0}: nincs ilyen című láblécoszlop: {1}"
+
+#: helpdesk/helpdesk/doctype/hd_settings/hd_settings.py
+msgid "{0}: Start with http://, https://, mailto: or /"
+msgstr "{0}: kezdődjön így: http://, https://, mailto: vagy /"
+
+#: shared/src/utils.ts
+msgid "{0}mo {1}d"
+msgstr "{0} hó {1} nap"
+
+#: shared/src/utils.ts
+msgid "{0}y {1}mo"
+msgstr "{0} év {1} hó"
+
+#: shared/src/settings/FooterSettings.vue
+msgid "© 2026 Your company"
+msgstr "© 2026 Az Ön cége"
