@@ -3,6 +3,7 @@
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
+from frappe.utils import get_user_by_email
 
 from helpdesk.test_utils import close_emailed_ticket, create_contact
 
@@ -40,12 +41,28 @@ class TestHDEmailFeedback(FrappeTestCase):
         frappe.set_user("Administrator")
         self.assertEqual(frappe.db.get_value("HD Ticket", name, "feedback_rating"), 0.6)
 
+    def test_the_email_cannot_rerate_a_ticket_rated_on_the_portal(self):
+        name = close_emailed_ticket(CUSTOMER)
+        self.addCleanup(frappe.delete_doc, "HD Ticket", name, force=True)
+        frappe.db.set_value("HD Ticket", name, "feedback_rating", 0.4)
+        key = frappe.db.get_value("HD Ticket", name, "key")
+
+        frappe.set_user("Guest")
+        feedback = frappe.get_doc(
+            doctype="HD Email Feedback", key=key, feedback_rating=1
+        )
+        with self.assertRaises(frappe.PermissionError):
+            feedback.insert(ignore_permissions=True)
+
+        frappe.set_user("Administrator")
+        self.assertEqual(frappe.db.get_value("HD Ticket", name, "feedback_rating"), 0.4)
+
     def test_rating_does_not_let_a_customer_edit_the_closed_ticket(self):
         """The exemption covers the rating, not the ticket it is attached to."""
         name = close_emailed_ticket(CUSTOMER)
         self.addCleanup(frappe.delete_doc, "HD Ticket", name, force=True)
 
-        frappe.set_user(CUSTOMER)
+        frappe.set_user(get_user_by_email(CUSTOMER))
         doc = frappe.get_doc("HD Ticket", name)
         doc.subject = "edited after closing"
         with self.assertRaises(frappe.PermissionError):

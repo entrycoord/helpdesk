@@ -1,7 +1,7 @@
 <template>
   <SettingsLayoutBase>
     <template #title>
-      <h1 class="text-md-semibold text-ink-gray-8">
+      <h1 class="text-lg font-semibold text-ink-gray-8">
         {{ __("Service Level Agreements (SLAs)") }}
       </h1>
     </template>
@@ -61,7 +61,7 @@
       </div>
     </template>
     <template #content>
-      <SlaPolicyList />
+      <SlaPolicyList @create="goToNew" />
     </template>
   </SettingsLayoutBase>
 </template>

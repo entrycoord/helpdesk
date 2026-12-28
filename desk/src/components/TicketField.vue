@@ -26,6 +26,7 @@ import FieldLabel from "@/components/FieldLabel.vue";
 import TicketPriority from "@/components/TicketPriority.vue";
 import { APIOptions, Field, FieldValue } from "@/types";
 import { PRIORITY_DISPLAY_ORDER } from "@/stores/ticketPriority";
+import { __ } from "@/translation";
 import { parseApiOptions } from "@/utils";
 import { Link } from "@framework/ui";
 import { Combobox, createResource, dayjs, Select, TextInput } from "frappe-ui";
@@ -268,7 +269,10 @@ let linkModel: FieldValue = null;
 
 const listeners = computed(() => {
   const fieldtype = props.field.fieldtype;
-  if ([...textFields, ...numberFields].includes(fieldtype)) {
+  if (
+    !usesCombobox.value &&
+    [...textFields, ...numberFields].includes(fieldtype)
+  ) {
     return {
       blur: (event: FocusEvent) =>
         emitUpdate(

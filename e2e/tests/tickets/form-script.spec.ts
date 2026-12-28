@@ -6,6 +6,7 @@ import {
   clicksOn,
   countingAction,
   ensureTemplate,
+  expectReadOnly,
 } from "../../helpers/form-script";
 
 const NEW_WITH_TEMPLATE = `/helpdesk/tickets/new/${encodeURIComponent(TEMPLATE)}`;
@@ -27,7 +28,7 @@ test("a flat action fires exactly once on each page", async ({ pageAs, ticket })
 
   const surfaces = [
     { persona: "agent", url: `/helpdesk/tickets/${ticket.name}`, label: "E2E Agent Ticket" },
-    { persona: "customer", url: `/helpdesk/my-tickets/${ticket.name}`, label: "E2E Portal Ticket" },
+    { persona: "customer", url: `/help/my-tickets/${ticket.name}`, label: "E2E Portal Ticket" },
     { persona: "agent", url: "/helpdesk/tickets/new", label: "E2E Agent New" },
   ] as const;
   for (const surface of surfaces) {
@@ -137,7 +138,7 @@ test.describe("new ticket form", () => {
     await page.keyboard.press("Escape");
 
     await pick(page, "E2E trigger", "Hide");
-    await expect(field(page, "E2E choice").getByRole("combobox")).toBeDisabled();
+    await expectReadOnly(page, "E2E choice");
   });
 
   test("depends_on and mandatory_depends_on follow other values", async ({ pageAs }) => {
@@ -151,12 +152,11 @@ test.describe("new ticket form", () => {
     await expect(field(page, "E2E needed").getByText("*")).toBeVisible();
   });
 
-  test.fixme("read_only_depends_on locks a field", async ({ pageAs }) => {
-    // get_fields in hd_ticket_template/api.py never selects read_only_depends_on.
+  test("read_only_depends_on locks a field", async ({ pageAs }) => {
     const page = await pageAs("agent");
     await page.goto(NEW_WITH_TEMPLATE);
     await pick(page, "E2E trigger", "Show");
-    await expect(field(page, "E2E locked").getByRole("textbox")).toBeDisabled();
+    await expectReadOnly(page, "E2E locked");
   });
 });
 
@@ -171,7 +171,7 @@ test.describe("scoping", () => {
     await expect(agent.getByRole("button", { name: "E2E Portal Only" })).toHaveCount(0);
 
     const customer = await pageAs("customer");
-    await customer.goto(`/helpdesk/my-tickets/${ticket.name}`);
+    await customer.goto(`/help/my-tickets/${ticket.name}`);
     await expect(customer.getByRole("button", { name: "E2E Portal Only" })).toBeVisible();
     await expect(customer.getByRole("button", { name: "E2E Agent Only" })).toHaveCount(0);
   });
@@ -197,7 +197,7 @@ test.describe("scoping", () => {
     await scripts.create(countingAction("E2E Portal New Only"), { newPage: true, portal: true });
 
     const customer = await pageAs("customer");
-    await customer.goto("/helpdesk/my-tickets/new");
+    await customer.goto("/help/my-tickets/new");
     await expect(customer.getByRole("button", { name: "E2E Portal New Only" })).toBeVisible();
     await expect(customer.getByRole("button", { name: "E2E Agent New Only" })).toHaveCount(0);
   });

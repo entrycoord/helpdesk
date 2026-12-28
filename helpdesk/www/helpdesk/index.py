@@ -2,10 +2,14 @@ import re
 
 import frappe
 from frappe import _
-from frappe.utils import cint, get_system_timezone
+from frappe.core.doctype.user.user import needs_password_setup
+from frappe.utils import get_system_timezone
 from frappe.utils.jinja_globals import is_rtl
 
-from helpdesk.utils import get_agent_name
+from helpdesk.api.config import get_served_config
+from helpdesk.api.setup import is_setup_pending
+from helpdesk.helpdesk.doctype.hd_settings.helpers import get_customer_home_page
+from helpdesk.utils import get_agent_name, is_agent
 
 no_cache = 1
 
@@ -14,14 +18,36 @@ SIDEBAR_NAME = re.compile(r"^[A-Za-z0-9_-]+$")
 
 def get_context(context):
     frappe.db.commit()  # nosemgrep
+    redirect_customer_home()
     context.boot = get_boot()
     context.head_stylesheets = get_head_stylesheets()
     context.head_scripts = get_head_scripts()
     return context
 
 
-@frappe.whitelist(methods=["POST"], allow_guest=True)
+def redirect_customer_home():
+    """Customer roles keep `/helpdesk` as their home, so a user who is also an
+    agent lands on the desk. Everyone else goes on to the portal from here."""
+    # as `has_desk_access` in api/auth.py
+    if (
+        frappe.session.user == "Guest"
+        or is_agent()
+        or "System Manager" in frappe.get_roles()
+    ):
+        return
+    # Deep links stay with the desk router, which sends customers to the same page on the portal
+    if frappe.request.path.rstrip("/") not in ("", "/helpdesk"):
+        return
+    frappe.local.flags.redirect_location = get_customer_home_page()
+    # 302: the target follows HD Settings and the user's roles, so browsers must not cache it
+    raise frappe.Redirect(302)
+
+
+@frappe.whitelist(methods=["POST"], allow_guest=True, rate_limit=None)  # nosemgrep
 def get_context_for_dev():
+    """The helpdesk app's boot data, for the frontend dev server.
+    Session user, agent, site, formats, timezone, CSRF token and installed apps.
+    Developer mode only."""
     if not frappe.conf.developer_mode:
         frappe.throw(_("This method is only meant for developer mode"))
     return get_boot()
@@ -31,11 +57,15 @@ def get_boot():
     return frappe._dict(
         {
             "default_route": get_default_route(),
+            "customer_home_page": get_customer_home_page(),
             "site_name": frappe.local.site,
             "socketio_port": frappe.conf.socketio_port,
             "read_only_mode": frappe.flags.read_only,
             "csrf_token": frappe.sessions.get_csrf_token(),
-            "setup_complete": cint(frappe.get_system_settings("setup_complete")),
+            "setup_complete": frappe.is_setup_complete(),
+            "setup_pending": is_setup_pending(),
+            "needs_password_setup": frappe.session.user != "Guest"
+            and needs_password_setup(),
             "session_user": frappe.session.user,
             "agent": get_agent_name(),
             "date_format": frappe.get_system_settings("date_format"),
@@ -50,6 +80,7 @@ def get_boot():
             "dir": "rtl" if is_rtl() else "ltr",
             "apps": frappe.get_installed_apps(),
             "sidebar_items": get_sidebar_items(),
+            "hd_config": get_served_config(),
         }
     )
 

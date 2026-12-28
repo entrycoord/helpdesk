@@ -1,5 +1,5 @@
 <template>
-  <TransitionRoot :show="sidebarOpened">
+  <TransitionRoot :show="sidebarOpened" @after-leave="onSidebarClosed">
     <Dialog as="div" @close="sidebarOpened = false" class="fixed inset-0">
       <TransitionChild
         as="template"
@@ -11,7 +11,11 @@
         leave-to="-translate-x-full rtl:translate-x-full"
       >
         <div class="relative z-10 h-full w-fit">
-          <AppSidebar mobile :profile-settings="profileSettings" />
+          <AppSidebar
+            mobile
+            :profile-settings="profileSettings"
+            :user-settings="userSettings"
+          />
         </div>
       </TransitionChild>
       <TransitionChild
@@ -27,6 +31,7 @@
       </TransitionChild>
     </Dialog>
   </TransitionRoot>
+  <AvailabilityDialog v-model:open="availabilityDialogOpen" />
 </template>
 
 <script setup lang="ts">
@@ -36,94 +41,78 @@ import {
   TransitionChild,
   TransitionRoot,
 } from "@headlessui/vue";
-import { computed, h, watch } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { computed, ref, watch } from "vue";
+import { useRoute } from "vue-router";
 
 import { useAuthStore } from "@/stores/auth";
-import { isCustomerPortal } from "@/utils";
-import { useColorScheme } from "frappe-ui";
-import LucideMoon from "~icons/lucide/moon";
-import LucideSun from "~icons/lucide/sun";
+import { CUSTOMER_PORTAL_ROOT } from "@/utils";
+import { useThemeMenuItem } from "@helpdesk/shared/themeMenu";
 
 import { mobileSidebarOpened as sidebarOpened } from "@/composables/mobile";
 import { useApps } from "@/composables/useApps";
+import { useHelpUrl } from "@/composables/useHelpUrl";
 import { __ } from "@/translation";
 import AppSidebar from "./AppSidebar.vue";
-import { useAgentStatusStore } from "@/stores/agentStatus";
+import { useAvailabilityMenu } from "@/composables/availabilityMenu";
+import AvailabilityDialog from "../AvailabilityDialog.vue";
 
-const { colorScheme, toggleColorScheme } = useColorScheme();
 const { appsMenuOption } = useApps();
 const route = useRoute();
-const router = useRouter();
 const authStore = useAuthStore();
+const { helpUrl, hasHelp } = useHelpUrl();
 
-const agentStatusStore = useAgentStatusStore();
+const { availabilityRow } = useAvailabilityMenu();
+const availabilityDialogOpen = ref(false);
 
-// The menu injects `size-4` onto icon components; keep that as the outer
-// footprint (so it lines up with the lucide icons) and center the actual
-// 2.5 dot inside it, same as the availability indicator elsewhere.
-const statusDot = (status: string) =>
-  h("span", { class: "flex items-center justify-center" }, [
-    h("span", {
-      class: [
-        "size-2.5 shrink-0 rounded-full",
-        agentStatusStore.statusColor(status),
-      ],
-    }),
-  ]);
-
-// Native Dropdown submenu (same pattern as appsMenuOption) instead of a nested
-// Popover: reka-ui keeps the submenu inside the viewport on narrow screens,
-// where a right-placed popover overlapped the menu items below it.
+// a phone gets the dialog: it has room for the timer a submenu cannot hold
 const availabilityMenuOption = computed(() => ({
-  label: agentStatusStore.myStatus
-    ? __(agentStatusStore.myStatus)
-    : __("Set status"),
-  icon: () => statusDot(agentStatusStore.myStatus),
-  submenu: agentStatusStore.statusOptions.map((option) => ({
-    label: __(option),
-    icon: () => statusDot(option),
-    onClick: () => agentStatusStore.setMyStatus(option),
-  })),
-}));
-
-const themeMenuItem = computed(() => ({
-  label: __("Toggle theme"),
-  icon: colorScheme.value === "dark" ? LucideSun : LucideMoon,
-  onClick: () => toggleColorScheme(),
-}));
-
-const customerPortalDropdown = computed(() => [
-  {
-    label: __("Log out"),
-    icon: "lucide-log-out",
-    onClick: () => authStore.logout(),
+  ...availabilityRow,
+  onClick: () => {
+    availabilityDialogPending = true;
+    sidebarOpened.value = false;
   },
-]);
+}));
 
-const agentPortalDropdown = computed(() => [
+// headless UI drops focus when the sidebar closes; give it back to the menu
+// button, then open the dialog so it returns focus there too
+let sidebarOpener: HTMLElement | null = null;
+watch(sidebarOpened, (opened) => {
+  if (opened) sidebarOpener = document.activeElement as HTMLElement | null;
+});
+
+let availabilityDialogPending = false;
+function onSidebarClosed() {
+  sidebarOpener?.focus();
+  if (!availabilityDialogPending) return;
+  availabilityDialogPending = false;
+  availabilityDialogOpen.value = true;
+}
+
+const themeMenuItem = useThemeMenuItem();
+
+const profileSettings = computed(() => [
   appsMenuOption.value,
-  ...(authStore.hasAgentRecord ? [availabilityMenuOption.value] : []),
   {
     label: __("Customer portal"),
     icon: "lucide-users",
-    onClick: () => {
-      const path = router.resolve({ name: "TicketsCustomer" });
-      window.open(path.href);
-    },
+    onClick: () => window.open(CUSTOMER_PORTAL_ROOT),
   },
-  {
-    label: __("Log out"),
-    icon: "lucide-log-out",
-    onClick: () => authStore.logout(),
-  },
+  // no vendor help links: the docs entry exists only with a configured help URL
+  ...(hasHelp.value
+    ? [
+        {
+          icon: "lucide-book-open",
+          label: __("Docs"),
+          onClick: () => window.open(helpUrl.value),
+        },
+      ]
+    : []),
 ]);
 
-const profileSettings = computed(() => {
-  return isCustomerPortal.value
-    ? customerPortalDropdown.value
-    : agentPortalDropdown.value;
-});
+const userSettings = computed(() => [
+  ...(authStore.hasAgentRecord ? [availabilityMenuOption.value] : []),
+  themeMenuItem.value,
+]);
 
 watch(
   () => route.fullPath,

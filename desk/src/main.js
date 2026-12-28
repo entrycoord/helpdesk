@@ -15,10 +15,14 @@ import {
 import { createPinia } from "pinia";
 import App from "./App.vue";
 import { spritePlugin } from "frappe-ui/experimental";
+import {
+  DatePicker,
+  DateRangePicker,
+  DateTimePicker,
+} from "./components/datepicker";
 import { createDialog } from "./components/dialogs";
 import "./index.css";
 import { router } from "./router";
-import { isCustomerPortal } from "@/utils";
 import * as frappeUiEditor from "frappe-ui/editor";
 import { __, loadTranslations, translationPlugin } from "./translation";
 import { installFrappeUiI18n } from "./frappeUiI18n";
@@ -43,9 +47,6 @@ setConfig("resourceFetcher", (options) =>
 );
 
 function showServerMessages(msgs) {
-  if (isCustomerPortal.value) {
-    return;
-  }
   msgs.forEach((msg) => {
     msg = JSON.parse(msg);
     // `alert` is frappe's own flag for throwaway desk chatter ("Document
@@ -74,7 +75,6 @@ const app = createApp(App);
 app.use(FrappeUI);
 app.use(spritePlugin);
 app.use(pinia);
-app.use(router);
 app.use(translationPlugin);
 // frappe-ui's editor toolbar presets carry English labels (Heading, Bold, ...): translate them via __()
 installFrappeUiI18n(frappeUiEditor, __);
@@ -86,6 +86,12 @@ for (const c in globalComponents) {
 }
 
 app.config.globalProperties.$dialog = createDialog;
+// the shared filter editor shows the translated date pickers of the desk
+app.provide("helpdeskDatePickers", {
+  DatePicker,
+  DateRangePicker,
+  DateTimePicker,
+});
 
 let socket;
 if (import.meta.env.DEV) {
@@ -99,9 +105,12 @@ if (import.meta.env.DEV) {
     if (window.lang) document.documentElement.lang = window.lang;
     socket = initSocket();
     app.config.globalProperties.$socket = socket;
+    // The router decides the first page as it is installed, so it waits for the boot values.
+    app.use(router);
     loadTranslations().finally(() => app.mount("#app"));
   });
 } else {
+  app.use(router);
   socket = initSocket();
   app.config.globalProperties.$socket = socket;
   loadTranslations().finally(() => app.mount("#app"));

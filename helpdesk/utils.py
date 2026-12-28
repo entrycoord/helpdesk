@@ -1,6 +1,7 @@
 import functools
 import json
 import re
+from urllib.parse import urlparse
 
 import frappe
 import phonenumbers
@@ -8,12 +9,14 @@ from bs4 import BeautifulSoup
 from frappe import _
 from frappe.model.document import Document
 from frappe.query_builder import Order
-from frappe.realtime import get_website_room
-from frappe.utils import floor
+from frappe.realtime import get_site_room
+from frappe.utils import floor, validate_url
 from frappe.utils.safe_exec import get_safe_globals
 from phonenumbers import NumberParseException
 from phonenumbers import PhoneNumberFormat as PNF
 from pypika.functions import Replace
+
+CUSTOMER_PORTAL_ROOT = "/help"
 
 
 def check_permissions(doctype, parent, doc=None):
@@ -77,13 +80,14 @@ def publish_event(
     user: str | None = None,
 ):
     """
-    Publish `event` to a room with `data`
+    Publish `event` to a room with `data`; without a room, to desk users only
+    (the website room reaches guests, and events can name agents).
 
     :param event: Event name. Example: "refetch_resource"
     :param data: Data to be sent with the event
     :param user: User to send the event to, defaults to current user
     """
-    room = room or get_website_room()
+    room = room or get_site_room()
     user = user or frappe.session.user
     frappe.publish_realtime(
         event, message=data, room=room, after_commit=True, user=user
@@ -94,12 +98,25 @@ def get_doc_room(doctype: str, name: str) -> str:
     return f"open_doc:{doctype}/{name}"
 
 
-def capture_event(event: str) -> None:
+def capture_event(
+    event: str, properties: dict | None = None, interval: str | None = None
+) -> None:
     """Product telemetry is switched off in this fork: nothing leaves the site.
 
     The call sites stay, so an event can be logged locally here later.
     """
     return None
+
+
+def capture_customer_event(
+    event: str, properties: dict | None = None, interval: str | None = None
+) -> None:
+    """Customer portal success metrics; switched off like `capture_event`."""
+    return None
+
+
+def get_user_contact(user: str | None = None) -> str | None:
+    return frappe.db.get_value("Contact", {"user": user or frappe.session.user})
 
 
 def get_customers(user: str = "", contact: str = "", get_roles=False):
@@ -110,9 +127,8 @@ def get_customers(user: str = "", contact: str = "", get_roles=False):
     :param user: User to check against, defaults to current user
     :return: Customer `name` if available
     """
-    user = user or frappe.session.user
     if not contact:
-        contact = frappe.db.get_value("Contact", {"user": user})
+        contact = get_user_contact(user)
 
     HDCustomer = frappe.qb.DocType("HD Customer")
     HDCustomerMember = frappe.qb.DocType("HD Customer Member")
@@ -210,6 +226,21 @@ def is_maintainer(user: str | None = None) -> bool:
     return MAINTAINER_ROLE in frappe.get_roles(user) and is_agent(user)
 
 
+def can_read_knowledge_base() -> bool:
+    """Signed-in users always can; guests only while the knowledge base is public."""
+    return frappe.session.user != "Guest" or bool(
+        frappe.db.get_single_value("HD Settings", "public_knowledge_base")
+    )
+
+
+def is_safe_link(url: str) -> bool:
+    """A web link with a host, a mailto: link or a path on this site."""
+    parsed = urlparse(url)
+    if parsed.scheme in ("http", "https"):
+        return bool(parsed.netloc)
+    return validate_url(url, valid_schemes=("mailto", ""))
+
+
 def is_agent_manager(user: str | None = None) -> bool:
     """
     Check whether `user` may manage other agents
@@ -217,6 +248,13 @@ def is_agent_manager(user: str | None = None) -> bool:
     :param user: User to check against, defaults to current user
     :return: Whether `user` is an agent manager, system manager or admin
     """
+    user = user or frappe.session.user
+    # as in is_agent: Administrator is never restricted
+    if is_admin(user):
+        return True
+    # a deactivated agent keeps their roles
+    if frappe.db.get_value("HD Agent", user, "is_active") == 0:
+        return False
     roles = set(frappe.get_roles(user))
     return bool(roles & {"Administrator", "System Manager", "Agent Manager"})
 
@@ -426,21 +464,24 @@ def get_contact(phone_number):
 
     # Check if the number is associated with a contact
     Contact = frappe.qb.DocType("Contact")
-    normalized_phone = Replace(
-        Replace(
-            Replace(Replace(Replace(Contact.phone, " ", ""), "-", ""), "(", ""), ")", ""
-        ),
-        "+",
-        "",
-    )
     query = (
         frappe.qb.from_(Contact)
         .select(Contact.name, Contact.full_name, Contact.image, Contact.phone)
-        .where(normalized_phone.like(f"%{cleaned_number}%"))
+        .where(
+            normalize_phone_column(Contact.phone).like(f"%{cleaned_number}%")
+            | normalize_phone_column(Contact.mobile_no).like(f"%{cleaned_number}%")
+        )
         .orderby("modified", order=Order.desc)
     )
     contacts = query.run(as_dict=True)
     return contacts[0] if contacts else {"mobile_no": phone_number}
+
+
+def normalize_phone_column(column):
+    """Strip the separators people type into phone numbers, for matching in SQL."""
+    for character in (" ", "-", "(", ")", "+"):
+        column = Replace(column, character, "")
+    return column
 
 
 def get_contact_by_phone_number(phone_number):
@@ -450,6 +491,28 @@ def get_contact_by_phone_number(phone_number):
         return get_contact(number.get("national_number"))
     else:
         return get_contact(phone_number)
+
+
+def get_contact_by_international_number(phone_number: str) -> str | None:
+    """The latest Contact whose phone or mobile is exactly this number, stored with or without its country code."""
+    digits = phone_number.lstrip("+")
+    candidates = [digits]
+    number = parse_phone_number(f"+{digits}")
+    if number.get("is_valid"):
+        candidates += [number["national_number"], f"0{number['national_number']}"]
+    Contact = frappe.qb.DocType("Contact")
+    names = (
+        frappe.qb.from_(Contact)
+        .select(Contact.name)
+        .where(
+            normalize_phone_column(Contact.phone).isin(candidates)
+            | normalize_phone_column(Contact.mobile_no).isin(candidates)
+        )
+        .orderby(Contact.modified, order=Order.desc)
+        .limit(1)
+        .run(pluck=True)
+    )
+    return names[0] if names else None
 
 
 def parse_call_log(call):

@@ -1,6 +1,9 @@
 import { HDTicketStatus } from "@/types/doctypes";
 import { createListResource } from "frappe-ui";
 import { defineStore } from "pinia";
+import { statusDotClass as parseColor } from "@helpdesk/shared/ticketStatus";
+
+export { parseColor };
 
 export const useTicketStatusStore = defineStore("ticketStatus", () => {
   const statuses = createListResource({
@@ -58,24 +61,3 @@ export const useTicketStatusStore = defineStore("ticketStatus", () => {
     getStatus,
   };
 });
-// Spelt out so Tailwind's scanner sees every class. Keys mirror the
-// HD Ticket Status "color" Select.
-const dotColorMap: Record<string, string> = {
-  Black: "!text-ink-gray-9",
-  Gray: "!text-ink-gray-5",
-  Blue: "!text-ink-blue-5",
-  Green: "!text-ink-green-5",
-  Red: "!text-ink-red-5",
-  Pink: "!text-ink-pink-5",
-  Orange: "!text-ink-orange-5",
-  Amber: "!text-ink-amber-5",
-  Yellow: "!text-ink-yellow-5",
-  Cyan: "!text-ink-cyan-5",
-  Teal: "!text-ink-teal-5",
-  Violet: "!text-ink-violet-5",
-  Purple: "!text-ink-purple-5",
-};
-
-export function parseColor(color: string): string {
-  return dotColorMap[color] ?? dotColorMap.Gray;
-}

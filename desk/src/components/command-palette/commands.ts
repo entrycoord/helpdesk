@@ -8,22 +8,23 @@ import {
   showSettingsModal,
 } from "@/components/Settings/settingsModal";
 import { router } from "@/router";
-import { useAgentStatusStore } from "@/stores/agentStatus";
 import { useAuthStore } from "@/stores/auth";
 import { useConfigStore } from "@/stores/config";
 import { useTelephonyStore } from "@/stores/telephony";
-import { parseColor } from "@/stores/ticketStatus";
 import { __ } from "@/translation";
+import { CUSTOMER_PORTAL_ROOT } from "@/utils";
 import { useColorScheme } from "frappe-ui";
+import { availabilityCommands } from "./availabilityCommands";
 import { GROUP, type Command } from "./paletteTypes";
 import { recentTickets } from "./recentTickets";
 import { ticketListCommands } from "./ticketListCommands";
 
-import LucideActivity from "~icons/lucide/activity";
 import LucideClock from "~icons/lucide/clock";
 import LucideFileSearch from "~icons/lucide/file-search";
+import LucideGlobe from "~icons/lucide/globe";
 import LucideKeyboard from "~icons/lucide/keyboard";
 import LucideLogOut from "~icons/lucide/log-out";
+import LucideMailWarning from "~icons/lucide/mail-warning";
 import LucideMoon from "~icons/lucide/moon";
 import LucidePlus from "~icons/lucide/plus";
 import LucideSettings from "~icons/lucide/settings";
@@ -86,17 +87,38 @@ export function recentTicketCommands(): Command[] {
 function navigateCommands(): Command[] {
   const callingEnabled = useTelephonyStore().isCallingEnabled;
   const draftsEnabled = useConfigStore().emailDraftsEnabled;
-  return agentPortalSidebarOptions
-    .filter((option) => callingEnabled || option.label !== __("Call Logs"))
-    .filter((option) => draftsEnabled || option.to !== "MyDrafts")
-    .map((option) => ({
-      id: `go-${option.to}`,
-      title: __(option.label),
+  return [
+    ...agentPortalSidebarOptions
+      .filter((option) => callingEnabled || option.label !== __("Call Logs"))
+      .filter((option) => draftsEnabled || option.to !== "MyDrafts")
+      .map((option) => ({
+        id: `go-${option.to}`,
+        title: __(option.label),
+        group: GROUP.navigate,
+        icon: option.icon,
+        weight: 0.7, // nav links are noise once the user has typed something real
+        perform: () => router.push({ name: option.to }),
+      })),
+    ...(useAuthStore().isAgent
+      ? [
+          {
+            id: "go-SuspendedEmails",
+            title: __("Suspended emails"),
+            group: GROUP.navigate,
+            icon: LucideMailWarning,
+            weight: 0.7,
+            perform: () => router.push({ name: "SuspendedEmails" }),
+          },
+        ]
+      : []),
+    {
+      id: "go-customer-portal",
+      title: __("Customer portal"),
       group: GROUP.navigate,
-      icon: option.icon,
-      weight: 0.7, // nav links are noise once the user has typed something real
-      perform: () => router.push({ name: option.to }),
-    }));
+      icon: LucideGlobe,
+      perform: () => window.open(CUSTOMER_PORTAL_ROOT),
+    },
+  ];
 }
 
 function createCommands(): Command[] {
@@ -131,23 +153,13 @@ function accountCommands(): Command[] {
       keywords: "dark light appearance",
       perform: () => toggleColorScheme(),
     },
-    {
-      id: "availability",
-      title: __("Set availability"),
-      group: GROUP.account,
-      icon: LucideActivity,
-      // Live status names too, so site-defined values ("Lunch") match.
-      keywords:
-        "my status presence online offline away busy " +
-        useAgentStatusStore().statusOptions.join(" "),
-      children: () => availabilityChildren(),
-    },
+    ...availabilityCommands(),
     {
       id: "settings",
-      title: __("Settings"),
+      title: __("Open settings"),
       group: GROUP.account,
       icon: LucideSettings,
-      hint: "Mod+,",
+      hint: "Mod+Comma",
       keywords: "preferences email agents teams sla telephony erpnext",
       children: () => settingsChildren(),
     },
@@ -156,7 +168,7 @@ function accountCommands(): Command[] {
       title: __("Keyboard shortcuts"),
       group: GROUP.account,
       icon: LucideKeyboard,
-      hint: "Mod+/",
+      hint: "Mod+Slash",
       keywords: "keys hotkeys bindings help",
       perform: () => (showShortcutsModal.value = true),
     },
@@ -193,20 +205,6 @@ function isVNode(value: unknown): boolean {
 function openSettingsTab(label: string): void {
   setActiveSettingsTab(label as Parameters<typeof setActiveSettingsTab>[0]);
   showSettingsModal.value = true;
-}
-
-async function availabilityChildren(): Promise<Command[]> {
-  const store = useAgentStatusStore();
-  // The level snapshots this result; a cold store would freeze it empty.
-  await store.statuses.list.promise;
-  return (store.statusOptions ?? []).map((status: string) => ({
-    id: `availability-${status}`,
-    title: __(status),
-    group: "Set availability",
-    dotClass: parseColor(store.getStatus(status)?.color ?? "Gray"),
-    checked: status === store.myStatus,
-    perform: () => store.setMyStatus(status),
-  }));
 }
 
 /** Never a dead end: the typed text carries into whatever the user picks. */

@@ -125,6 +125,7 @@
                     v-if="contact.data"
                     :contact="contact.data"
                     :ticketId="ticket.doc?.name"
+                    :whatsapp="ticket.doc?.source === 'WhatsApp'"
                     @email:open="communicationAreaRef.toggleEmailBox()"
                   />
                   <!-- feedback component -->
@@ -149,11 +150,19 @@
                       {{ __("Source") }}
                     </div>
                     <div>
-                      {{
-                        ticket.doc?.via_customer_portal
-                          ? __("Portal")
-                          : __("Mail")
-                      }}
+                      {{ __(ticket.doc?.source || "Email") }}
+                    </div>
+                  </div>
+                  <div
+                    class="flex items-start border-b px-6 py-3 text-base leading-5"
+                  >
+                    <div
+                      class="w-[126px] shrink-0 pt-0.5 text-sm text-ink-gray-5"
+                    >
+                      {{ __("Tags") }}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <TicketTags />
                     </div>
                   </div>
                   <!-- Ticket Fields -->
@@ -171,6 +180,13 @@
                 </div>
 
                 <MaintainerNotes v-else-if="tab.value === 'maintainer-notes'" />
+                <WhatsAppConversation
+                  v-else-if="tab.value === 'whatsapp'"
+                  :whatsapp="whatsapp"
+                  @reply="
+                    (message) => communicationAreaRef?.replyToWhatsApp(message)
+                  "
+                />
                 <!-- Rest Activities -->
                 <TicketTimeline
                   v-else
@@ -183,15 +199,12 @@
               </TabPanel>
             </Tabs>
             <CommunicationArea
-              class="bg-surface-base"
               ref="communicationAreaRef"
-              v-model="ticket.doc"
               :ticketId="ticket.doc?.name"
-              @open-maintainer-notes="changeTabTo('maintainer-notes')"
-              :to-emails="[ticket.doc.raised_by]"
-              :cc-emails="[]"
-              :bcc-emails="[]"
+              :whatsapp="ticket.doc?.source === 'WhatsApp' ? whatsapp : null"
+              :conversation="activeTab === 'whatsapp'"
               :key="ticket.doc?.name"
+              @open-maintainer-notes="changeTabTo('maintainer-notes')"
               @update="
                 () => {
                   reloadTicket(props.ticketId);
@@ -253,7 +266,6 @@
 <script setup lang="ts">
 import LucideChevronUp from "~icons/lucide/chevron-up";
 import LucideChevronDown from "~icons/lucide/chevron-down";
-import LucideLock from "~icons/lucide/lock";
 import { __ } from "@/translation";
 import {
   Breadcrumbs,
@@ -264,7 +276,6 @@ import {
   FormControl,
   TabPanel,
   Tabs,
-  toast,
 } from "frappe-ui";
 import {
   computed,
@@ -284,26 +295,28 @@ import {
   ActivityIcon,
   CommentIcon,
   DetailsIcon,
-  EmailIcon,
   IndicatorIcon,
   PhoneIcon,
 } from "@/components/icons";
+import LucideLock from "~icons/lucide/lock";
 import OverflowTabList from "@/components/ticket-agent/OverflowTabList.vue";
-import TicketCallActions from "@/components/ticket/TicketCallActions.vue";
-import TicketTimeline from "@/components/ticket-agent/timeline/TicketTimeline.vue";
 import MaintainerNotes from "@/components/ticket-agent/maintainer-notes/MaintainerNotes.vue";
 import MaintainerNotesProvider from "@/components/ticket-agent/maintainer-notes/MaintainerNotesProvider.vue";
+import TicketCallActions from "@/components/ticket/TicketCallActions.vue";
+import { withConversationTab } from "@/components/whatsapp/conversationTab";
+import { useTicketWhatsApp } from "@/components/whatsapp/useTicketWhatsApp";
+import WhatsAppConversation from "@/components/whatsapp/WhatsAppConversation.vue";
+import TicketTimeline from "@/components/ticket-agent/timeline/TicketTimeline.vue";
 
-import CustomActions from "@/components/CustomActions.vue";
+// Lives in studio/ so Studio pages can use it as a block too.
+import CustomActions from "../../../../studio/helpdesk/components/header/CustomActions.vue";
 import AssignTo from "@/components/ticket-agent/AssignTo.vue";
 import SetContactPhoneModal from "@/components/ticket/SetContactPhoneModal.vue";
 import TicketSLA from "@/components/ticket-agent/TicketSLA.vue";
+import TicketTags from "@/components/ticket-agent/TicketTags.vue";
 import TicketAgentFields from "@/components/ticket/TicketAgentFields.vue";
-import {
-  createToast,
-  parseField,
-  setupCustomizations,
-} from "@/composables/formCustomisation";
+import { parseField } from "@/composables/fieldDependsOn";
+import { setupCustomizations } from "@helpdesk/shared/formScripts";
 import { useScreenSize } from "@/composables/screen";
 import { useActiveTabManager } from "@/composables/useActiveTabManager";
 import {
@@ -312,6 +325,7 @@ import {
   useTicket,
 } from "@/composables/useTicket";
 import { useAuthStore } from "@/stores/auth";
+import { useConfigStore } from "@/stores/config";
 import { globalStore } from "@/stores/globalStore";
 import { getMeta } from "@/stores/meta";
 import { useTelephonyStore } from "@/stores/telephony";
@@ -328,14 +342,13 @@ import {
 } from "@/types";
 import { HDTicketStatus } from "@/types/doctypes";
 import { storeToRefs } from "pinia";
-import { useConfigStore } from "@/stores/config";
 import { useRouter } from "vue-router";
 
 const telephonyStore = useTelephonyStore();
 const { isCallingEnabled } = storeToRefs(telephonyStore);
+
 const configStore = useConfigStore();
 const authStore = useAuthStore();
-
 const ticketStatusStore = useTicketStatusStore();
 const router = useRouter();
 const { $dialog } = globalStore();
@@ -362,6 +375,7 @@ const ticketComposable = computed(() => useTicket(props.ticketId));
 const ticket = computed(() => ticketComposable.value.ticket);
 const assignees = computed(() => ticketComposable.value.assignees);
 const contact = computed(() => ticketComposable.value.contact);
+const whatsapp = useTicketWhatsApp(() => ticket.value?.doc);
 
 const customizations: Resource<Customizations> = createResource({
   url: "helpdesk.helpdesk.doctype.hd_ticket.api.get_ticket_customizations",
@@ -380,14 +394,12 @@ const customizationCtx = computed(() => ({
   doc: ticket.value?.doc,
   call,
   router,
-  toast,
   $dialog,
   updateField,
-  createToast,
 }));
 
 watchEffect(async () => {
-  if (customizations.data) {
+  if (customizations.data && ticket.value.doc) {
     await setupCustomizations(customizations.data, customizationCtx.value);
     customActions.value = [...(customizations.data?._customActions || [])];
   }
@@ -531,29 +543,27 @@ const dropdownOptions = computed(() =>
 );
 
 const tabs: ComputedRef<TabObject[]> = computed(() => {
-  const _tabs: TabObject[] = [
-    {
-      value: "details",
-      label: __("Details"),
-      iconLeft: DetailsIcon,
-      condition: () => isMobileView.value,
-    },
-    {
-      value: "activity",
-      label: __("Activity"),
-      iconLeft: ActivityIcon,
-    },
-    {
-      value: "email",
-      label: __("Emails"),
-      iconLeft: EmailIcon,
-    },
-    {
-      value: "comment",
-      label: __("Comments"),
-      iconLeft: CommentIcon,
-    },
-  ];
+  const _tabs: TabObject[] = withConversationTab(
+    [
+      {
+        value: "details",
+        label: __("Details"),
+        iconLeft: DetailsIcon,
+        condition: () => isMobileView.value,
+      },
+      {
+        value: "activity",
+        label: __("Activity"),
+        iconLeft: ActivityIcon,
+      },
+      {
+        value: "comment",
+        label: __("Comments"),
+        iconLeft: CommentIcon,
+      },
+    ],
+    ticket.value.doc?.source === "WhatsApp"
+  );
 
   // pushed only for maintainers: the tab manager reads this full list, not
   // visibleTabs, so a condition alone would still let #maintainer-notes win

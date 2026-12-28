@@ -9,6 +9,7 @@ import {
   getLocalFrappeUIDevConfig,
   importFrappeUIPlugin,
 } from "./vite-helpers";
+import { whatsappUISource } from "./whatsapp-ui";
 
 // Renders the `helpdesk_head_stylesheets` hook hrefs (see www/helpdesk/index.py).
 // Runs after Vite injected the app CSS link, so the links come last in <head>
@@ -154,6 +155,12 @@ export default defineConfig(async ({ mode }) => {
       alias: {
         "@": path.resolve(__dirname, "src"),
         "tailwind.config.js": path.resolve(__dirname, "tailwind.config.js"),
+        "@whatsapp/ui": whatsappUISource(),
+        // @whatsapp/ui imports @framework/ui source paths its exports map leaves out
+        "@framework/ui/components": path.resolve(
+          __dirname,
+          "node_modules/@framework/ui/src/components"
+        ),
         // @framework/ui still imports the `frappe-ui/editor-style.css` subpath,
         // dropped in frappe-ui 1.0.0-beta.63 (the editor entrypoint pulls its
         // own stylesheet now). Point it at the real file until frappe drops it.
@@ -175,10 +182,17 @@ export default defineConfig(async ({ mode }) => {
         "vue",
         "vue-router",
         "frappe-ui",
+        // studio's NewTicketForm imports it from outside desk/
+        "@framework/ui",
         "dompurify",
         "reka-ui",
         "@tiptap/core",
         "@tiptap/pm",
+        // shared/ imports these from outside desk/
+        "@tiptap/extension-table",
+        "@tiptap/extension-text-align",
+        "@tiptap/extension-text-style",
+        "@tiptap/starter-kit",
         "prosemirror-state",
         "prosemirror-model",
         "prosemirror-transform",
@@ -188,6 +202,13 @@ export default defineConfig(async ({ mode }) => {
         "prosemirror-history",
         "prosemirror-gapcursor",
         "prosemirror-tables",
+        // shared/ imports it from outside desk/
+        "vuedraggable",
+        // @whatsapp/ui imports these from a whatsapp checkout, which has no node_modules
+        "@vueuse/core",
+        "@codemirror/autocomplete",
+        "@codemirror/state",
+        "@codemirror/view",
       ],
     },
     optimizeDeps: {
@@ -200,7 +221,12 @@ export default defineConfig(async ({ mode }) => {
         "lowlight",
         "interactjs",
       ],
-      exclude: ["frappe-ui", "@framework/ui"],
+      exclude: [
+        "frappe-ui",
+        "@framework/ui",
+        "@helpdesk/shared",
+        "@whatsapp/ui",
+      ],
     },
   };
   return config;

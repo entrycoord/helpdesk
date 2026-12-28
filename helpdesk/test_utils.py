@@ -1,12 +1,22 @@
+import importlib
 import json
+import pkgutil
+import random
+import sys
+import unittest
+from contextlib import contextmanager
 from datetime import datetime
-from typing import Any
+from typing import Any, Iterator
 from unittest.mock import MagicMock, patch
 
 import frappe
+import requests
 from frappe.cache_manager import clear_doctype_map
 from frappe.core.doctype.communication.test_communication import create_email_account
+from frappe.email.receive import EmailServer
+from frappe.model.document import Document
 from frappe.permissions import rights
+from frappe.tests import IntegrationTestCase
 
 try:
     from frappe.tests.classes.context_managers import freeze_time
@@ -17,14 +27,27 @@ except ImportError:  # frappe v15
         return FrappeTestCase.freeze_time(None, time_to_freeze, *args, **kwargs)
 
 
-from frappe.utils import add_to_date, getdate, now_datetime
+from frappe.utils import (
+    add_to_date,
+    get_email_address,
+    get_user_by_email,
+    getdate,
+    now_datetime,
+    random_string,
+)
 
 from helpdesk.api.banners import BANNERS, dismiss_banner
 from helpdesk.api.dashboard import HelpdeskDashboard
 from helpdesk.api.settings.field_dependency import create_update_field_dependency
+from helpdesk.api.suspended_email import get_suspended_emails
+from helpdesk.auth import authenticate
 from helpdesk.consts import DEFAULT_SLA, DEFAULT_TICKET_TEMPLATE
 from helpdesk.integrations.erpnext.utils import create_customer_field
-from helpdesk.utils import get_customers, is_frappe_version
+from helpdesk.integrations.whatsapp.account import APP, TICKET_DOCTYPE
+from helpdesk.integrations.whatsapp.api import get_messages
+from helpdesk.integrations.whatsapp.outgoing import NEW_TICKET_BUTTON
+from helpdesk.integrations.whatsapp.setup import WHATSAPP_APP, is_whatsapp_installed
+from helpdesk.utils import CUSTOMER_PORTAL_ROOT, get_customers, is_frappe_version
 
 if is_frappe_version("16", above=True):
     from frappe.tests.utils import make_test_objects
@@ -180,7 +203,10 @@ def make_ticket(
 ):
     """
     Creates a test HD Ticket with the given subject, description, priority, and ticket type.
+    `raised_by` may be a user: the ticket is raised from their email.
     """
+    if frappe.db.exists("User", args.get("raised_by")):
+        args["raised_by"] = get_email_address(args["raised_by"])
     ticket = frappe.get_doc(
         {"doctype": "HD Ticket", "subject": subject, "description": description, **args}
     )
@@ -189,10 +215,16 @@ def make_ticket(
     return ticket
 
 
+def make_feedback_option(label: str, rating: float = 1.0):
+    return frappe.get_doc(
+        {"doctype": "HD Ticket Feedback Option", "label": label, "rating": rating}
+    ).insert()
+
+
 def close_emailed_ticket(raised_by: str) -> str:
     """Only a ticket that arrived by email is ever sent a feedback link."""
     ticket = make_ticket(subject="Feedback flow", raised_by=raised_by)
-    frappe.db.set_value("HD Ticket", ticket.name, "via_customer_portal", 0)
+    frappe.db.set_value("HD Ticket", ticket.name, "source", "Email")
 
     doc = frappe.get_doc("HD Ticket", ticket.name)
     doc.status = "Closed"
@@ -213,6 +245,7 @@ def make_form_script(
     body: str,
     apply_to_customer_portal: bool = False,
     apply_on_new_page: bool = False,
+    apply_to_knowledge_base: bool = False,
 ):
     """An enabled HD Ticket form script whose source carries `body`; removed when the test ends."""
     frappe.delete_doc("HD Form Script", name, force=True, ignore_missing=True)
@@ -225,6 +258,7 @@ def make_form_script(
             "enabled": 1,
             "apply_to_customer_portal": int(apply_to_customer_portal),
             "apply_on_new_page": int(apply_on_new_page),
+            "apply_to_knowledge_base": int(apply_to_knowledge_base),
             "script": f"function setupForm() {{ return {{}} }} // {body}",
         }
     ).insert()
@@ -333,11 +367,90 @@ def set_default_template_visibility(fieldname: str, visible_to: str):
     return undo
 
 
-def get_customer_ticket(email: str):
-    """Make a ticket and return it as the customer `email` sees it."""
-    ticket = make_ticket(raised_by=email)
-    frappe.set_user(email)
+def get_customer_ticket(user: str):
+    """Make a ticket and return it as the customer `user` sees it."""
+    ticket = make_ticket(raised_by=user)
+    frappe.set_user(user)
     return frappe.get_doc("HD Ticket", ticket.name)
+
+
+def make_article_category(label: str, **values):
+    return frappe.get_doc(
+        {"doctype": "HD Article Category", "category_name": label, **values}
+    ).insert()
+
+
+def make_subcategory(parent: str, label: str = "Sub", **values):
+    """A uniquely named Subcategory of `parent`."""
+    return make_article_category(
+        unique_name(label), parent_article_category=parent, **values
+    )
+
+
+def article_index_jobs(enqueue: MagicMock) -> list[set[str]]:
+    """The articles of each search index job a patched `frappe.enqueue` was given."""
+    jobs = []
+    for call in enqueue.call_args_list:
+        if call.args[0] == "helpdesk.search.update_article_indexes":
+            jobs.append(set(call.kwargs["articles"]))
+    return jobs
+
+
+def category_row(name: str, with_creators: bool = False) -> frappe._dict:
+    from helpdesk.api.knowledge_base import _get_categories
+
+    return next(row for row in _get_categories(with_creators) if row.name == name)
+
+
+def misplaced_categories() -> list[str]:
+    """Categories whose `lft`/`rgt` range does not sit exactly inside their parent's."""
+    rows = frappe.get_all(
+        "HD Article Category", fields=["name", "parent_article_category", "lft", "rgt"]
+    )
+
+    def is_misplaced(row) -> bool:
+        if not row.lft < row.rgt:
+            return True
+        enclosing = set()
+        for other in rows:
+            if other.lft < row.lft < other.rgt < row.rgt:
+                return True  # ranges cross
+            if other.lft < row.lft and row.rgt < other.rgt:
+                enclosing.add(other.name)
+        return enclosing != {row.parent_article_category} - {None}
+
+    # ponytail: O(n²) over categories, fine for test data
+    return [row.name for row in rows if is_misplaced(row)]
+
+
+def category_range(name: str) -> tuple[int, int]:
+    return tuple(frappe.db.get_value("HD Article Category", name, ["lft", "rgt"]))
+
+
+def category_names() -> list[str]:
+    from helpdesk.api.knowledge_base import get_categories
+
+    return [row.name for row in get_categories()]
+
+
+def use_test_index(case, search_class, db_name: str, *modules):
+    """Swaps each module's `search_class` for a throwaway index."""
+    search = search_class(db_name=db_name)
+    search.drop_index()
+    case.addCleanup(search.drop_index)
+    for module in modules:
+        case.enterContext(
+            patch.object(
+                module, search_class.__name__, lambda: search_class(db_name=db_name)
+            )
+        )
+    return search
+
+
+def is_outside_hours_banner_shown(ticket_name: str) -> bool:
+    from helpdesk.helpdesk.doctype.hd_ticket.api import get_outside_hours_banner
+
+    return get_outside_hours_banner(frappe.get_doc("HD Ticket", ticket_name))["show"]
 
 
 def create_agent(
@@ -346,30 +459,22 @@ def create_agent(
     """
     Creates a test agent user with the Agent role.
     """
-    if not frappe.db.exists("User", email):
-        user = frappe.get_doc(
-            {
-                "doctype": "User",
-                "email": email,
-                "first_name": first_name or email.split("@")[0],
-                "last_name": last_name or "Agent",
-                "send_welcome_email": 0,
-            }
-        )
-        user.insert(ignore_permissions=True)
-    else:
-        user = frappe.get_doc("User", email)
+    user = get_or_make_user(
+        email,
+        first_name=first_name or email.split("@")[0],
+        last_name=last_name or "Agent",
+    )
 
-    if "Agent" not in frappe.get_roles(email):
+    if "Agent" not in frappe.get_roles(user.name):
         user.add_roles("Agent")
 
     agent_name = f"{user.first_name} {user.last_name or ''}".strip()
-    existing_agent = frappe.db.exists("HD Agent", {"user": email})
+    existing_agent = frappe.db.exists("HD Agent", {"user": user.name})
     if not existing_agent:
         frappe.get_doc(
             {
                 "doctype": "HD Agent",
-                "user": email,
+                "user": user.name,
                 "agent_name": agent_name or email,
                 "is_active": 1,
             }
@@ -477,19 +582,16 @@ def make_agent_status(agent_status: str, category="Away", enabled=1, status_orde
 def make_agent(email: str, first_name: str = "Test Agent"):
     """
     Creates a test user and HD Agent if they don't exist.
-    Returns the user email.
+    Returns the user's ID.
     """
-    if not frappe.db.exists("User", email):
+    user = get_or_make_user(email, first_name=first_name, send_welcome_email=1).name
+
+    if not frappe.db.exists("HD Agent", {"user": user}):
         frappe.get_doc(
-            {"doctype": "User", "first_name": first_name, "email": email}
+            {"doctype": "HD Agent", "user": user, "agent_name": first_name}
         ).insert(ignore_permissions=True)
 
-    if not frappe.db.exists("HD Agent", {"user": email}):
-        frappe.get_doc(
-            {"doctype": "HD Agent", "user": email, "agent_name": first_name}
-        ).insert(ignore_permissions=True)
-
-    return email
+    return user
 
 
 def set_agent_status_enabled(status: str, enabled: bool | int):
@@ -503,10 +605,13 @@ def set_default_agent_status(status: str | None):
     frappe.db.set_single_value("HD Settings", "default_agent_status", status)
 
 
-def set_agent_availability(user: str, availability: str | None):
+def set_agent_availability(
+    user: str, availability: str | None, expires_on: str | None = None
+):
     """Set an agent's availability through the document lifecycle."""
     agent = frappe.get_doc("HD Agent", {"user": user})
     agent.availability = availability
+    agent.availability_expires_on = expires_on
     agent.save(ignore_permissions=True)
     return agent
 
@@ -622,14 +727,13 @@ def create_contact(name, email, user=True, role="HD Customer"):
     if not user:
         return result
 
-    if frappe.db.exists("User", email):
+    if get_user_by_email(email):
         # User may have linked docs (tickets) — just strip roles and reuse
-        _user = frappe.get_doc("User", email)
+        _user = get_or_make_user(email)
         _user.roles = []
         _user.save(ignore_permissions=True)
     else:
-        _user = frappe.get_doc({"doctype": "User", "first_name": name, "email": email})
-        _user.insert(ignore_permissions=True)
+        _user = get_or_make_user(email, first_name=name, send_welcome_email=1)
 
     _user.add_roles(role)
 
@@ -637,29 +741,76 @@ def create_contact(name, email, user=True, role="HD Customer"):
     frappe.db.set_value("Contact", contact.name, "user", _user.name)
 
     result["user"] = _user.name
+    result["email"] = email
     return result
 
 
-def create_customer(name, contacts=[]):
+def make_contact(prefix: str = "customer") -> dict:
+    email = unique_email(prefix)
+    return create_contact(email.split("@")[0], email)
+
+
+def create_customer(name, contacts=[], primary_contact=None):
     if frappe.db.exists("HD Customer", name):
         frappe.delete_doc("HD Customer", name, force=True)
 
-    customer = frappe.get_doc({"doctype": "HD Customer", "customer_name": name})
+    customer = frappe.get_doc(
+        {
+            "doctype": "HD Customer",
+            "customer_name": name,
+            "primary_contact": primary_contact,
+        }
+    )
 
     for c in contacts:
         customer.append("contacts", c)
     return customer.insert()
 
 
+def get_or_make_user(email: str, **values):
+    """A user's ID is not their email, so they are found by email."""
+    if name := get_user_by_email(email) or frappe.db.exists("User", email):
+        return frappe.get_doc("User", name)
+    values.setdefault("first_name", email.split("@")[0])
+    values.setdefault("send_welcome_email", 0)
+    return frappe.get_doc(doctype="User", email=email, **values).insert(
+        ignore_permissions=True
+    )
+
+
 def create_user(email: str):
     """Create (or fetch) a plain User with no helpdesk roles."""
-    if frappe.db.exists("User", email):
-        return frappe.get_doc("User", email)
+    return get_or_make_user(email)
+
+
+def make_organization(label: str) -> tuple:
+    """Returns `(customer, owner, manager, member)`."""
+    prefix = label.lower().replace(" ", "-")
+    owner, manager, member = (
+        create_contact(f"{label} {role}", unique_email(f"{prefix}-{role.lower()}"))
+        for role in ("Owner", "Manager", "Member")
+    )
+    customer = create_customer(
+        unique_name(f"Test {label}"),
+        [
+            {"contact_name": owner["contact"]},
+            {"contact_name": manager["contact"], "is_manager": 1},
+            {"contact_name": member["contact"]},
+        ],
+        primary_contact=owner["contact"],
+    )
+    return customer, owner, manager, member
+
+
+def make_invitation(email: str, customer: str, contact: str | None = None):
     return frappe.get_doc(
-        doctype="User",
+        doctype="User Invitation",
         email=email,
-        first_name=email.split("@")[0],
-        send_welcome_email=0,
+        roles=[{"role": "HD Customer"}],
+        app_name="helpdesk",
+        redirect_to_path=CUSTOMER_PORTAL_ROOT,
+        customer=customer,
+        contact=contact,
     ).insert(ignore_permissions=True)
 
 
@@ -671,6 +822,35 @@ def get_invitation(email: str):
         ["name", "customer", "contact"],
         as_dict=True,
     )
+
+
+def get_organization_members(customer: str) -> dict:
+    from helpdesk.api.customer import get_organization
+
+    return {
+        member["contact"]: member
+        for member in get_organization(customer)["members"]
+        if member.get("contact")
+    }
+
+
+def get_organization_card(customer: str) -> dict:
+    from helpdesk.api.customer import get_portal_account
+
+    return next(
+        organization
+        for organization in get_portal_account()["organizations"]
+        if organization["name"] == customer
+    )
+
+
+def delete_invitations(email: str) -> None:
+    frappe.set_user("Administrator")
+    names = frappe.get_all(
+        "User Invitation", {"email": email, "app_name": "helpdesk"}, pluck="name"
+    )
+    for name in names:
+        frappe.delete_doc("User Invitation", name, force=True)
 
 
 def update_role_in_customer(customer, contact, role="HD Customer", is_primary=False):
@@ -704,7 +884,8 @@ def cleanup_contact_users(contacts, customers=[]):
     frappe.set_user("Administrator")
     for contact in contacts:
         contact_name = contact.get("contact")
-        user_email = contact.get("user")
+        user = contact.get("user")
+        user_email = get_email_address(user) if user else None
 
         # remove from any customer
         linked_customers = get_customers(contact=contact_name)
@@ -717,8 +898,8 @@ def cleanup_contact_users(contacts, customers=[]):
             ]
             customer_doc.save()
 
-        if user_email and frappe.db.exists("User", user_email):
-            frappe.delete_doc("User", user_email, force=True)
+        if user and frappe.db.exists("User", user):
+            frappe.delete_doc("User", user, force=True)
 
         existing = (
             frappe.db.get_all("Contact", filters={"email_id": user_email}, pluck="name")
@@ -807,10 +988,8 @@ def complete_erpnext_setup():
 
 
 def upload_test_file(file_name: str) -> str:
-    """Upload an image from desk/src/assets/images/ as a standalone private File, returning its name."""
-    file_path = frappe.get_app_path(
-        "helpdesk", "..", "desk", "src", "assets", "images", file_name
-    )
+    """Upload an image from desk/public/ as a standalone private File, returning its name."""
+    file_path = frappe.get_app_path("helpdesk", "..", "desk", "public", file_name)
     with open(file_path, "rb") as f:
         content = f.read()
     file_doc = frappe.get_doc(
@@ -868,16 +1047,21 @@ def make_article(
     title: str | None = None,
     status: str = "Published",
     category: str | None = None,
+    visibility: str | None = "Public",
+    **values,
 ) -> str:
-    """Insert an HD Article, titled uniquely unless `title` is given, and return its name."""
+    """Public by default; `visibility=None` keeps the field's default."""
+    title = title or unique_name("Test Article")
     return (
         frappe.get_doc(
             {
                 "doctype": "HD Article",
-                "title": title or unique_name("Test Article"),
-                "content": "<p>Open settings and click reset.</p>",
+                "title": title,
+                "content": f"<p>{title}</p>",
                 "status": status,
                 "category": category,
+                "visibility": visibility,
+                **values,
             }
         )
         .insert(ignore_permissions=True)
@@ -979,30 +1163,83 @@ def make_tagged_ticket(team: str, created_on: str, *tags: str):
     return ticket
 
 
-def make_email_account_data(service: str | None, **overrides: Any) -> dict[str, Any]:
-    """The payload EmailAdd.vue sends, with a unique name and address."""
-    suffix = frappe.generate_hash(length=6)
-    return {
-        "email_account_name": f"Support {suffix}",
-        "email_id": f"support-{suffix}@example.com",
-        "service": service,
-        "password": "app-password",
-        "enable_incoming": 1,
-        "enable_outgoing": 1,
-        "default_incoming": 0,
-        "default_outgoing": 0,
-        **overrides,
-    }
+def make_email_account(**overrides: Any) -> str:
+    """An Email Account on example.com's servers, with a unique name and address.
 
-
-def make_email_account(service: str, **overrides: Any) -> str:
-    """An Email Account saved through the helpdesk settings API.
-
-    Patch EmailServer first, or it tries to log in to the provider.
+    Patch EmailServer first, or it tries to log in to the mail server.
     """
-    from helpdesk.api.settings.email import create_email_account
+    suffix = frappe.generate_hash(length=6)
+    account = frappe.get_doc(
+        {
+            "doctype": "Email Account",
+            "email_account_name": f"Support {suffix}",
+            "email_id": f"support-{suffix}@example.com",
+            "password": "app-password",
+            "email_server": "imap.example.com",
+            "smtp_server": "smtp.example.com",
+            "use_imap": 1,
+            "use_ssl": 1,
+            "imap_folder": [{"folder_name": "INBOX", "append_to": "HD Ticket"}],
+            "enable_incoming": 1,
+            "enable_outgoing": 1,
+            **overrides,
+        }
+    )
+    return account.insert().name
 
-    return create_email_account(make_email_account_data(service, **overrides))
+
+def make_inbox(**overrides: Any) -> str:
+    """An incoming Email Account that can be saved without a mail server."""
+    with patch.object(EmailServer, "connect", return_value=True):
+        return make_email_account(**overrides)
+
+
+def make_raw_mail(sender: str, headers: str = "") -> str:
+    """A plain-text sales mail from `sender`, with a fresh Message-ID and `headers`."""
+    message_id = frappe.generate_hash(length=12)
+    return (
+        f"Message-ID: <{message_id}@example.com>\nFrom: {sender}\n"
+        f"{headers}Subject: Cheap licences {message_id}\n\nBuy now.\n"
+    )
+
+
+def make_sent_ticket_communication(ticket) -> str:
+    """A reply sent on `ticket`; return its Message-ID, for mail answering it."""
+    message_id = f"sent-{ticket.name}@{frappe.local.site}"
+    frappe.get_doc(
+        {
+            "doctype": "Communication",
+            "sent_or_received": "Sent",
+            "subject": f"Re: {ticket.subject}",
+            "reference_doctype": "HD Ticket",
+            "reference_name": ticket.name,
+            "message_id": message_id,
+        }
+    ).insert(ignore_permissions=True)
+    return message_id
+
+
+def pull_mail(account: str, *raws: str | bytes) -> list:
+    """The mails an Email Account hands on to tickets when its server holds `raws`."""
+    # imported here: this module of frappe's holds test cases
+    from frappe.email.doctype.email_account import test_email_account
+
+    uids = [str(uid).encode() for uid in range(1, len(raws) + 1)]
+    messages = [raw.encode() if isinstance(raw, str) else raw for raw in raws]
+    inbox = {"latest_messages": messages, "uid_list": uids}
+    # a mail that cannot be read commits, which would outlive the test's rollback
+    with (
+        patch.object(frappe.db, "commit"),
+        patch.object(EmailServer, "connect", return_value=True),
+    ):
+        return test_email_account.TestEmailAccount.mocked_get_inbound_mails(
+            frappe.get_doc("Email Account", account), {'"INBOX"': inbox}
+        )
+
+
+def receive_mail(account: str, *raws: str | bytes) -> list:
+    """The Communications an Email Account files for `raws`, as its scheduled pull does."""
+    return [mail.process() for mail in pull_mail(account, *raws)]
 
 
 def get_linked_email_accounts(user: str) -> set[str]:
@@ -1026,6 +1263,17 @@ def get_granted_rights(role: str) -> set[tuple]:
     )
     return {
         (p.parent, p.permlevel, r, p.if_owner) for p in perms for r in rights if p[r]
+    }
+
+
+def ticket_pings(publish_realtime: MagicMock) -> set[str]:
+    return {
+        call.kwargs["user"]
+        for call in publish_realtime.call_args_list
+        if call.args
+        and call.args[0] == "helpdesk:ticket-update"
+        and call.kwargs.get("user")
+        and not call.kwargs.get("room")
     }
 
 
@@ -1053,6 +1301,21 @@ def show_only_banners(*banners: str):
     """Turn on exactly `banners` in HD Settings and turn every other banner off."""
     for banner, flag in BANNERS.items():
         frappe.db.set_single_value("HD Settings", flag, int(banner in banners))
+
+
+def as_v2_site():
+    """Site config that makes `is_v2_site()` true, as a Frappe Cloud v2 bench writes it."""
+    return patch.dict(
+        frappe.local.conf,
+        {"pilot_endpoint": "https://pilot.example.com", "pilot_auth_token": "test"},
+    )
+
+
+def as_non_v2_site():
+    """Site config without pilot credentials, so `is_v2_site()` is false."""
+    return patch.dict(
+        frappe.local.conf, {"pilot_endpoint": None, "pilot_auth_token": None}
+    )
 
 
 def dismiss_banner_as(user: str, banner: str) -> MagicMock:
@@ -1239,3 +1502,411 @@ def backdate_email_draft(name: str, days: float, **values: Any) -> None:
         {"modified": add_to_date(now_datetime(), days=-days), **values},
         update_modified=False,
     )
+
+
+WHATSAPP_PACKAGE = "helpdesk.integrations.whatsapp"
+WHATSAPP_GET_MESSAGES = "helpdesk.integrations.whatsapp.api.get_messages"
+
+# every Graph API call the whatsapp app makes goes through these
+META_REQUEST = "whatsapp.whatsapp.api.whatsapp.WhatsApp._request"
+META_UPLOAD = "whatsapp.whatsapp.api.whatsapp.WhatsApp.upload_media"
+
+requires_whatsapp = unittest.skipUnless(
+    is_whatsapp_installed(), "needs the whatsapp app"
+)
+
+
+def make_whatsapp_account(**values) -> str:
+    """Insert an Active WA Account and return its name."""
+    doc = frappe.get_doc(
+        {
+            "doctype": "WA Account",
+            "account_name": f"Test {random_string(6)}",
+            "phone_id": random_string(10),
+            "business_id": random_string(10),
+            "status": "Active",
+            "access_token": "test-token",
+            "app": APP,
+            "append_to": TICKET_DOCTYPE,
+            **values,
+        }
+    )
+    return doc.insert(ignore_permissions=True).name
+
+
+def receive_message(
+    sender: str, text: str, account: str, profile_name: str = "Test Customer", **msg
+) -> Document:
+    """Deliver a text the way Meta's webhook does, and return the stored WA Message."""
+    from whatsapp.whatsapp.webhook import _create_incoming_message
+
+    message = {
+        "from": sender,
+        "id": f"wamid.{random_string(16)}",
+        "type": "text",
+        "text": {"body": text},
+        **msg,
+    }
+    _create_incoming_message(message, account, {"name": profile_name})
+    return frappe.get_doc("WA Message", {"message_id": message["id"]})
+
+
+def press_button(sender: str, account: str, prompt: str, button_id: str) -> Document:
+    """Answer an interactive message by pressing one of its buttons, as WhatsApp sends it."""
+    prompt_doc = frappe.get_doc("WA Message", prompt)
+    title = next(
+        row.title
+        for row in prompt_doc.interactive_buttons
+        if row.button_id == button_id
+    )
+    return receive_message(
+        sender,
+        "",
+        account,
+        type="interactive",
+        interactive={"button_reply": {"id": button_id, "title": title}},
+        context={"id": prompt_doc.message_id},
+    )
+
+
+def react_to(sender: str, account: str, message_id: str, emoji: str) -> Document:
+    return receive_message(
+        sender,
+        "",
+        account,
+        type="reaction",
+        reaction={"emoji": emoji, "message_id": message_id},
+    )
+
+
+@contextmanager
+def mock_meta() -> Iterator[MagicMock]:
+    """Patch the Graph API so sends and number lookups never leave the test."""
+    with (
+        patch(META_REQUEST, side_effect=meta_response) as request,
+        patch(META_UPLOAD, side_effect=lambda *args: {"id": random_string(12)}),
+    ):
+        yield request
+
+
+def meta_response(method: str, endpoint: str, **kwargs) -> dict:
+    # a fresh id per send, so replies and reactions find the right message
+    if method == "POST" and endpoint.endswith("/messages"):
+        return {"messages": [{"id": f"wamid.{random_string(16)}"}]}
+    return {}
+
+
+def make_whatsapp_template(**values) -> str:
+    """Store an Approved WA Template for tickets without registering it with Meta."""
+    name = f"test_{random_string(8).lower()}"
+    doc = frappe.get_doc(
+        {
+            "doctype": "WA Template",
+            "template_label": name,
+            "template_name": name,
+            "message": "Hello, your ticket is {{subject}}",
+            "status": "Approved",
+            "template_type": "Utility",
+            "reference_doctype": "HD Ticket",
+            "template_variables": [
+                {
+                    "variable_name": "subject",
+                    "variable_example": "Order late",
+                    "variable_field": "subject",
+                }
+            ],
+            **values,
+        }
+    )
+    doc.flags.from_sync = True
+    return doc.insert(ignore_permissions=True).name
+
+
+def make_number() -> str:
+    """A random valid Indian mobile number in WhatsApp's format, without the plus."""
+    return f"9198{random.randint(10**7, 10**8 - 1)}"
+
+
+def sent_payloads(meta: MagicMock) -> list[dict]:
+    """The message payloads posted to Meta, oldest first."""
+    return [
+        call.kwargs["json"]
+        for call in meta.call_args_list
+        if call.args[0] == "POST" and call.args[1].endswith("/messages")
+    ]
+
+
+def get_whatsapp_app_api(method: str):
+    """The whatsapp app's messages endpoint `method`, imported late so the module loads without the app."""
+    from whatsapp.whatsapp.api import messages
+
+    return getattr(messages, method)
+
+
+@contextmanager
+def as_request(cmd: str, **form) -> Iterator[None]:
+    """Run as a request to `cmd`, which is what the access guard reads."""
+    with patch.dict(frappe.form_dict, {"cmd": cmd, **form}):
+        yield
+
+
+def refuse_sends(method: str, endpoint: str, **kwargs) -> dict:
+    """A fake Meta that refuses every message send and answers the rest."""
+    if method == "POST" and endpoint.endswith("/messages"):
+        raise requests.HTTPError("Meta refused the message")
+    return meta_response(method, endpoint, **kwargs)
+
+
+def make_inbound_account() -> "frappe.model.document.Document":
+    """Insert an Email Account that appends incoming mail to HD Ticket."""
+    return frappe.get_doc(
+        doctype="Email Account",
+        email_account_name=f"WhatsApp Guard {frappe.generate_hash(length=6)}",
+        email_id=f"guard-{frappe.generate_hash(length=6)}@example.com",
+        append_to="HD Ticket",
+    ).insert(ignore_permissions=True)
+
+
+def raw_mail(headers: str) -> str:
+    """A raw customer email with the extra `headers`, for Email Account inbound tests."""
+    return (
+        "From: Mail Customer <mail.customer@example.com>\n"
+        "To: support@example.com\n"
+        f"{headers}\n"
+        f"Message-ID: <{frappe.generate_hash()}@example.com>\n"
+        "Content-Type: text/plain\n\n"
+        "Any update on my order?\n"
+    )
+
+
+def get_ticket_communications(ticket: str) -> list[str]:
+    """Names of the ticket's Communications."""
+    return frappe.get_all(
+        "Communication",
+        filters={"reference_doctype": "HD Ticket", "reference_name": ticket},
+        pluck="name",
+    )
+
+
+def relink_to_contact(doc, method: str | None = None) -> None:
+    """Stands in for CRM's validate, which links messages to its own records."""
+    doc.reference_doctype, doc.reference_docname = "Contact", "Anyone"
+
+
+def send_whatsapp_message(ticket: str, message: str) -> str:
+    """Send `message` through the whatsapp app to the ticket's WhatsApp contact; returns the WA Message."""
+    from whatsapp.whatsapp.api.messages import send_message as send
+
+    to = frappe.db.get_value("WA Message", {"reference_docname": ticket}, "to")
+    return send(to, message, reference_doctype="HD Ticket", reference_docname=ticket)
+
+
+def read_whatsapp_thread(ticket: str) -> dict:
+    """The ticket's WhatsApp thread, read through the portal endpoint."""
+    # set_user clears the request form, so set the endpoint per call
+    with as_request(WHATSAPP_GET_MESSAGES):
+        return get_messages(ticket)
+
+
+def update_whatsapp_status(status: dict, account: str) -> None:
+    """Apply a Meta delivery status webhook entry to the account's messages."""
+    from whatsapp.whatsapp.webhook import _update_message_status
+
+    _update_message_status(status, account)
+
+
+def customer_pings(publish, user: str) -> int:
+    """How many ticket-update events the mocked `publish` sent to `user`."""
+    return sum(
+        1
+        for call in publish.call_args_list
+        if call.args[0] == "helpdesk:ticket-update" and call.kwargs.get("user") == user
+    )
+
+
+def call_through_gate(cmd: str) -> None:
+    """Run the block_endpoints gate as a request to `cmd` would."""
+    with patch.dict(frappe.form_dict, {"cmd": cmd}):
+        return authenticate()
+
+
+@contextmanager
+def fresh_test_modules() -> Iterator[None]:
+    """Re-import the WhatsApp test modules and this module from scratch, putting the loaded ones back afterwards."""
+    loaded = {
+        name: module
+        for name, module in sys.modules.items()
+        # this module too: requires_whatsapp is decided when it is imported
+        if name.startswith(f"{WHATSAPP_PACKAGE}.test") or name == __name__
+    }
+    with patch.dict(sys.modules):
+        for name in loaded:
+            del sys.modules[name]
+        yield
+    for name, module in loaded.items():
+        parent, child = name.rsplit(".", 1)
+        setattr(sys.modules[parent], child, module)
+
+
+@contextmanager
+def without_whatsapp() -> Iterator[None]:
+    """Pretend the whatsapp app is not installed: gone from the app list, its doc events unhooked."""
+    apps = [app for app in frappe.get_installed_apps() if app != WHATSAPP_APP]
+    hooks = {
+        doctype: {
+            event: [m for m in methods if not m.startswith(f"{WHATSAPP_APP}.")]
+            for event, methods in events.items()
+        }
+        for doctype, events in frappe.get_doc_hooks().items()
+    }
+    with (
+        patch("frappe.get_installed_apps", return_value=apps),
+        patch.object(frappe.local, "doc_events_hooks", hooks),
+    ):
+        yield
+
+
+def whatsapp_test_classes() -> list[type]:
+    """Every test class in the WhatsApp test package, freshly imported."""
+    package = importlib.import_module(f"{WHATSAPP_PACKAGE}.tests")
+    modules = [
+        importlib.import_module(f"{WHATSAPP_PACKAGE}.tests.{info.name}")
+        for info in pkgutil.iter_modules(package.__path__)
+    ]
+    return [
+        value
+        for module in modules
+        for value in vars(module).values()
+        if isinstance(value, type)
+        and issubclass(value, unittest.TestCase)
+        and value.__module__ == module.__name__
+    ]
+
+
+def get_ticket_source_options() -> list[str]:
+    """The HD Ticket source field's options, from fresh meta."""
+    frappe.clear_cache(doctype="HD Ticket")
+    return frappe.get_meta("HD Ticket").get_field("source").options.split("\n")
+
+
+@requires_whatsapp
+class WhatsAppIncomingTestCase(IntegrationTestCase):
+    """Base for WhatsApp intake tests: a fresh account and number per test, with Meta mocked."""
+
+    def setUp(self) -> None:
+        self.meta = self.enterContext(mock_meta())
+        self.account = make_whatsapp_account()
+        self.number = make_number()
+
+    def tearDown(self) -> None:
+        frappe.set_user("Administrator")
+        frappe.db.rollback()
+
+    def receive(
+        self, text: str, number: str | None = None, account: str | None = None, **msg
+    ):
+        return receive_message(
+            number or self.number, text, account or self.account, **msg
+        )
+
+    def press(self, button: str):
+        return press_button(self.number, self.account, self.prompts()[-1].name, button)
+
+    def create_new_ticket(self) -> str:
+        """Press Create new ticket and return the ticket it opened, which its answer isn't on."""
+        self.press(NEW_TICKET_BUTTON)
+        return frappe.get_last_doc("HD Ticket", {"contact": self.contact()}).name
+
+    def contact(self) -> str:
+        message = frappe.get_last_doc(
+            "WA Message", {"to": self.profile(), "direction": "Incoming"}
+        )
+        return frappe.db.get_value("HD Ticket", message.reference_docname, "contact")
+
+    def profile(self) -> str:
+        return frappe.db.get_value(
+            "WA Profile",
+            {"phone_number": f"+{self.number}", "whatsapp_account": self.account},
+        )
+
+    def prompts(self) -> list:
+        return frappe.get_all(
+            "WA Message",
+            filters=[
+                ["WA Message", "direction", "=", "Outgoing"],
+                ["WA Message", "to", "=", self.profile()],
+                ["WA Message Interactive Button", "button_id", "=", NEW_TICKET_BUTTON],
+            ],
+            fields=["name", "reference_docname"],
+            order_by="creation asc",
+        )
+
+    @staticmethod
+    def ticket_of(message) -> str:
+        return message.reference_docname
+
+    @staticmethod
+    def close(ticket: str) -> str:
+        doc = frappe.get_doc("HD Ticket", ticket)
+        doc.status = "Closed"
+        doc.save()
+        return ticket
+
+    @staticmethod
+    def make_contact(email: str, phone: str, primary_field: str) -> str:
+        contact = frappe.get_doc({"doctype": "Contact", "first_name": "Known"})
+        contact.add_email(email, is_primary=1)
+        contact.add_phone(phone, **{primary_field: 1})
+        return contact.insert(ignore_permissions=True).name
+
+    @staticmethod
+    def clear_assignment_rule_cache() -> None:
+        from frappe.cache_manager import clear_doctype_map
+
+        clear_doctype_map("Assignment Rule", "HD Ticket")
+
+
+def tag_apps(tag: str) -> list[str]:
+    """apps listed in the Tag App rows of `tag`"""
+    return frappe.get_all(
+        "Tag App", filters={"parenttype": "Tag", "parent": tag}, pluck="app_name"
+    )
+
+
+def comment_contents(ticket: str, comment_type: str) -> list[str]:
+    """contents of the `comment_type` comments on HD Ticket `ticket`"""
+    return frappe.get_all(
+        "Comment",
+        filters={
+            "reference_doctype": "HD Ticket",
+            "reference_name": ticket,
+            "comment_type": comment_type,
+        },
+        pluck="content",
+    )
+
+
+def make_suspended_email(
+    headers: str = "Auto-Submitted: auto-generated\n",
+    sender: str = "Alerts <alerts@example.com>",
+    subject: str = "Disk almost full",
+    to: str = "Support <support@example.com>",
+    raw: str | bytes | None = None,
+    email_account: str | None = None,
+) -> str:
+    """A mail the inbox held back from tickets; return its Communication.
+
+    `raw` replaces the whole message; the other header arguments then do nothing.
+    """
+    message_id = f"<{frappe.generate_hash(length=12)}@example.com>"
+    raw = raw or (
+        f"Message-ID: {message_id}\nFrom: {sender}\nTo: {to}\nSubject: {subject}\n"
+        f"{headers}Content-Type: text/plain; charset=utf-8\n\nThe disk is 91% full.\n"
+    )
+    (communication,) = receive_mail(email_account or make_inbox(), raw)
+    return communication.name
+
+
+def get_suspended_email_names(filters: list | None = None) -> list[str]:
+    """The names on the first page of suspended emails matching `filters`."""
+    return [row.name for row in get_suspended_emails(filters)["data"]]

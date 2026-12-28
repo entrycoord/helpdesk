@@ -1,7 +1,6 @@
 import TicketPriority from "@/components/TicketPriority.vue";
 import { router } from "@/router";
 import { __ } from "@/translation";
-import { isCustomerPortal } from "@/utils";
 import LucideBookOpen from "~icons/lucide/book-open";
 import { GROUP, stripTags, type Command, type SearchItem } from "./paletteTypes";
 
@@ -45,7 +44,7 @@ function ticketIdOf(item: SearchItem): string {
 function routeForSearchItem(item: SearchItem) {
   if (item.doctype === "HD Article") {
     return {
-      name: isCustomerPortal.value ? "ArticlePublic" : "Article",
+      name: "Article",
       params: { articleId: item.name },
     };
   }

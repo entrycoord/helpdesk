@@ -25,6 +25,49 @@ export const PATCHES = [
     ],
   },
   {
+    // the ticket page's composer (EmailComposer / CommentComposer)
+    file: "framework/components/Composer/ComposerEditor.vue",
+    edits: [
+      {
+        find: 'aria-label="Attach file"',
+        replace: ':aria-label="__(\'Attach file\')"',
+      },
+      {
+        find: 'label="Discard" @click="reset"',
+        replace: ':label="__(\'Discard\')" @click="reset"',
+      },
+      {
+        find: 'toast.error("Failed to upload the attachment.")',
+        replace:
+          'toast.error(globalThis.__("Failed to upload the attachment."))',
+      },
+    ],
+  },
+  {
+    file: "framework/components/Composer/EmailComposer/HeaderFields.vue",
+    edits: [
+      {
+        find: 'v-if="showFrom" label="From"',
+        replace: 'v-if="showFrom" :label="__(\'From\')"',
+      },
+      {
+        find: 'v-if="showTo" label="To"',
+        replace: 'v-if="showTo" :label="__(\'To\')"',
+      },
+      { find: '<Row label="CC">', replace: '<Row :label="__(\'Cc\')">' },
+      { find: '<Row label="BCC">', replace: '<Row :label="__(\'Bcc\')">' },
+    ],
+  },
+  {
+    file: "framework/components/Composer/EmailComposer/RecipientSelect.vue",
+    edits: [
+      {
+        find: 'aria-label="Remove recipient"',
+        replace: ':aria-label="__(\'Remove recipient\')"',
+      },
+    ],
+  },
+  {
     // the accessible name of the sidebar's <nav> (read out by screen readers, not shown)
     file: "frappe-ui/src/components/Sidebar/Sidebar.vue",
     edits: [
@@ -40,9 +83,9 @@ export const PATCHES = [
     file: "frappe-ui/src/components/Toast/ToastProvider.vue",
     edits: [
       {
-        find: 'position="bottom-right"',
+        find: ':close-button="true"',
         replace:
-          'position="bottom-right"\n    :container-aria-label="__(\'Notifications\')"',
+          ':close-button="true"\n    :container-aria-label="__(\'Notifications\')"',
       },
     ],
   },
@@ -60,7 +103,21 @@ export const PATCHES = [
 ];
 
 /** Source msgids the patches introduce (for the translation catalog). */
-export const PATCH_MSGIDS = ["Clear", "Email content", "Main navigation", "Notifications", "Show popup"];
+export const PATCH_MSGIDS = [
+  "Attach file",
+  "Bcc",
+  "Cc",
+  "Clear",
+  "Discard",
+  "Email content",
+  "Failed to upload the attachment.",
+  "From",
+  "Main navigation",
+  "Notifications",
+  "Remove recipient",
+  "Show popup",
+  "To",
+];
 
 /** Apply the declared edits of `file` to `code`; edits not found exactly once are returned in `missing`. */
 export function applyPatch(file, code, patches = PATCHES) {

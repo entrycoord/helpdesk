@@ -27,11 +27,10 @@
 <script setup lang="ts">
 import {
   dateFormat,
-  formatDuration,
+  dateTooltipFormat,
   formatTime,
   getTimeInSeconds,
 } from "@/utils";
-import { __ } from "@/translation";
 import { Badge, dayjs, Tooltip } from "frappe-ui";
 import { computed, onUnmounted, ref, watch } from "vue";
 
@@ -63,7 +62,7 @@ const firstResponseBadge = computed(() => {
     }
     handleFirstResponseInterval(responseBy);
     firstResponse = {
-      label: __("Due in {0}", [formatDuration(firstResponseSeconds.value)]),
+      label: `Due in ${formatTime(firstResponseSeconds.value)}`,
       color: "orange",
     };
   } else if (
@@ -72,19 +71,17 @@ const firstResponseBadge = computed(() => {
     )
   ) {
     firstResponse = {
-      label: __("Fulfilled in {0}", [
-        formatDuration(
-          dayjs(props.ticket.first_responded_on).diff(
-            dayjs(props.ticket.creation),
-            "s"
-          )
-        ),
-      ]),
+      label: `Fulfilled in ${formatTime(
+        dayjs(props.ticket.first_responded_on).diff(
+          dayjs(props.ticket.creation),
+          "s"
+        )
+      )}`,
       color: "green",
     };
   } else {
     firstResponse = {
-      label: __("Failed"),
+      label: "Failed",
       color: "red",
     };
   }
@@ -103,7 +100,7 @@ const resolutionBadge = computed(() => {
   ) {
     let timeLeft = dayjs(props.ticket.resolution_by).diff(dayjs(), "s");
     resolution = {
-      label: __("{0} left (On Hold)", [formatDuration(timeLeft)]),
+      label: `${formatTime(timeLeft)} left (On Hold)`,
       color: "blue",
     };
   } else if (
@@ -116,19 +113,19 @@ const resolutionBadge = computed(() => {
     handleResolutionInterval(resolutionBy);
 
     resolution = {
-      label: __("Due in {0}", [formatDuration(resolutionSeconds.value)]),
+      label: `Due in ${formatTime(resolutionSeconds.value)}`,
       color: "orange",
     };
   } else if (props.ticket.agreement_status === "Fulfilled") {
     resolution = {
-      label: __("Fulfilled in {0}", [
-        formatDuration(dayjs(props.ticket.resolution_time, "s")),
-      ]),
+      label: `Fulfilled in ${formatTime(
+        dayjs(props.ticket.resolution_time, "s")
+      )}`,
       color: "green",
     };
   } else {
     resolution = {
-      label: __("Failed"),
+      label: "Failed",
       color: "red",
     };
   }
@@ -142,27 +139,28 @@ function getCalculatedResolution() {
   );
   // let now = new Date()
   resolution = dayjs(resolution).diff(dayjs(), "s");
-  return formatDuration(resolution);
+  return formatTime(resolution);
 }
 
 const sections = computed(() => [
   {
-    label: __("First Response"),
-    tooltipValue: dateFormat(props.ticket.response_by),
+    label: "First Response",
+    tooltipValue: dateFormat(props.ticket.response_by, dateTooltipFormat),
     badgeText: firstResponseBadge.value.label,
     badgeColor: firstResponseBadge.value.color,
   },
   {
-    label: __("Resolution"),
+    label: "Resolution",
     tooltipValue: dateFormat(
-      props.ticket.resolution_date || props.ticket.resolution_by
+      props.ticket.resolution_date || props.ticket.resolution_by,
+      dateTooltipFormat
     ),
     badgeText: resolutionBadge.value.label,
     badgeColor: resolutionBadge.value.color,
   },
   {
-    label: __("Source"),
-    value: props.ticket.via_customer_portal ? __("Portal") : __("Mail"),
+    label: "Source",
+    value: props.ticket.source === "Portal" ? "Portal" : "Mail",
   },
 ]);
 

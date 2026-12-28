@@ -174,7 +174,7 @@
 </template>
 
 <script setup lang="ts">
-import EmptyState from "@/components/EmptyState.vue";
+import EmptyState from "@helpdesk/shared/EmptyState.vue";
 import SettingsLayoutBase from "@/components/layouts/SettingsLayoutBase.vue";
 import { __ } from "@/translation";
 import {

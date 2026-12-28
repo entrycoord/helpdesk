@@ -28,6 +28,11 @@ export class Api {
     return body.message;
   }
 
+  /** For whitelisted methods that only accept GET. */
+  async callGet<T = any>(method: string, args: Record<string, string> = {}): Promise<T> {
+    return (await this.send("get", `/api/method/${method}?${new URLSearchParams(args)}`)).message;
+  }
+
   async get<T = Doc>(doctype: string, name: string): Promise<T> {
     return (await this.send("get", this.path(doctype, name))).data;
   }
@@ -42,6 +47,14 @@ export class Api {
 
   async delete(doctype: string, name: string) {
     await this.send("delete", this.path(doctype, name));
+  }
+
+  /** A user's ID from their email. Since Frappe 17 the two differ for new users. */
+  async userId(email: string): Promise<string> {
+    if (email === "Administrator") return email;
+    const id = await this.exists("User", { email });
+    if (!id) throw new Error(`No user with the email ${email}`);
+    return id;
   }
 
   async exists(doctype: string, filters: Doc): Promise<string | undefined> {
@@ -78,6 +91,15 @@ export class Api {
     }
     return response.json();
   }
+}
+
+/** Run a scheduled job now; it is enqueued, so callers poll for its effect. */
+export async function runScheduledJob(api: Api, method: string) {
+  const [job] = await api.list("Scheduled Job Type", { filters: { method } });
+  if (!job) return;
+  await api.call("frappe.core.doctype.scheduled_job_type.scheduled_job_type.execute_event", {
+    doc: JSON.stringify({ name: job.name }),
+  });
 }
 
 /** Assert a raw request was refused for lack of permission. */

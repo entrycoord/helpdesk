@@ -1,6 +1,8 @@
 import { computed, h, markRaw, ref } from "vue";
 import Agents from "./Agents.vue";
 import EmailConfig from "./EmailConfig.vue";
+import BlockedSenders from "./BlockedSenders.vue";
+import LucideBan from "~icons/lucide/ban";
 import TeamsConfig from "./Teams/TeamsConfig.vue";
 import Sla from "./Sla/Sla.vue";
 import HolidayList from "./Holiday/Holiday.vue";
@@ -25,12 +27,19 @@ import {
 } from "@/components/icons";
 import ERPNextIntegrationSettings from "@/components/erpnext-integration/ERPNextIntegrationSettings.vue";
 import TelephonyPage from "./Telephony/TelephonyPage.vue";
+import WhatsApp from "./WhatsApp/WhatsApp.vue";
+import { isWhatsAppInstalled } from "@/components/whatsapp/conversationTab";
+import WhatsAppIcon from "@/components/whatsapp/WhatsAppIcon.vue";
 import { EmailNotifications } from "./EmailNotifications";
 import { __ } from "@/translation";
 import SavedReplies from "./SavedReplies/SavedReplies.vue";
 import { Avatar } from "frappe-ui";
 import { useAuthStore } from "@/stores/auth";
 import General from "./General/General.vue";
+import KnowledgeBase from "./KnowledgeBase/KnowledgeBase.vue";
+import PortalPermissions from "./Customers/PortalPermissions.vue";
+import LucideUserCog from "~icons/lucide/user-cog";
+import LucideBookOpen from "~icons/lucide/book-open";
 import SettingsGear from "~icons/lucide/settings";
 import ZapIcon from "~icons/lucide/zap";
 import ProfilePage from "./Profile/ProfilePage.vue";
@@ -82,6 +91,11 @@ export const tabs = computed(() => {
           label: __("Email Notifications"),
           icon: markRaw(LucideMailOpen),
           component: markRaw(EmailNotifications),
+        },
+        {
+          label: __("Blocked Senders"),
+          icon: markRaw(LucideBan),
+          component: markRaw(BlockedSenders),
         },
         {
           label: __("Email drafts"),
@@ -171,6 +185,22 @@ export const tabs = computed(() => {
       ],
     },
     {
+      label: __("Customer Portal"),
+      condition: () => auth.isAdmin || auth.isManager,
+      items: [
+        {
+          label: __("Portal Settings"),
+          icon: markRaw(LucideUserCog),
+          component: markRaw(PortalPermissions),
+        },
+        {
+          label: __("Knowledge Base"),
+          icon: markRaw(LucideBookOpen),
+          component: markRaw(KnowledgeBase),
+        },
+      ],
+    },
+    {
       label: __("Integrations"),
       items: [
         {
@@ -183,6 +213,12 @@ export const tabs = computed(() => {
           icon: markRaw(ERPNextSettingsIcon),
           component: markRaw(ERPNextIntegrationSettings),
           condition: () => auth.isAdmin || auth.isManager,
+        },
+        {
+          label: __("WhatsApp"),
+          icon: markRaw(WhatsAppIcon),
+          component: markRaw(WhatsApp),
+          condition: () => auth.isAdmin && isWhatsAppInstalled(),
         },
       ],
     },
@@ -213,6 +249,8 @@ type TabName =
   | "Email Notifications"
   | "Email drafts"
   | "General"
+  | "Knowledge Base"
+  | "Portal Settings"
   | "Agents"
   | "Invite Agents"
   | "Teams"
@@ -224,6 +262,7 @@ type TabName =
   | "Field Dependencies"
   | "Telephony"
   | "ERPNext"
+  | "WhatsApp"
   | "Saved Replies"
   | "Issue reporting";
 

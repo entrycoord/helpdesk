@@ -4,10 +4,12 @@
 import html
 
 import frappe
-from frappe.search.sqlite_search import SQLiteSearch
+from frappe.search.sqlite_search import SQLiteSearch, SQLiteSearchIndexMissingError
 
 from helpdesk.helpdesk.doctype.hd_article.hd_article import (
+    PRIVATE,
     can_access_internal_articles,
+    get_readable_visibilities,
 )
 from helpdesk.utils import is_agent
 
@@ -268,7 +270,7 @@ class ArticleSearch(SQLiteSearch):
     }
 
     def search(self, query, title_only: bool = False, filters: dict | None = None):
-        """Enforce Published status and Public visibility for non-internal callers."""
+        """Enforce Published status and readable visibilities for non-internal callers."""
         safe_filters = dict(filters or {})
         safe_filters.pop("status", None)
         if not can_access_internal_articles():
@@ -276,10 +278,13 @@ class ArticleSearch(SQLiteSearch):
         return super().search(query, title_only=title_only, filters=safe_filters)
 
     def get_search_filters(self) -> dict:
-        """Restrict search to Published articles, and Public only for non-internal users."""
+        """Restrict search to Published articles the user's visibility covers."""
         if can_access_internal_articles():
             return {"status": "Published"}
-        return {"status": "Published", "visibility": "Public"}
+        return {
+            "status": "Published",
+            "visibility": get_readable_visibilities(frappe.session.user),
+        }
 
     def prepare_document(self, doc):
         """Prepare a Published HD Article for indexing with HTML-escaped FTS text."""
@@ -296,7 +301,7 @@ class ArticleSearch(SQLiteSearch):
             if hasattr(doc, "get")
             else getattr(doc, "visibility", None)
         )
-        document["visibility"] = visibility or "Public"
+        document["visibility"] = visibility or PRIVATE
         # Escape before FTS storage so SQLite highlight/snippet only emits <mark> tags.
         document["title"] = html.escape(document.get("title") or "")
         document["content"] = html.escape(document.get("content") or "")
@@ -348,9 +353,11 @@ class ArticleSearch(SQLiteSearch):
         """Return permission-filtered count of indexed articles."""
         if not self.index_exists():
             return 0
-        filters = self.get_search_filters()
-        clauses = [f"{field} = ?" for field in filters]
-        params = list(filters.values())
+        clauses, params = [], []
+        for field, value in self.get_search_filters().items():
+            values = value if isinstance(value, list) else [value]
+            clauses.append(f"{field} IN ({', '.join('?' * len(values))})")
+            params.extend(values)
         where_sql = f"WHERE {' AND '.join(clauses)}" if clauses else ""
         rows = self.sql(
             f"SELECT COUNT(*) as count FROM search_fts {where_sql}",
@@ -358,6 +365,51 @@ class ArticleSearch(SQLiteSearch):
             read_only=True,
         )
         return int(rows[0]["count"]) if rows else 0
+
+
+def search_article_sections(query: str, qtype: str = "and") -> list[dict]:
+    """Article hits in the shape of `helpdesk.search.search`, so upstream's article search and
+    deflection run on the SQLite index. `qtype` is ignored; a missing index is built once."""
+    article_search = ArticleSearch()
+    if not article_search.index_exists():
+        try:
+            article_search.build_index()
+        except Exception:
+            frappe.log_error("Article search index lazy build failed")
+            return []
+    if not article_search.index_exists():
+        return []
+
+    try:
+        hits = article_search.search(query).get("results") or []
+    except SQLiteSearchIndexMissingError:
+        return []
+    names = [hit["name"] for hit in hits if hit.get("name")]
+    if not names:
+        return []
+
+    # title and category come from the database: the index may be stale
+    articles = {
+        row.name: row
+        for row in frappe.get_all(
+            "HD Article",
+            filters={"name": ["in", names]},
+            fields=["name", "title", "category.category_name as category_name"],
+        )
+    }
+    items = [
+        {
+            "id": hit.get("id") or f"HD Article:{hit['name']}",
+            "name": hit["name"],
+            "subject": articles[hit["name"]].title,
+            "headings": articles[hit["name"]].category_name or "",
+            "description": hit.get("content") or "",
+            "score": hit.get("score") or 0,
+        }
+        for hit in hits
+        if hit.get("name") in articles
+    ]
+    return [{"title": "Articles", "items": items}]
 
 
 def build_index():

@@ -119,7 +119,7 @@ class TestArticleSearchSQLite(unittest.TestCase):
             title="Kapunyitó belső szervizkód",
             content="<p>Belső szerviz útmutató technikusoknak.</p>",
             status="Published",
-            visibility="Internal",
+            visibility="Private",
         )
         draft_doc = make_search_article_doc(
             name="ART-DRAFT",
@@ -336,7 +336,7 @@ class TestArticleSearchSQLite(unittest.TestCase):
             title="Garázskapu belső cikk",
             content="<p>Belső technikai leírás</p>",
             status="Published",
-            visibility="Internal",
+            visibility="Private",
         )
         ticket_search._index_documents([ticket_search.prepare_document(ticket_doc)])
         article_search._index_documents(
@@ -370,7 +370,7 @@ class TestArticleSearchSQLite(unittest.TestCase):
             ),
             patch("frappe.get_list", return_value=["201"]),
         ):
-            for bad_filter in ({"visibility": "Internal"}, {"status": "Draft"}):
+            for bad_filter in ({"visibility": "Private"}, {"status": "Draft"}):
                 with self.subTest(bad_filter=bad_filter):
                     direct_names = {
                         r["name"]
@@ -398,7 +398,7 @@ class TestArticleSearchSQLite(unittest.TestCase):
                 article_search_mock.assert_not_called()
                 self.assertEqual([r["name"] for r in status_res["results"]], ["201"])
 
-    def test_article_api_search_formats_and_verifies_via_get_list(self) -> None:
+    def test_article_api_search_formats_and_verifies_against_the_database(self) -> None:
         article_search = self._init_empty_article_index()
         article_search._index_documents(
             [
@@ -420,23 +420,26 @@ class TestArticleSearchSQLite(unittest.TestCase):
             ]
         )
 
-        def fake_get_list(doctype, **kwargs):
-            if doctype == "HD Article":
-                return [
-                    frappe._dict(
-                        name="ART-1",
-                        title="Tükörfúrógép használata",
-                        category="CAT-1",
-                        visibility="Public",
-                    )
-                ]
-            if doctype == "HD Article Category":
-                return [("CAT-1", "Szerszámok")]
-            return []
+        real_get_all = frappe.get_all
+
+        def fake_get_all(doctype, *args, **kwargs):
+            if doctype != "HD Article":
+                return real_get_all(doctype, *args, **kwargs)
+            # ART-STALE is gone from the database
+            if kwargs.get("pluck") == "name":
+                return ["ART-1"]
+            return [
+                frappe._dict(
+                    name="ART-1",
+                    title="Tükörfúrógép használata",
+                    category_name="Szerszámok",
+                )
+            ]
 
         with (
             patch("helpdesk.search_sqlite.can_access_internal_articles", return_value=False),
-            patch("frappe.get_list", side_effect=fake_get_list),
+            patch("helpdesk.api.article.make_article_filters", return_value={}),
+            patch("frappe.get_all", side_effect=fake_get_all),
         ):
             self.assertEqual(search_articles_api("   "), [])
             results = search_articles_api("Árvíztűrő")

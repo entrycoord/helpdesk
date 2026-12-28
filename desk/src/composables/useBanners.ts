@@ -3,8 +3,10 @@ import { createResource } from "frappe-ui";
 
 export type BannerName =
   | "customer_portal_permission"
-  | "ticket_field_permission";
-export type Banner = { name: BannerName };
+  | "ticket_field_permission"
+  | "ticket_source";
+export type BannerScript = { doctype: string; name: string };
+export type Banner = { name: BannerName; scripts?: BannerScript[] };
 
 const banners = createResource({
   url: "helpdesk.api.banners.get_banners",

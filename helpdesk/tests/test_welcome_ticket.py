@@ -3,7 +3,6 @@ from unittest.mock import patch
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
-from helpdesk.api.onboarding import get_first_ticket
 from helpdesk.consts import (
     LEGACY_WELCOME_TICKET_SUBJECTS,
     WELCOME_TICKET_SUBJECT,
@@ -44,15 +43,6 @@ class TestWelcomeTicket(FrappeTestCase):
         self.assertTrue(name)
         description = frappe.db.get_value("HD Ticket", name, "description").lower()
         self.assertNotIn("frappe", description)
-
-    def test_first_ticket_skips_every_welcome_ticket(self) -> None:
-        frappe.db.delete("HD Ticket")
-        for subject in WELCOME_TICKET_SUBJECTS:
-            make_ticket(subject=subject)
-        self.assertIsNone(get_first_ticket())
-
-        real = make_ticket(subject="A real customer question")
-        self.assertEqual(get_first_ticket(), real.name)
 
     def test_no_ticket_created_event_for_any_welcome_ticket(self) -> None:
         def created_events(subject: str) -> list[str]:

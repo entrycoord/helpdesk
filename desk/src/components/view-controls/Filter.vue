@@ -16,7 +16,7 @@
             </span>
           </template>
         </Button>
-        <Tooltip v-if="filters?.size" :text="__('Clear all Filter')">
+        <Tooltip v-if="filters?.size" :text="'Clear all Filter'">
           <div>
             <Button
               class="rounded-s-none border-s"
@@ -42,7 +42,7 @@
             <div v-if="isMobileView" class="flex flex-col gap-2">
               <div class="-mb-2 flex w-full items-center justify-between">
                 <div class="text-base text-ink-gray-5">
-                  {{ i == 0 ? __("Where") : __("And") }}
+                  {{ i == 0 ? "Where" : "And" }}
                 </div>
                 <Button
                   class="flex"
@@ -56,7 +56,7 @@
                   v-model="f.field.fieldname"
                   :options="filterableFields.data"
                   @update:modelValue="(e) => updateFilter(e, i)"
-                  :placeholder="__('First Name')"
+                  :placeholder="'First Name'"
                 />
               </div>
               <div id="operator">
@@ -65,7 +65,7 @@
                   v-model="f.operator"
                   @change="(e) => updateOperator(e, f)"
                   :options="getOperators(f.field.fieldtype, f.field.fieldname)"
-                  :placeholder="__('Equals')"
+                  :placeholder="'Equals'"
                 />
               </div>
               <div id="value" class="w-full">
@@ -81,14 +81,14 @@
             <div v-else class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 flex-1">
                 <div class="w-13 ps-2 text-end text-base text-ink-gray-5">
-                  {{ i == 0 ? __("Where") : __("And") }}
+                  {{ i == 0 ? "Where" : "And" }}
                 </div>
                 <div id="fieldname" class="!min-w-[140px]">
                   <Autocomplete
                     v-model="f.field.fieldname"
                     :options="filterableFields.data"
                     @update:modelValue="(e) => updateFilter(e, i)"
-                    :placeholder="__('First Name')"
+                    :placeholder="'First Name'"
                   />
                 </div>
                 <div id="operator">
@@ -100,7 +100,7 @@
                     :options="
                       getOperators(f.field.fieldtype, f.field.fieldname)
                     "
-                    :placeholder="__('Equals')"
+                    :placeholder="'Equals'"
                   />
                 </div>
                 <div id="value" class="!min-w-[140px] flex-1">
@@ -131,7 +131,7 @@
             <Autocomplete
               :options="filterableFields.data"
               @update:modelValue="(e) => setfilter(e)"
-              :placeholder="__('First name')"
+              :placeholder="'First name'"
             >
               <template #target="{ togglePopover }">
                 <Button
@@ -147,11 +147,11 @@
               </template>
             </Autocomplete>
             <Button
-              icon-left="lucide-filter-x"
+              icon-left="lucide-x"
               v-if="filters?.size"
               class="!text-ink-gray-5"
               variant="ghost"
-              :label="__('Clear all Filter')"
+              :label="'Clear all Filter'"
               @click="clearfilter(close)"
             />
           </div>
@@ -168,16 +168,14 @@ import { useDebounceFn } from "@vueuse/core";
 import {
   Button,
   Combobox,
+  DatePicker,
+  DateRangePicker,
+  DateTimePicker,
   FeatherIcon,
   FormControl,
   Popover,
   Tooltip,
 } from "frappe-ui";
-import {
-  DatePicker,
-  DateRangePicker,
-  DateTimePicker,
-} from "@/components/datepicker";
 import Autocomplete from "@/components/frappe-ui/Autocomplete.vue";
 import { computed, h, inject } from "vue";
 
@@ -241,34 +239,34 @@ function getOperators(fieldtype, fieldname) {
   if (typeString.includes(fieldtype)) {
     options.push(
       ...[
-        { label: __("Equals"), value: "equals" },
-        { label: __("Not Equals"), value: "not equals" },
-        { label: __("Like"), value: "like" },
-        { label: __("Not Like"), value: "not like" },
-        { label: __("In"), value: "in" },
-        { label: __("Not In"), value: "not in" },
-        { label: __("Is"), value: "is" },
+        { label: "Equals", value: "equals" },
+        { label: "Not Equals", value: "not equals" },
+        { label: "Like", value: "like" },
+        { label: "Not Like", value: "not like" },
+        { label: "In", value: "in" },
+        { label: "Not In", value: "not in" },
+        { label: "Is", value: "is" },
       ]
     );
   }
   if (fieldname === "_assign") {
     // TODO: make equals and not equals work
     options = [
-      { label: __("Like"), value: "like" },
-      { label: __("Not Like"), value: "not like" },
-      { label: __("Is"), value: "is" },
+      { label: "Like", value: "like" },
+      { label: "Not Like", value: "not like" },
+      { label: "Is", value: "is" },
     ];
   }
   if (typeNumber.includes(fieldtype)) {
     options.push(
       ...[
-        { label: __("Equals"), value: "equals" },
-        { label: __("Not Equals"), value: "not equals" },
-        { label: __("Like"), value: "like" },
-        { label: __("Not Like"), value: "not like" },
-        { label: __("In"), value: "in" },
-        { label: __("Not In"), value: "not in" },
-        { label: __("Is"), value: "is" },
+        { label: "Equals", value: "equals" },
+        { label: "Not Equals", value: "not equals" },
+        { label: "Like", value: "like" },
+        { label: "Not Like", value: "not like" },
+        { label: "In", value: "in" },
+        { label: "Not In", value: "not in" },
+        { label: "Is", value: "is" },
         { label: "<", value: "<" },
         { label: ">", value: ">" },
         { label: "<=", value: "<=" },
@@ -279,62 +277,62 @@ function getOperators(fieldtype, fieldname) {
   if (typeSelect.includes(fieldtype)) {
     options.push(
       ...[
-        { label: __("Equals"), value: "equals" },
-        { label: __("Not Equals"), value: "not equals" },
-        { label: __("In"), value: "in" },
-        { label: __("Not In"), value: "not in" },
-        { label: __("Is"), value: "is" },
+        { label: "Equals", value: "equals" },
+        { label: "Not Equals", value: "not equals" },
+        { label: "In", value: "in" },
+        { label: "Not In", value: "not in" },
+        { label: "Is", value: "is" },
       ]
     );
   }
   if (typeLink.includes(fieldtype)) {
     options.push(
       ...[
-        { label: __("Equals"), value: "equals" },
-        { label: __("Not Equals"), value: "not equals" },
-        { label: __("Like"), value: "like" },
-        { label: __("Not Like"), value: "not like" },
-        { label: __("In"), value: "in" },
-        { label: __("Not In"), value: "not in" },
-        { label: __("Is"), value: "is" },
+        { label: "Equals", value: "equals" },
+        { label: "Not Equals", value: "not equals" },
+        { label: "Like", value: "like" },
+        { label: "Not Like", value: "not like" },
+        { label: "In", value: "in" },
+        { label: "Not In", value: "not in" },
+        { label: "Is", value: "is" },
       ]
     );
   }
   if (typeCheck.includes(fieldtype)) {
-    options.push(...[{ label: __("Equals"), value: "equals" }]);
+    options.push(...[{ label: "Equals", value: "equals" }]);
   }
   if (["Duration"].includes(fieldtype)) {
     options.push(
       ...[
-        { label: __("Like"), value: "like" },
-        { label: __("Not Like"), value: "not like" },
-        { label: __("In"), value: "in" },
-        { label: __("Not In"), value: "not in" },
-        { label: __("Is"), value: "is" },
+        { label: "Like", value: "like" },
+        { label: "Not Like", value: "not like" },
+        { label: "In", value: "in" },
+        { label: "Not In", value: "not in" },
+        { label: "Is", value: "is" },
       ]
     );
   }
   if (typeDate.includes(fieldtype)) {
     options.push(
       ...[
-        { label: __("Equals"), value: "equals" },
-        { label: __("Not Equals"), value: "not equals" },
-        { label: __("Is"), value: "is" },
+        { label: "Equals", value: "equals" },
+        { label: "Not Equals", value: "not equals" },
+        { label: "Is", value: "is" },
         { label: ">", value: ">" },
         { label: "<", value: "<" },
         { label: ">=", value: ">=" },
         { label: "<=", value: "<=" },
-        { label: __("Between"), value: "between" },
-        { label: __("Timespan"), value: "timespan" },
+        { label: "Between", value: "between" },
+        { label: "Timespan", value: "timespan" },
       ]
     );
   }
   if (typeRating.includes(fieldtype)) {
     options.push(
       ...[
-        { label: __("Equals"), value: "equals" },
-        { label: __("Not Equals"), value: "not equals" },
-        { label: __("Is"), value: "is" },
+        { label: "Equals", value: "equals" },
+        { label: "Not Equals", value: "not equals" },
+        { label: "Is", value: "is" },
         { label: ">", value: ">" },
         { label: "<", value: "<" },
         { label: ">=", value: ">=" },
@@ -353,18 +351,18 @@ function getValueControl(f) {
       type: "select",
       options: [
         {
-          label: __("Set"),
+          label: "Set",
           value: "set",
         },
         {
-          label: __("Not Set"),
+          label: "Not Set",
           value: "not set",
         },
       ],
     });
   } else if (operator == "timespan") {
     return h(Combobox, {
-      options: getTimespanOptions(),
+      options: timespanOptions,
       trigger: "button",
       modelValue: f.value,
       "onUpdate:modelValue": (v) => updateValue(v, f),
@@ -377,7 +375,7 @@ function getValueControl(f) {
     return h(FormControl, {
       type: "select",
       options: _options.map((o) => ({
-        label: __(o),
+        label: o,
         value: o,
       })),
     });
@@ -635,36 +633,36 @@ const oppositeOperatorMap = {
   timespan: "timespan",
 };
 
-const getTimespanOptions = () => [
-  { label: __("Last 7 Days"), value: "last 7 days" },
-  { label: __("Last 14 Days"), value: "last 14 days" },
-  { label: __("Last 30 Days"), value: "last 30 days" },
-  { label: __("Last 90 Days"), value: "last 90 days" },
+const timespanOptions = [
+  { label: "Last 7 Days", value: "last 7 days" },
+  { label: "Last 14 Days", value: "last 14 days" },
+  { label: "Last 30 Days", value: "last 30 days" },
+  { label: "Last 90 Days", value: "last 90 days" },
 
-  { label: __("Last Week"), value: "last week" },
-  { label: __("Last Month"), value: "last month" },
-  { label: __("Last Quarter"), value: "last quarter" },
-  { label: __("Last 6 Months"), value: "last 6 months" },
-  { label: __("Last Year"), value: "last year" },
+  { label: "Last Week", value: "last week" },
+  { label: "Last Month", value: "last month" },
+  { label: "Last Quarter", value: "last quarter" },
+  { label: "Last 6 Months", value: "last 6 months" },
+  { label: "Last Year", value: "last year" },
 
-  { label: __("Yesterday"), value: "yesterday" },
-  { label: __("Today"), value: "today" },
-  { label: __("Tomorrow"), value: "tomorrow" },
+  { label: "Yesterday", value: "yesterday" },
+  { label: "Today", value: "today" },
+  { label: "Tomorrow", value: "tomorrow" },
 
-  { label: __("This Week"), value: "this week" },
-  { label: __("This Month"), value: "this month" },
-  { label: __("This Quarter"), value: "this quarter" },
-  { label: __("This Year"), value: "this year" },
+  { label: "This Week", value: "this week" },
+  { label: "This Month", value: "this month" },
+  { label: "This Quarter", value: "this quarter" },
+  { label: "This Year", value: "this year" },
 
-  { label: __("Next 7 Days"), value: "next 7 days" },
-  { label: __("Next 14 Days"), value: "next 14 days" },
-  { label: __("Next 30 Days"), value: "next 30 days" },
+  { label: "Next 7 Days", value: "next 7 days" },
+  { label: "Next 14 Days", value: "next 14 days" },
+  { label: "Next 30 Days", value: "next 30 days" },
 
-  { label: __("Next Week"), value: "next week" },
-  { label: __("Next Month"), value: "next month" },
-  { label: __("Next Quarter"), value: "next quarter" },
-  { label: __("Next 6 Months"), value: "next 6 months" },
-  { label: __("Next Year"), value: "next year" },
+  { label: "Next Week", value: "next week" },
+  { label: "Next Month", value: "next month" },
+  { label: "Next Quarter", value: "next quarter" },
+  { label: "Next 6 Months", value: "next 6 months" },
+  { label: "Next Year", value: "next year" },
 ];
 
 const debouncedApply = useDebounceFn(() => {

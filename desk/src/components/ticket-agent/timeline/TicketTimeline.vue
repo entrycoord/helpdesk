@@ -9,7 +9,7 @@
     <TimelineContainer ref="timelineContainer">
       <ActivityTimeline
         ref="timelineRef"
-        class="px-5 pb-6"
+        class="px-5 pb-[calc(1.5rem+var(--composer-reserve,0px))]"
         :class="pinnedComments.length ? 'scroll-pt-14 pt-14' : 'pt-5'"
         :activities="filtered"
         :loading="_loading"
@@ -46,24 +46,29 @@
         </template>
 
         <template #item-email="{ activity }">
-          <EmailItem :email="withEmailFixups(activity)">
+          <EmailItem :email="withEmailFixups(activity)" hide-subject>
             <template #actions>
-              <Button
-                variant="ghost"
-                :tooltip="__('Reply')"
-                @click="reply(activity)"
-              >
-                <template #icon><ReplyIcon class="text-ink-gray-7" /></template>
-              </Button>
-              <Button
-                variant="ghost"
-                :tooltip="__('Reply All')"
-                @click="replyAll(activity)"
-              >
-                <template #icon
-                  ><ReplyAllIcon class="text-ink-gray-7"
-                /></template>
-              </Button>
+              <!-- a WhatsApp ticket is answered on WhatsApp, never by email -->
+              <template v-if="ticket.doc?.source !== 'WhatsApp'">
+                <Button
+                  variant="ghost"
+                  :tooltip="__('Reply')"
+                  @click="reply(activity)"
+                >
+                  <template #icon
+                    ><ReplyIcon class="text-ink-gray-7"
+                  /></template>
+                </Button>
+                <Button
+                  variant="ghost"
+                  :tooltip="__('Reply All')"
+                  @click="replyAll(activity)"
+                >
+                  <template #icon
+                    ><ReplyAllIcon class="text-ink-gray-7"
+                  /></template>
+                </Button>
+              </template>
               <Dropdown align="end" :options="emailOptions(activity)">
                 <Button
                   icon="lucide-more-horizontal"
@@ -123,6 +128,7 @@ export const SHARED_VISIBLE_TYPES: VisibleTypes = [
   "email",
   "comment",
   "log",
+  "tag_log",
   { version: VERSION_FIELDS },
 ];
 </script>
@@ -147,8 +153,9 @@ import { useAuthStore } from "@/stores/auth";
 import { globalStore } from "@/stores/globalStore";
 import { useUserStore } from "@/stores/user";
 import { __ } from "@/translation";
-import { TicketSymbol } from "@/types";
+import { ReplyPayload, TicketSymbol } from "@/types";
 import { copyActivityLink } from "@/utils";
+import { plainTextToHtml } from "@helpdesk/shared/utils";
 import {
   ActivityTimeline,
   EmailItem,
@@ -185,7 +192,9 @@ const props = defineProps<{
   tab: string;
   tabLabel: string;
 }>();
-const emit = defineEmits<{ "email:reply": [payload: object] }>();
+const emit = defineEmits<{
+  "email:reply": [payload: ReplyPayload];
+}>();
 
 const route = useRoute();
 const router = useRouter();
@@ -351,15 +360,9 @@ function withTagNamesBold(activity: LogActivity): LogActivity {
 function withEmailFixups(activity: EmailActivity): EmailActivity {
   const data = { ...activity.data };
   // portal tickets have no real delivery pipeline; hide the badge
-  if (ticket.value?.doc?.via_customer_portal) delete data.deliveryStatus;
-  if (isPlainText(data.content)) {
-    data.content = data.content.replace(/\n/g, "<br>");
-  }
+  if (ticket.value?.doc?.source === "Portal") delete data.deliveryStatus;
+  data.content = plainTextToHtml(data.content);
   return { ...activity, data };
-}
-
-function isPlainText(content: string): boolean {
-  return !/<[a-z][\s\S]*>/i.test(content ?? "");
 }
 
 function isFirstEmail(activity: EmailActivity): boolean {
@@ -368,7 +371,11 @@ function isFirstEmail(activity: EmailActivity): boolean {
 }
 
 function showSplitOption(activity: EmailActivity): boolean {
-  return !isFirstEmail(activity) && ticket.value?.doc?.status !== "Closed";
+  return (
+    !isFirstEmail(activity) &&
+    ticket.value?.doc?.status !== "Closed" &&
+    ticket.value?.doc?.source !== "WhatsApp"
+  );
 }
 
 // sender is an email address; userId may be the raw session user
@@ -376,6 +383,13 @@ function isSelf(email: string): boolean {
   return (
     authStore.userId === email || getUser(authStore.userId)?.email === email
   );
+}
+
+// pass the sender name along, the composer then needs no lookup to label the chip
+function senderAddress(activity: EmailActivity) {
+  const { sender } = activity.data;
+  const name = activity.author?.fullname;
+  return name && name !== sender ? `${name} <${sender}>` : sender;
 }
 
 // The server leaves out the user's and the site's mailbox addresses, so the browser never gets that list and an
@@ -404,7 +418,9 @@ async function reply(activity: EmailActivity) {
   }
   emit("email:reply", {
     content,
-    to: isSelf(sender) ? activity.data.to : sender,
+    to: isSelf(sender)
+      ? splitRecipients(activity.data.to, [])
+      : [senderAddress(activity)],
   });
 }
 
@@ -422,7 +438,7 @@ async function replyAll(activity: EmailActivity) {
   const isSender = isSelf(sender);
   emit("email:reply", {
     content,
-    to: isSender ? filteredTo.join(", ") : sender,
+    to: isSender ? filteredTo : [senderAddress(activity)],
     cc: isSender ? filteredCc : [...filteredTo, ...filteredCc],
     bcc: filteredBcc,
   });
@@ -458,8 +474,6 @@ let highlightTimer: ReturnType<typeof setTimeout> | undefined;
 // The row can reach the DOM a few renders after the feed resolves, so a single
 // attempt lands only if it happens to be the last one. Keep trying instead; the
 // link stays in the URL until it does, which is also what stops the retries.
-// ponytail: 2s of polling, enough for any feed we render; a MutationObserver on
-// the timeline would be the exact version if that ever stops being true.
 function scrollToHighlight(attemptsLeft = 20) {
   clearTimeout(highlightTimer);
   const raw = route.query.highlight;
@@ -540,23 +554,22 @@ function reloadPinsOnChange(payload: unknown) {
     extras.reload();
 }
 
+function onReactionUpdate(data: { ticket_id: string }) {
+  if (data.ticket_id === props.ticketId) extras.reload();
+}
+
 let unregisterFeed: () => void;
 
 onMounted(() => {
   unregisterFeed = registerTicketFeed(props.ticketId, refreshAndScroll);
-  $socket.on(
-    "helpdesk:comment-reaction-update",
-    (data: { ticket_id: string }) => {
-      if (data.ticket_id === props.ticketId) extras.reload();
-    }
-  );
+  $socket.on("helpdesk:comment-reaction-update", onReactionUpdate);
   $socket.on("docinfo_update", enrichLiveComment);
   $socket.on("docinfo_update", reloadPinsOnChange);
 });
 
 onBeforeUnmount(() => {
   unregisterFeed?.();
-  $socket.off("helpdesk:comment-reaction-update");
+  $socket.off("helpdesk:comment-reaction-update", onReactionUpdate);
   $socket.off("docinfo_update", enrichLiveComment);
   $socket.off("docinfo_update", reloadPinsOnChange);
 });

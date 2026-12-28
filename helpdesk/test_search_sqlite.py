@@ -2,10 +2,11 @@ from unittest.mock import patch
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
+from frappe.utils import get_user_by_email
 
 from helpdesk.patches import relabel_comment_search_index
 from helpdesk.search_sqlite import HelpdeskSearch
-from helpdesk.test_utils import create_user, make_ticket
+from helpdesk.test_utils import create_user, make_ticket, use_test_index
 
 RESTRICTED_USER = "helpdesk-search-user@example.com"
 
@@ -53,7 +54,7 @@ class TestSearchPermissionFilter(FrappeTestCase):
             {"reference_ticket": None, "reference_name": None},
         ]
 
-        frappe.set_user(RESTRICTED_USER)
+        frappe.set_user(get_user_by_email(RESTRICTED_USER))
         kept = HelpdeskSearch()._drop_unpermitted(rows)
 
         self.assertEqual(
@@ -78,18 +79,13 @@ class TestSearchIndexRelabel(FrappeTestCase):
     TEST_INDEX = "test_relabel_search.db"
 
     def setUp(self):
-        self.search = HelpdeskSearch(db_name=self.TEST_INDEX)
-        self.search.drop_index()
+        self.search = use_test_index(
+            self, HelpdeskSearch, self.TEST_INDEX, relabel_comment_search_index
+        )
         self.search._ensure_fts_table()
-        self.addCleanup(self.search.drop_index)
 
     def run_patch(self) -> None:
-        with patch.object(
-            relabel_comment_search_index,
-            "HelpdeskSearch",
-            lambda: HelpdeskSearch(db_name=self.TEST_INDEX),
-        ):
-            relabel_comment_search_index.execute()
+        relabel_comment_search_index.execute()
 
     def insert_row(self, doc_id: str, doctype: str, name: str, ticket) -> None:
         self.search.sql(

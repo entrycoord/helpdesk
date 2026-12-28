@@ -1,5 +1,6 @@
-import { dayjs, dayjsLocal } from "frappe-ui";
 import { __ } from "@/translation";
+import { isSlaMissed, twoUnitDuration } from "@helpdesk/shared/utils";
+import { dayjsLocal } from "frappe-ui";
 import { computed, type ComputedRef, type Ref } from "vue";
 
 export type SLAState = "due" | "fulfilled" | "overdue" | "failed" | "hold";
@@ -41,14 +42,6 @@ export function slaTextColor(metric: SLAMetric): string {
   return metric.state === "due" ? "text-ink-gray-7" : inkClasses[metric.color];
 }
 
-/** Display text, e.g. "Fulfilled in 3h 20m", "Due in 2d 4h", "On Hold" */
-export function slaLabel(metric: SLAMetric): string {
-  if (metric.state !== "fulfilled") return metric.value;
-  return metric.fulfilledIn
-    ? __("Fulfilled in {0}", [metric.fulfilledIn])
-    : __("Fulfilled");
-}
-
 export function useSLA(ticket: Ref<TicketLike | null | undefined>): {
   firstResponse: ComputedRef<SLAMetric | null>;
   resolution: ComputedRef<SLAMetric | null>;
@@ -66,10 +59,7 @@ export function useSLA(ticket: Ref<TicketLike | null | undefined>): {
     if (!d.sla) return null; // nothing promised, so nothing to report against
 
     if (d.first_responded_on) {
-      const inTime =
-        !d.response_by ||
-        dayjsLocal(d.first_responded_on).isBefore(dayjsLocal(d.response_by));
-      if (inTime) {
+      if (!isSlaMissed(d.first_responded_on, d.response_by)) {
         return {
           ...metric("fulfilled", "", "green", {
             dueBy: d.response_by,
@@ -134,10 +124,7 @@ export function useSLA(ticket: Ref<TicketLike | null | undefined>): {
     }
 
     if (d.resolution_date) {
-      const inTime =
-        !d.resolution_by ||
-        dayjsLocal(d.resolution_date).isBefore(dayjsLocal(d.resolution_by));
-      if (inTime) {
+      if (!isSlaMissed(d.resolution_date, d.resolution_by)) {
         return {
           ...metric("fulfilled", "", "green", {
             dueBy: d.resolution_by,
@@ -213,37 +200,4 @@ function coarseDuration(date: string): string {
     .startOf("minute")
     .diff(dayjsLocal().startOf("minute"));
   return twoUnitDuration(Math.abs(diff));
-}
-
-/** Format a duration using its two most significant units, e.g. "1d 9h" */
-function twoUnitDuration(milliseconds: number): string {
-  const duration = dayjs.duration(milliseconds);
-
-  const years = duration.years();
-  const months = duration.months();
-  const days = duration.days();
-  const hours = duration.hours();
-  const minutes = duration.minutes();
-  const seconds = duration.seconds();
-
-  // Compact units, e.g. "1d 9h". "{0}h" and "{0}m" are shared with utils.ts.
-  const y = (n: number) => __("{0}y", [n]);
-  const mo = (n: number) => __("{0}mo", [n]);
-  const d = (n: number) => __("{0}d", [n]);
-  const h = (n: number) => __("{0}h", [n]);
-  const m = (n: number) => __("{0}m", [n]);
-  const s = (n: number) => __("{0}s", [n]);
-
-  if (years > 0) {
-    return `${y(years)} ${mo(months)}`;
-  } else if (months > 0) {
-    return `${mo(months)} ${d(days)}`;
-  } else if (days > 0) {
-    return `${d(days)} ${h(hours)}`;
-  } else if (hours > 0) {
-    return `${h(hours)} ${m(minutes)}`;
-  } else if (minutes > 0) {
-    return seconds > 0 ? `${m(minutes)} ${s(seconds)}` : m(minutes);
-  }
-  return s(seconds);
 }

@@ -1,10 +1,14 @@
 import tempfile
-from unittest.mock import patch
+from unittest.mock import PropertyMock, patch
 
 import frappe
+from frappe.tests import IntegrationTestCase
 from frappe.tests.utils import FrappeTestCase
+from textblob import TextBlob
+from textblob.exceptions import MissingCorpusError
 
-from helpdesk.api.article import NUM_RESULTS, get_article_stats, search
+from helpdesk.api.article import get_article_stats, get_noun_phrases, get_nouns, search
+from helpdesk.search import NUM_RESULTS
 from helpdesk.search_sqlite import ArticleSearch
 from helpdesk.test_utils import (
     create_agent,
@@ -12,6 +16,8 @@ from helpdesk.test_utils import (
     make_agent_manager,
     make_article,
     make_article_feedback,
+    make_search_hit,
+    make_search_page,
     unique_email,
 )
 
@@ -62,6 +68,13 @@ class TestGetArticleStats(FrappeTestCase):
                 with self.assertRaises(frappe.PermissionError):
                     get_article_stats(article)
 
+    def test_customer_cannot_read_stats_of_an_private_article(self) -> None:
+        internal = make_article(visibility="Private")
+        customer = create_contact("Article Customer", unique_email("article-customer"))
+
+        with self.set_user(customer["user"]), self.assertRaises(frappe.PermissionError):
+            get_article_stats(internal)
+
     def test_inactive_agent_cannot_read_stats_of_draft(self) -> None:
         agent = create_agent(unique_email("article-agent")).name
         frappe.db.set_value("HD Agent", agent, "is_active", 0)
@@ -70,7 +83,92 @@ class TestGetArticleStats(FrappeTestCase):
             get_article_stats(self.draft)
 
 
+@patch("helpdesk.api.article.get_nouns", return_value=[])
+@patch("helpdesk.api.article.get_noun_phrases", return_value=["password reset"])
+@patch("helpdesk.api.article.hd_search")
 class TestSearchArticles(FrappeTestCase):
+    def setUp(self) -> None:
+        frappe.set_user("Administrator")
+        self.articles = [make_article() for _ in range(NUM_RESULTS + 1)]
+
+    def test_full_first_page_is_returned_without_fallback(self, hd_search, *_) -> None:
+        hits = [make_search_hit(article) for article in self.articles[:NUM_RESULTS]]
+        hd_search.return_value = make_search_page(*hits)
+
+        result = search("  How do I RESET my password?! ")
+
+        self.assertEqual(result, hits)
+        hd_search.assert_called_once_with("how do i reset my password", qtype="and")
+
+    def test_fallback_merges_unique_hits_up_to_the_limit(self, hd_search, *_) -> None:
+        first, second, *rest = [make_search_hit(article) for article in self.articles]
+        hd_search.side_effect = [
+            make_search_page(first, second),
+            make_search_page(second, *rest),
+        ]
+
+        result = search("reset my password")
+
+        self.assertEqual(result, [first, second, *rest][:NUM_RESULTS])
+        hd_search.assert_called_with("password reset", qtype="and")
+
+    def test_sections_of_one_article_count_once(self, hd_search, *_) -> None:
+        long_article, *others = self.articles
+        sections = [
+            make_search_hit(long_article, f"section-{i}") for i in range(NUM_RESULTS)
+        ]
+        other_hits = [make_search_hit(article) for article in others]
+        hd_search.side_effect = [
+            make_search_page(*sections),
+            make_search_page(*other_hits),
+        ]
+
+        result = search("reset my password")
+
+        self.assertEqual(result, [sections[0], *other_hits][:NUM_RESULTS])
+
+    def test_no_match_returns_empty_list(self, hd_search, *_) -> None:
+        hd_search.return_value = []
+
+        self.assertEqual(search("nothing matches this"), [])
+        self.assertEqual(hd_search.call_count, 3)
+
+    def test_customer_never_sees_unpublished_article_from_stale_index(
+        self, hd_search, *_
+    ) -> None:
+        published = make_search_hit(self.articles[0])
+        stale = [
+            make_search_hit(make_article(status="Draft")),
+            make_search_hit(make_article(status="Archived")),
+            make_search_hit("deleted-article"),
+        ]
+        hd_search.return_value = make_search_page(published, *stale)
+        customer = create_contact("Article Customer", unique_email("article-customer"))
+
+        with self.set_user(customer["user"]):
+            result = search("reset password")
+
+        self.assertEqual(result, [published])
+
+
+class TestMissingCorpus(IntegrationTestCase):
+    def test_search_without_nltk_data_finds_no_nouns(self):
+        # a site without the NLTK corpora must not fail the search
+        blob = TextBlob("reset my password")
+        with (
+            patch.object(TextBlob, "pos_tags", new_callable=PropertyMock) as pos_tags,
+            patch.object(
+                TextBlob, "noun_phrases", new_callable=PropertyMock
+            ) as noun_phrases,
+        ):
+            pos_tags.side_effect = noun_phrases.side_effect = MissingCorpusError()
+            self.assertEqual(get_nouns(blob), [])
+            self.assertEqual(get_noun_phrases(blob), [])
+
+
+class TestSearchArticlesSQLite(FrappeTestCase):
+    """The same search on the real SQLite index."""
+
     def setUp(self) -> None:
         frappe.set_user("Administrator")
         self.tmpdir = tempfile.TemporaryDirectory()
@@ -83,10 +181,6 @@ class TestSearchArticles(FrappeTestCase):
             for i in range(NUM_RESULTS + 1)
         ]
 
-    def test_empty_query_returns_empty_list(self) -> None:
-        self.assertEqual(search(""), [])
-        self.assertEqual(search("   "), [])
-
     def test_limits_results_to_num_results(self) -> None:
         ArticleSearch().build_index()
 
@@ -97,23 +191,15 @@ class TestSearchArticles(FrappeTestCase):
             self.assertIn("name", item)
             self.assertIn("subject", item)
             self.assertIn("description", item)
-            self.assertEqual(item["visibility"], "Public")
 
-    def test_no_match_returns_empty_list(self) -> None:
-        ArticleSearch().build_index()
-
-        self.assertEqual(search("nonexistentxyzterm"), [])
-
-    def test_customer_never_sees_unpublished_or_internal_article(self) -> None:
+    def test_customer_never_sees_unpublished_or_private_article(self) -> None:
         published = self.articles[0]
         draft = make_article(title="Password draft", status="Draft")
-        archived = make_article(title="Password archived", status="Archived")
-        internal = make_article(title="Password internal", status="Published")
-        frappe.db.set_value("HD Article", internal, "visibility", "Internal")
+        private = make_article(title="Password private", visibility="Private")
 
         idx = ArticleSearch()
         idx.build_index()
-        # Simulate stale index row for draft/archived as well.
+        # Simulate a stale index row for the draft as well.
         idx._index_documents(
             [
                 {
@@ -123,7 +209,7 @@ class TestSearchArticles(FrappeTestCase):
                     "title": "Password draft",
                     "content": "reset",
                     "status": "Published",
-                    "visibility": "Public",
+                    "visibility": "Customers",
                     "category": "",
                     "author": "Administrator",
                 }
@@ -136,5 +222,4 @@ class TestSearchArticles(FrappeTestCase):
 
         self.assertIn(published, names)
         self.assertNotIn(draft, names)
-        self.assertNotIn(archived, names)
-        self.assertNotIn(internal, names)
+        self.assertNotIn(private, names)

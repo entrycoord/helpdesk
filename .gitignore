@@ -37,6 +37,7 @@ CLAUDE.md
 
 
 helpdesk/docs/current
+helpdesk/public/app_builds
 helpdesk/public/desk
 helpdesk/public/frontend
 helpdesk/public/node_modules
@@ -47,3 +48,6 @@ desk/stats.html
 e2e/.auth
 playwright-report
 test-results
+
+# the pinned whatsapp release @whatsapp/ui is built from when the app is not on the bench
+desk/.cache

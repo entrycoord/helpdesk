@@ -1,5 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
-import type { Api } from "../helpers/api";
+import { runScheduledJob, type Api } from "../helpers/api";
 import { raiseTicket } from "../helpers/factories";
 import { expect, test, uid, usePersona } from "../helpers/fixtures";
 import { TicketList } from "../helpers/list";
@@ -124,9 +124,20 @@ test("the command palette finds a ticket and opens it", async ({ page, api, apiA
   // The Desktop Chrome device reports a Windows user agent, so Mod is Control.
   await page.keyboard.press("Control+k");
   const palette = page.getByRole("dialog", { name: "Command Palette" });
-  await palette.getByRole("combobox").fill(token);
+  await palette.getByRole("textbox", { name: "Search commands" }).fill(token);
   await palette.getByRole("option", { name: new RegExp(`${token} subject`) }).click();
   await expect(page).toHaveURL(new RegExp(`/helpdesk/tickets/${ticket.name}`));
+});
+
+test("the command palette does not open over the settings dialog", async ({ page }) => {
+  await new TicketList(page).goto();
+  await page.keyboard.press("Control+,");
+  const settings = page.getByRole("dialog");
+  await expect(settings).toBeVisible();
+
+  await page.keyboard.press("Control+k");
+  await expect(page.getByRole("dialog", { name: "Command Palette" })).toBeHidden();
+  await expect(settings).toBeVisible();
 });
 
 test("search finds a ticket by text that is only in a comment", async ({
@@ -163,13 +174,13 @@ test("a notification opens its ticket and mark all as read clears it", async ({
     await api.call("frappe.desk.form.assign_to.add", {
       doctype: "HD Ticket",
       name: ticket.name,
-      assign_to: JSON.stringify([personas.agent2.email]),
+      assign_to: JSON.stringify([(await api.userId(personas.agent2.email))]),
     });
   }
-  const log = (ticket: { name: string }) =>
+  const log = async (ticket: { name: string }) =>
     api.list("Notification Log", {
       fields: ["name", "read"],
-      filters: { for_user: personas.agent2.email, document_name: ticket.name },
+      filters: { for_user: (await api.userId(personas.agent2.email)), document_name: ticket.name },
     });
   await expect.poll(async () => (await log(second)).length).toBe(1);
 
@@ -261,12 +272,12 @@ async function seedFilterNotifications(api: Api, apiAs: (key: PersonaKey) => Pro
     await api.call("frappe.desk.form.assign_to.add", {
       doctype: "HD Ticket",
       name: ticket.name,
-      assign_to: JSON.stringify([personas.agent2.email]),
+      assign_to: JSON.stringify([(await api.userId(personas.agent2.email))]),
     });
   }
   const mentioned = await raiseTicket(customer);
   const note = `Filter mention ${uid()}`;
-  const email = personas.agent2.email;
+  const email = (await api.userId(personas.agent2.email));
   await addComment(
     await apiAs("agent"),
     mentioned.name,
@@ -300,7 +311,7 @@ function chartBoxes(layout: any[]) {
 }
 
 async function dropHomeLayout(api: Api) {
-  const name = await api.exists("HD Field Layout", { user: personas.agent2.email });
+  const name = await api.exists("HD Field Layout", { user: (await api.userId(personas.agent2.email)) });
   if (name) await api.delete("HD Field Layout", name);
 }
 
@@ -339,15 +350,6 @@ async function indexForSearch(api: Api, token: string) {
       { timeout: 30_000, intervals: [1_000] }
     )
     .toBeGreaterThan(0);
-}
-
-async function runScheduledJob(api: Api, method: string) {
-  const [job] = await api.list("Scheduled Job Type", { filters: { method } });
-  // index_docs_in_queue is frappe develop only; v16 indexes on save
-  if (!job) return;
-  await api.call("frappe.core.doctype.scheduled_job_type.scheduled_job_type.execute_event", {
-    doc: JSON.stringify({ name: job.name }),
-  });
 }
 
 // The browser runs in UTC (see playwright.config.ts), so the date is computed in UTC too.

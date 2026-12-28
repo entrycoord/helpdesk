@@ -58,6 +58,7 @@ import SetContactPhoneModal from "@/components/ticket/SetContactPhoneModal.vue";
 import { useActiveViewers } from "@/composables/realtime";
 import {
   reloadTicket,
+  reloadTicketTags,
   revalidateTicket,
   useTicket,
 } from "@/composables/useTicket";
@@ -66,8 +67,9 @@ import {
   useTicketNavigation,
 } from "@/composables/useTicketNavigation";
 import { globalStore } from "@/stores/globalStore";
-import { __ } from "@/translation";
 import { useTelephonyStore } from "@/stores/telephony";
+import { useUserStore } from "@/stores/user";
+import { __ } from "@/translation";
 import {
   AssigneeSymbol,
   Customizations,
@@ -88,7 +90,7 @@ import { useRoute } from "vue-router";
 import { showCommentBox, showEmailBox } from "./modalStates";
 
 const telephonyStore = useTelephonyStore();
-
+const { getUser } = useUserStore();
 const { $socket } = globalStore();
 
 const props = defineProps({
@@ -217,20 +219,9 @@ onMounted(() => {
   });
   ticketsToNavigate.reload();
 
-  $socket.on("ticket_update", (data: TicketUpdateData) => {
-    if (data.ticket_id === ticket.value?.name) {
-      // Notify the user about the update
-      toast.info(
-        __("User {0} updated {1} to {2}", [data.user, data.field, data.value])
-      );
-    }
-  });
-
-  $socket.on("helpdesk:ticket-update", (data: { ticket_id: string }) => {
-    if (data.ticket_id == props.ticketId) {
-      reloadTicket(props.ticketId);
-    }
-  });
+  $socket.on("ticket_update", onTicketUpdate);
+  $socket.on("helpdesk:ticket-update", onHelpdeskTicketUpdate);
+  $socket.on("doc_update", onDocUpdate);
 });
 
 onBeforeUnmount(() => {
@@ -238,9 +229,35 @@ onBeforeUnmount(() => {
   showEmailBox.value = false;
   showCommentBox.value = false;
 
-  $socket.off("ticket_update");
-  $socket.off("helpdesk:ticket-update");
+  $socket.off("ticket_update", onTicketUpdate);
+  $socket.off("helpdesk:ticket-update", onHelpdeskTicketUpdate);
+  $socket.off("doc_update", onDocUpdate);
 });
+
+function onTicketUpdate(data: TicketUpdateData) {
+  if (data.ticket_id === ticket.value?.name) {
+    toast.info(
+      __("{0} updated {1} to {2}", [
+        getUser(data.user).full_name,
+        data.field,
+        data.value,
+      ])
+    );
+  }
+}
+
+// Another agent's tag change sends only doc_update. The picker reloads its own chips,
+// but the palette and the tag event read the doc, so its tags follow here.
+function onDocUpdate(data: { doctype: string; name: string }) {
+  if (data.doctype === "HD Ticket" && data.name === props.ticketId)
+    reloadTicketTags(props.ticketId);
+}
+
+function onHelpdeskTicketUpdate(data: { ticket_id: string }) {
+  if (data.ticket_id == props.ticketId) {
+    reloadTicket(props.ticketId);
+  }
+}
 usePageMeta(() => {
   if (!ticket.value?.doc?.name) {
     return { title: props.ticketId };

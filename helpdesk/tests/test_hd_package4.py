@@ -130,7 +130,7 @@ class TestKBVersionHistoryAndRestore(_StandaloneFrappeTestCase):
                         ["title", "Previous Title", "Current Title"],
                         ["content", "<p>Previous</p>", "<p>Current</p>"],
                         ["category", "Old Category Name", "New Category Name"],
-                        ["visibility", "Internal", "Public"],
+                        ["visibility", "Private", "Public"],
                         ["status", "Közzétéve", "Piszkozat"],
                     ]
                 }
@@ -170,7 +170,7 @@ class TestKBVersionHistoryAndRestore(_StandaloneFrappeTestCase):
         self.assertEqual(article_doc.title, "Previous Title")
         self.assertEqual(article_doc.content, "<p>Previous</p>")
         self.assertEqual(article_doc.category, "CAT-OLD")
-        self.assertEqual(article_doc.visibility, "Internal")
+        self.assertEqual(article_doc.visibility, "Private")
         self.assertEqual(article_doc.status, "Draft")
         self.assertEqual(res["status"], "Draft")
         self.assertEqual(

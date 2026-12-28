@@ -39,6 +39,9 @@ export const useAuthStore = defineStore("auth", () => {
   );
 
   const userId: ComputedRef<string> = computed(() => user__.value.user_id);
+  const userEmail: ComputedRef<string> = computed(
+    () => user__.value.user_email
+  );
   const userImage: ComputedRef<string> = computed(
     () => user__.value.user_image
   );
@@ -55,6 +58,12 @@ export const useAuthStore = defineStore("auth", () => {
   );
   const availabilityChangedBy: ComputedRef<string> = computed(
     () => user__.value.availability_changed_by || ""
+  );
+  const availabilityExpiresOn: ComputedRef<string> = computed(
+    () => user__.value.availability_expires_on || ""
+  );
+  const defaultAgentStatus: ComputedRef<string> = computed(
+    () => user__.value.default_agent_status || ""
   );
   const timezone: ComputedRef<string> = computed(() => user__.value.time_zone);
   const language: ComputedRef<string> = computed(() => user__.value.language);
@@ -94,12 +103,15 @@ export const useAuthStore = defineStore("auth", () => {
     reloadUser,
     userFirstName,
     userId,
+    userEmail,
     userImage,
     userName,
     username,
     availability,
     availabilityChangedOn,
     availabilityChangedBy,
+    availabilityExpiresOn,
+    defaultAgentStatus,
     timezone,
     language,
     userTeams,

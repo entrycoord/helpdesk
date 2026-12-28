@@ -2,7 +2,7 @@
   <SettingsLayoutBase>
     <template #title>
       <div class="flex items-center gap-2">
-        <h1 class="text-md-semibold text-ink-gray-8">
+        <h1 class="text-lg font-semibold text-ink-gray-8">
           {{ __("Field Dependencies") }}
         </h1>
       </div>
@@ -54,8 +54,9 @@
           "
           variant="badge"
           :icon="FieldDependencyIcon"
-          :title="__('No field dependency found')"
-          :description="__('Add one to get started.')"
+          :title="__('No field dependencies found')"
+          :on-create="() => $emit('update:step', 'fd')"
+          documentation-link="https://docs.frappe.io/helpdesk/field-dependency"
         />
 
         <div
@@ -88,9 +89,13 @@
                   <span>{{ getFieldDependencyLabel(row.name) }}</span>
                 </div>
                 <div class="col-span-2 flex items-center gap-1">
-                  <Avatar size="sm" :image="row.owner" :label="row.owner" />
+                  <Avatar
+                    size="sm"
+                    :image="getUser(row.owner).user_image"
+                    :label="getUser(row.owner).full_name"
+                  />
                   <span class="text-base text-ink-gray-7 truncate">{{
-                    row.owner
+                    getUser(row.owner).full_name
                   }}</span>
                 </div>
                 <div
@@ -148,7 +153,7 @@ import {
   Switch,
   toast,
 } from "frappe-ui";
-import EmptyState from "@/components/EmptyState.vue";
+import EmptyState from "@helpdesk/shared/EmptyState.vue";
 import { getFieldDependencyLabel, ConfirmDelete } from "@/utils";
 import { onMounted, ref } from "vue";
 import { fieldDependenciesList } from "./fieldDependency";
@@ -156,8 +161,10 @@ import FieldDependencyIcon from "@/components/icons/FieldDependencyIcon.vue";
 import { __ } from "@/translation";
 import SettingsLayoutBase from "@/components/layouts/SettingsLayoutBase.vue";
 import { useHelpUrl } from "@/composables/useHelpUrl";
+import { useUserStore } from "@/stores/user";
 
 const { helpUrl } = useHelpUrl();
+const { getUser } = useUserStore();
 
 onMounted(() => {
   fieldDependenciesList.reload();

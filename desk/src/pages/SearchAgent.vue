@@ -216,9 +216,9 @@
 <script setup lang="ts">
 import { LayoutHeader } from "@/components";
 import SearchMultiSelect from "@/components/SearchMultiSelect.vue";
-import { useShortcut } from "@/composables/shortcuts";
+import { useShortcut } from "@helpdesk/shared/shortcuts";
 import { __ } from "@/translation";
-import { getDateFormat, getTimeFormat, isCustomerPortal } from "@/utils";
+import { getDateFormat, getTimeFormat } from "@/utils";
 import LucideBookOpen from "~icons/lucide/book-open";
 import {
   Breadcrumbs,
@@ -449,7 +449,7 @@ function getItemRoute(item: SearchResultItem) {
     };
   } else if (item.doctype === "HD Article") {
     return {
-      name: isCustomerPortal.value ? "ArticlePublic" : "Article",
+      name: "Article",
       params: { articleId: item.name },
     };
   }

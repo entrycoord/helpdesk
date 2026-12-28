@@ -106,7 +106,6 @@
           __('Average response and resolution metrics not available')
         "
         variant="overlay"
-        text="md"
       />
     </div>
     <div v-else class="flex flex-col mt-5 grow w-full">
@@ -146,7 +145,7 @@ import { DateRangePicker } from "@/components/datepicker";
 import { ECharts } from "frappe-ui/experimental";
 import { dataTheme, formatDuration, zeroDuration } from "@/utils";
 import { __ } from "@/translation";
-import EmptyState from "@/components/EmptyState.vue";
+import EmptyState from "@helpdesk/shared/EmptyState.vue";
 
 type MetricsData = {
   averages: {

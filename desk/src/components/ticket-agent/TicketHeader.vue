@@ -86,12 +86,18 @@
     @update="ticket.reload()"
   />
   <TicketSubjectModal v-model="showSubjectDialog" />
+  <MarkAsSpamDialog
+    v-if="ticket.doc.raised_by"
+    v-model="showSpamDialog"
+    :ticket="ticket.doc.name"
+    :sender="ticket.doc.raised_by"
+  />
 </template>
 
 <script setup lang="ts">
 import LucideChevronUp from "~icons/lucide/chevron-up";
 import LucideChevronDown from "~icons/lucide/chevron-down";
-import Icon from "@/components/Icon.vue";
+import Icon from "@helpdesk/shared/Icon.vue";
 import {
   customActionIconLeft,
   resolveButtonIcon,
@@ -99,14 +105,13 @@ import {
 } from "@/buttonIcons";
 import { MultipleAvatar } from "@/components";
 import LayoutHeader from "@/components/LayoutHeader.vue";
+import MarkAsSpamDialog from "@/components/ticket/MarkAsSpamDialog.vue";
 import TicketMergeModal from "@/components/ticket/TicketMergeModal.vue";
 import { showMergeModal } from "@/pages/ticket/modalStates";
-import {
-  createToast,
-  setupCustomizations,
-} from "@/composables/formCustomisation";
+import { setupCustomizations } from "@helpdesk/shared/formScripts";
 import { useNotifyTicketUpdate } from "@/composables/realtime";
-import { useShortcut } from "@/composables/shortcuts";
+import { useShortcut } from "@helpdesk/shared/shortcuts";
+import { reloadTicketFeed } from "@/composables/useTicket";
 import { useView } from "@/composables/useView";
 import { useAuthStore } from "@/stores/auth";
 import { globalStore } from "@/stores/globalStore";
@@ -135,11 +140,13 @@ import {
   watchEffect,
 } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import LucideMailWarning from "~icons/lucide/mail-warning";
 import LucideMerge from "~icons/lucide/merge";
 import { IndicatorIcon } from "../icons";
 import TicketSubjectModal from "./TicketSubjectModal.vue";
-const { isAdmin } = useAuthStore();
+const { isAdmin, isManager } = useAuthStore();
 const { $dialog } = globalStore();
+const showSpamDialog = ref(false);
 
 defineProps({
   viewers: {
@@ -167,7 +174,10 @@ const statusDropdown = computed(() => {
     onClick: () => {
       notifyTicketUpdate("Status", o.label_agent);
       if (ticket.value.doc.status === o.label_agent) return;
-      ticket.value.setValue.submit({ status: o.label_agent });
+      ticket.value.setValue.submit(
+        { status: o.label_agent },
+        { onSuccess: () => reloadTicketFeed(ticket.value.name) }
+      );
     },
     icon: () =>
       h(IndicatorIcon, {
@@ -248,6 +258,7 @@ const ticketCount = createResource({
 const showMergeOption = computed(() => {
   return (
     !ticket?.value?.doc?.is_merged &&
+    ticket?.value?.doc?.source !== "WhatsApp" &&
     ["Open", "Paused"].includes(ticket?.value?.doc?.status_category) &&
     ticketCount.data > 1
   );
@@ -261,6 +272,19 @@ const defaultActions = computed(() => {
       icon: LucideMerge,
       condition: () => !ticket.value.doc.is_merged,
       onClick: () => (showMergeModal.value = true),
+    });
+  }
+
+  // managers only, as in Suspended emails; the server refuses a ticket that received no email
+  if (
+    (isAdmin || isManager) &&
+    ticket.value.doc.raised_by?.includes("@") &&
+    ticket.value.doc.source !== "WhatsApp"
+  ) {
+    items.push({
+      label: __("Mark as spam"),
+      icon: LucideMailWarning,
+      onClick: () => (showSpamDialog.value = true),
     });
   }
 
@@ -337,10 +361,8 @@ const customizationCtx = computed(() => ({
   doc: ticket?.value?.doc,
   call,
   router,
-  toast,
   $dialog: globalStore().$dialog,
   updateField,
-  createToast,
 }));
 
 // to manage the correct  customization context for actions, happens because of navigation between tickets using buttons

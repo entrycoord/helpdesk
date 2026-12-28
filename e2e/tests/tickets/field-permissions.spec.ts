@@ -25,11 +25,13 @@ test.describe("field permission notice", () => {
     restoreSettings = await snapshotSettings(api, [
       NOTICE,
       "show_customer_portal_permission_notice",
+      "show_ticket_source_notice",
     ]);
-    // the customer portal notice has its own Learn more button
+    // the other notices have their own Learn more buttons
     await api.update("HD Settings", "HD Settings", {
       [NOTICE]: 1,
       show_customer_portal_permission_notice: 0,
+      show_ticket_source_notice: 0,
     });
   });
 
@@ -48,6 +50,8 @@ test.describe("field permission notice", () => {
     const banner = page.getByText(text);
     await expect(banner).toBeVisible();
 
+    // the folded notice stack shows only the title row until hovered
+    await page.getByText("Ticket fields update", { exact: true }).hover();
     await page.getByRole("button", { name: "Learn more" }).click();
     const dialog = page.getByRole("dialog", { name: "Ticket fields have changed" });
     await expect(dialog.getByRole("link", { name: "See how" })).toHaveAttribute(
@@ -77,7 +81,7 @@ test.describe("field permission notice", () => {
   test("agents and customers never see it", async ({ pageAs }) => {
     for (const [persona, url] of [
       ["agent", "/helpdesk/tickets"],
-      ["customer", "/helpdesk/my-tickets"],
+      ["customer", "/help/my-tickets"],
     ] as const) {
       const page = await pageAs(persona);
       await page.goto(url);
@@ -106,11 +110,11 @@ test.describe("Default template rows", () => {
     await api.update("HD Ticket", ticket.name, { priority: "High", ticket_type: "Bug" });
 
     const customer = await pageAs("customer");
-    await customer.goto("/helpdesk/my-tickets/new");
+    await customer.goto("/help/my-tickets/new");
     await expect(customer.getByText("Priority", { exact: true })).toBeVisible();
     await expect(customer.getByText("Ticket Type", { exact: true })).toHaveCount(0);
 
-    await customer.goto(`/helpdesk/my-tickets/${ticket.name}`);
+    await customer.goto(`/help/my-tickets/${ticket.name}`);
     await expect(customer.getByText("High", { exact: true })).toBeVisible();
     await expect(customer.getByText("Bug", { exact: true })).toHaveCount(0);
 
@@ -141,12 +145,15 @@ test.describe("Default template rows", () => {
     );
     try {
       const page = await pageAs("customer");
-      await page.goto(`/helpdesk/my-tickets/${ticket.name}`);
+      await page.goto(`/help/my-tickets/${ticket.name}`);
       await page.getByRole("button", { name: "E2E Set Priority" }).click();
       await expect.poll(async () => (await api.get("HD Ticket", ticket.name)).priority).toBe("Low");
 
-      const refused = page.waitForResponse((r) =>
-        r.url().endsWith("/api/method/frappe.client.set_value")
+      // Only the type's save: the priority save's response may still be in flight.
+      const refused = page.waitForResponse(
+        (r) =>
+          r.url().endsWith("/api/method/frappe.client.set_value") &&
+          (r.request().postData() || "").includes("ticket_type")
       );
       await page.getByRole("button", { name: "E2E Set Type" }).click();
       expect((await refused).status()).toBe(403);

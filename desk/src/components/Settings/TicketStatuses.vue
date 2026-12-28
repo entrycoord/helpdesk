@@ -229,7 +229,7 @@
 </template>
 
 <script setup lang="ts">
-import EmptyState from "@/components/EmptyState.vue";
+import EmptyState from "@helpdesk/shared/EmptyState.vue";
 import { IndicatorIcon } from "@/components/icons";
 import SettingsLayoutBase from "@/components/layouts/SettingsLayoutBase.vue";
 import { parseColor, useTicketStatusStore } from "@/stores/ticketStatus";

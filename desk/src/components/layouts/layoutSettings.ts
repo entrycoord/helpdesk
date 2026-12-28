@@ -58,16 +58,3 @@ export const agentPortalSidebarOptions = [
     to: "MyDrafts",
   },
 ];
-
-export const customerPortalSidebarOptions = [
-  {
-    label: __("Tickets"),
-    icon: LucideTicket,
-    to: "TicketsCustomer",
-  },
-  {
-    label: __("Knowledge Base"),
-    icon: LucideBookOpen,
-    to: "CustomerKnowledgeBase",
-  },
-];

@@ -64,11 +64,7 @@
               <!-- 9px = the Link triggers' 8px padding + 1px border, so chips
                  and the add button start on the same column as the values -->
               <div class="min-w-0 flex-1 py-0.5 ps-[9px]">
-                <Tags
-                  doctype="HD Ticket"
-                  :name="ticket.doc?.name"
-                  :tags="ticket.doc?._user_tags"
-                />
+                <TicketTags />
               </div>
             </div>
           </div>
@@ -150,9 +146,9 @@
 </template>
 
 <script setup lang="ts">
-import { parseField } from "@/composables/formCustomisation";
+import { parseField } from "@/composables/fieldDependsOn";
 import { useNotifyTicketUpdate } from "@/composables/realtime";
-import { useShortcut } from "@/composables/shortcuts";
+import { useShortcut } from "@helpdesk/shared/shortcuts";
 import { getMeta } from "@/stores/meta";
 import { useTicketStatusStore } from "@/stores/ticketStatus";
 import { __ } from "@/translation.ts";
@@ -168,12 +164,12 @@ import { dayjs } from "frappe-ui";
 import { computed, inject, ref } from "vue";
 import FieldLabel from "../FieldLabel.vue";
 import Section from "../Section.vue";
-import Tags from "../tag/Tags.vue";
 import TicketField from "../TicketField.vue";
 import AssignTo from "./AssignTo.vue";
 import TicketContact from "./TicketContact.vue";
 import TicketFeedback from "./TicketFeedback.vue";
 import TicketSLA from "./TicketSLA.vue";
+import TicketTags from "./TicketTags.vue";
 
 const ticket = inject(TicketSymbol)!;
 const assignees = inject(AssigneeSymbol)!;

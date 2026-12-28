@@ -1,27 +1,5 @@
 import frappe
 
-from helpdesk.consts import WELCOME_TICKET_SUBJECTS
-
-
-@frappe.whitelist()
-def get_first_ticket(ticket: str | None = None):
-    """Get first ticket created except the default ticket"""
-    # If a cached ticket ID was passed, verify it still exists
-    if ticket and frappe.db.exists("HD Ticket", ticket):
-        return ticket
-
-    result = frappe.get_all(
-        "HD Ticket",
-        filters={
-            "subject": ["not in", list(WELCOME_TICKET_SUBJECTS)],
-            "owner": ["=", frappe.session.user],
-        },
-        fields=["name"],
-        order_by="creation asc",
-        limit=1,
-    )
-    return result[0].name if result else None
-
 
 @frappe.whitelist()
 def get_general_category_id():

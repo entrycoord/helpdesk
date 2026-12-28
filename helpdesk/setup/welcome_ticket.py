@@ -1,5 +1,6 @@
 import frappe
 from frappe.desk.form.assign_to import add as add_assign
+from frappe.utils.html_utils import sanitize_html
 
 from helpdesk.consts import WELCOME_TICKET_SUBJECT
 
@@ -62,8 +63,13 @@ def create_ticket():
     d.description = rendered_content
     d.raised_by = AUTHOR_EMAIl
     d.contact = AUTHOR_NAME
-    d.via_customer_portal = True
+    d.source = "Portal"
     d.insert()
+    # install skips sanitizing and description is set only once; store what the next
+    # save would, after insert so the first email keeps its autoplaying videos
+    d.db_set(
+        "description", sanitize_html(d.description, linkify=True), update_modified=False
+    )
     add_assign(
         {
             "doctype": "HD Ticket",

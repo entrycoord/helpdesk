@@ -1,59 +1,13 @@
-import { createResource, dayjs } from "frappe-ui";
-import { shallowRef } from "vue";
-import type { App } from "vue";
+// TODO: drop after #3846/#3847 merge; import from shared directly.
+import {
+  __,
+  loadTranslations as loadSharedTranslations,
+  translations,
+} from "@helpdesk/shared/translation";
+import { dayjs } from "frappe-ui";
+import { watch } from "vue";
 
-// Reactive, so a `__()` evaluated inside a computed or render function is
-// re-evaluated once the dictionary arrives instead of staying English.
-const messages = shallowRef<Record<string, string>>(
-  (("translatedMessages" in window ? window["translatedMessages"] : null) ??
-    {}) as Record<string, string>
-);
-
-// Same lookup as Frappe's own `__(message, replace, context)`: a contextual row is stored
-// under `message:context`, the plain row under `message`.
-function getTranslatedMessage(message: string, context?: string): string {
-  if (context) {
-    const contextual = messages.value[`${message}:${context}`];
-    if (contextual) return contextual;
-  }
-  return messages.value[message] || message;
-}
-
-type Replacement = string | number;
-
-function translate(message: string): string;
-function translate(message: string, ...args: Replacement[]): string;
-function translate(message: string, args: Replacement[]): string;
-function translate(
-  message: string,
-  args: Replacement[] | null | undefined,
-  context: string
-): string;
-function translate(
-  message: string,
-  ...args: (Replacement | Replacement[] | null | undefined)[]
-): string {
-  let context: string | undefined;
-  if (
-    args.length === 2 &&
-    (args[0] == null || Array.isArray(args[0])) &&
-    typeof args[1] === "string"
-  ) {
-    context = args[1];
-    args = [args[0]];
-  }
-  const translatedMessage = getTranslatedMessage(message, context);
-  const values = args.flat().filter((v) => v != null) as Replacement[];
-  if (values.length === 0) {
-    return translatedMessage;
-  }
-  return translatedMessage.replace(/{(\d+)}/g, function (match, index) {
-    const value = values[Number(index)];
-    return value === undefined ? match : String(value);
-  });
-}
-
-export const __ = translate;
+export { __, translationPlugin } from "@helpdesk/shared/translation";
 
 // Load only the requested locale. The boot language is resolved by Frappe for
 // this user; browser language and site defaults may be different.
@@ -124,7 +78,7 @@ function applyRelativeTimeLocale() {
   ];
   if (
     required.every(([key, placeholder]) => {
-      const value = messages.value[key];
+      const value = translations.value[key];
       return (
         value && value !== key && (!placeholder || value.includes(placeholder))
       );
@@ -134,46 +88,16 @@ function applyRelativeTimeLocale() {
   }
 }
 
-function setMessages(data: Record<string, string>) {
-  (window as any).translatedMessages = data;
-  messages.value = data;
-  applyRelativeTimeLocale();
-}
-
-/** Fetches the dictionary. Awaited before the app mounts, so the very first
- *  render is already translated; a slow or failed request never blocks it. */
+/** Date locale and dictionary. Awaited before the app mounts. */
 export async function loadTranslations(timeoutMs = 4000): Promise<void> {
   await applyDateLocale();
-  if (Object.keys(messages.value).length) {
-    applyRelativeTimeLocale();
-    return;
-  }
-  try {
-    // the endpoint only answers GET, which `call()` does not send
-    const resource = createResource({
-      url: "helpdesk.api.general.get_translations",
-      method: "GET",
-    });
-    const data = await Promise.race([
-      resource.fetch(),
-      new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error("timeout")), timeoutMs)
-      ),
-    ]);
-    setMessages(data as Record<string, string>);
-  } catch (e) {
-    console.warn("Translations could not be loaded", e);
-  }
-}
-
-export function translationPlugin(app: App<Element>) {
-  app.config.globalProperties.__ = translate;
-  const windowObj = window as any;
-  windowObj.__ = translate;
+  // a dictionary that arrives after the timeout still applies
+  watch(translations, applyRelativeTimeLocale, { immediate: true });
+  await loadSharedTranslations(timeoutMs);
 }
 
 declare module "@vue/runtime-core" {
   interface ComponentCustomProperties {
-    __: typeof translate;
+    __: typeof __;
   }
 }
