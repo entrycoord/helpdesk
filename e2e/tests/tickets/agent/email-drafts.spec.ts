@@ -50,7 +50,8 @@ const draftsOf = (api: Api, ticket: string) =>
 
 async function openReply(page: import("@playwright/test").Page, ticket: string) {
   await openTicket(page, ticket);
-  await page.getByRole("button", { name: /^Reply/ }).first().click();
+  // the composer pill shows the draft's text instead of "Send a reply", so the shortcut opens it
+  await page.keyboard.press("r");
   await expect(composer(page)).toBeVisible();
 }
 

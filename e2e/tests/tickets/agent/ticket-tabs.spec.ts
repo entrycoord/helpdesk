@@ -12,7 +12,8 @@ test("phone ticket tabs: none is cut off, the rest sits in the More tabs menu", 
   page,
   ticket,
 }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+  // narrow enough that Details, Activity and Comments do not fit in one row
+  await page.setViewportSize({ width: 280, height: 700 });
   await openTicket(page, ticket.name);
 
   const row = page.locator("[data-slot='tab-list']");
