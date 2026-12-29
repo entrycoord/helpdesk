@@ -9,12 +9,18 @@ const HELP_URL = "https://docs.example.test/perm-levels-in-helpdesk";
 
 // The help link is shown only when the site delivers a help_url with get_config
 // (Branding Settings in platform_customize); a fresh test site has none.
+// the desk reads its config from the page boot (window.hd_config), not from get_config
 async function serveHelpUrl(page: Page, helpUrl: string) {
-  await page.route("**/api/method/helpdesk.api.config.get_config", async (route) => {
-    const response = await route.fetch();
-    const body = await response.json();
-    await route.fulfill({ response, json: { message: { ...body.message, help_url: helpUrl } } });
-  });
+  await page.addInitScript((url) => {
+    let config: Record<string, unknown> | undefined;
+    Object.defineProperty(window, "hd_config", {
+      configurable: true,
+      get: () => config,
+      set: (value) => {
+        config = value && { ...value, help_url: url };
+      },
+    });
+  }, helpUrl);
 }
 
 test.describe("field permission notice", () => {
@@ -72,6 +78,8 @@ test.describe("field permission notice", () => {
   test("the dialog has no docs link while no help URL is configured", async ({ pageAs }) => {
     const page = await pageAs("manager");
     await page.goto("/helpdesk/tickets");
+    // the folded notice stack shows only the title row until hovered
+    await page.getByText("Ticket fields update", { exact: true }).hover();
     await page.getByRole("button", { name: "Learn more" }).click();
     const dialog = page.getByRole("dialog", { name: "Ticket fields have changed" });
     await expect(dialog).toBeVisible();

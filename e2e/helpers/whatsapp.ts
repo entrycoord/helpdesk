@@ -6,6 +6,26 @@ import type { Api } from "./api";
 import { uid } from "./factories";
 import { siteHeader } from "./site";
 
+/**
+ * A ticket from WhatsApp on a server without the app: the source is offered only while the ticket is
+ * created, as if the app had been there. Needs an admin `api`.
+ */
+export async function insertWhatsAppTicketWithoutApp(api: Api, values: Record<string, unknown>) {
+  const setter = await api.insert("Property Setter", {
+    doctype_or_field: "DocField",
+    doc_type: "HD Ticket",
+    field_name: "source",
+    property: "options",
+    property_type: "Text",
+    value: "Email\nPortal\nWhatsApp",
+  });
+  try {
+    return await api.insert("HD Ticket", { ...values, source: "WhatsApp" });
+  } finally {
+    await api.delete("Property Setter", String(setter.name));
+  }
+}
+
 /** Meta's display number for every fake Business Number. */
 export const FAKE_DISPLAY_NUMBER = "+1 555-010-0199";
 

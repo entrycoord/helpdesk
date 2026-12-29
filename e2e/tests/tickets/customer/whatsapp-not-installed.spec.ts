@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import type { Page } from "@playwright/test";
 import { expect, test, uid, usePersona } from "../../../helpers/fixtures";
+import { insertWhatsAppTicketWithoutApp } from "../../../helpers/whatsapp";
 import { emailOf } from "../../../helpers/personas";
 
 usePersona("customer");
@@ -24,9 +25,8 @@ for (const viewport of [
     test.use({ viewport });
 
     test("a WhatsApp ticket says the conversation is unavailable once the app is gone", async ({ page, api }) => {
-      const { name: ticket } = await api.insert("HD Ticket", {
+      const { name: ticket } = await insertWhatsAppTicketWithoutApp(api, {
         subject: `Uninstalled WhatsApp ${uid()}`,
-        source: "WhatsApp",
         raised_by: emailOf("customer"),
       });
       await page.route(`**/api/method/${API}.get_messages`, (route) =>

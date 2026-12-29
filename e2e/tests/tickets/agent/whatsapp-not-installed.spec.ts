@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import type { Page } from "@playwright/test";
 import { expect, test, uid, usePersona } from "../../../helpers/fixtures";
+import { insertWhatsAppTicketWithoutApp } from "../../../helpers/whatsapp";
 import { openTicket } from "../../../helpers/ticket";
 
 usePersona("agent");
@@ -39,9 +40,8 @@ for (const viewport of [
     test.use({ viewport });
 
     test("a WhatsApp ticket shows no WhatsApp tab or reply, only comments, without the whatsapp app", async ({ page, api }) => {
-      const { name: ticket } = await api.insert("HD Ticket", {
+      const { name: ticket } = await insertWhatsAppTicketWithoutApp(api, {
         subject: `Uninstalled WhatsApp ${uid()}`,
-        source: "WhatsApp",
       });
       await hideWhatsAppApp(page);
 

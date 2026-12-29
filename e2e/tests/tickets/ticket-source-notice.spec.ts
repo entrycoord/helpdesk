@@ -52,10 +52,8 @@ for (const [viewport, size] of [
         `/app/hd-form-script/${encodeURIComponent(script)}`
       );
 
-      await dialog.getByRole("button", { name: "Copy fix prompt" }).click();
-      await expect(page.getByText("Fix prompt copied")).toBeVisible();
-      const prompt = await page.evaluate(() => navigator.clipboard.readText());
-      expect(prompt).toContain(`- HD Form Script: ${script}`);
+      // the upstream button that copies a prompt for a named AI assistant is gone (white label)
+      await expect(dialog.getByRole("button", { name: "Copy fix prompt" })).toHaveCount(0);
 
       await dialog.getByRole("button", { name: "Got it" }).click();
       await expect(dialog).toHaveCount(0);

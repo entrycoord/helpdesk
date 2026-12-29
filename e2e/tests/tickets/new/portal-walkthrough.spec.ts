@@ -111,6 +111,8 @@ test.describe("template", () => {
       doctype: "System Settings",
       field: "date_format",
     });
+    // set, not assumed: sites differ
+    await api.update("System Settings", "System Settings", { date_format: "yyyy-mm-dd" });
     try {
       await page.goto("/help/my-tickets/new");
       const subject = await fillBasics(page);
@@ -118,13 +120,13 @@ test.describe("template", () => {
       await date.fill("2026-10-15");
       await date.press("Enter");
       // the picker shows the site's own format
-      expect(format).toBe("yyyy-mm-dd");
       await expect(date).toHaveValue("2026-10-15");
       await createButton(page).click();
       await expect(page).toHaveURL(/\/help\/my-tickets\/\d+$/);
       const [ticket] = await api.list("HD Ticket", { filters: { subject }, fields: ["e2e_date"] });
       expect(ticket.e2e_date).toBe("2026-10-15");
     } finally {
+      await api.update("System Settings", "System Settings", { date_format: format });
       await restore();
     }
   });
