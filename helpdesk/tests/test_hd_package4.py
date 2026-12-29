@@ -388,8 +388,9 @@ class TestTargetDateAndSchema(_StandaloneFrappeTestCase):
         ticket_json = _load_json(HD_TICKET_JSON)
         settings_json = _load_json(HD_SETTINGS_JSON)
 
-        self.assertEqual(ticket_json["modified"], "2026-12-03 15:00:00.000000")
-        self.assertEqual(settings_json["modified"], "2026-12-03 15:00:00.000000")
+        # migrate only reloads a doctype whose stamp is newer than the site's; a merge bumps it again
+        self.assertGreaterEqual(ticket_json["modified"], "2026-12-03 15:00:00.000000")
+        self.assertGreaterEqual(settings_json["modified"], "2026-12-03 15:00:00.000000")
 
         target_field = next(
             (f for f in ticket_json["fields"] if f["fieldname"] == "target_date"), None
