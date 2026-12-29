@@ -31,6 +31,18 @@ class TestPortalFields(FrappeTestCase):
         template.append("fields", {"fieldname": SHARED, "visible_to": "Everyone"})
         template.save()
 
+    @classmethod
+    def tearDownClass(cls) -> None:
+        # creating a custom field commits, so the rollback does not take these back
+        frappe.set_user("Administrator")
+        template = frappe.get_doc("HD Ticket Template", "Default")
+        template.fields = [row for row in template.fields if row.fieldname not in (INTERNAL, SHARED)]
+        template.save()
+        for fieldname in (INTERNAL, UNLISTED, SHARED):
+            frappe.delete_doc("Custom Field", f"HD Ticket-{fieldname}", ignore_missing=True)
+        frappe.db.commit()
+        super().tearDownClass()
+
     def tearDown(self) -> None:
         frappe.set_user("Administrator")
 
