@@ -5,11 +5,13 @@ import { spritePlugin } from 'frappe-ui/experimental'
 import { ROUTES } from '@helpdesk/shared/portalRoutes'
 import { __ } from '@helpdesk/shared/translation'
 import { setLocalTimezone } from '@helpdesk/shared/timezone'
+import { useDateLocale } from '@helpdesk/shared/dateLocale'
 
 // From boot: must be set before the first date renders.
 setConfig('systemTimezone', window.boot?.system_timezone)
 // The zone picked in Settings, else the system's.
 setLocalTimezone(window.boot?.user_timezone)
+useDateLocale(window.boot?.lang)
 
 // Stored icons can be any lucide name, beyond Studio's build-time classes.
 if (!document.getElementById('lucide-sprite')) spritePlugin.install()

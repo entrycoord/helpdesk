@@ -1,3 +1,4 @@
+import { DATE_FORMATS } from '@helpdesk/shared/utils'
 import { computed, type Ref } from 'vue'
 import { dayjsLocal } from '@helpdesk/shared/timezone'
 import { __ } from '@helpdesk/shared/translation'
@@ -43,5 +44,5 @@ function dayLabel(at: ReturnType<typeof dayjsLocal>) {
   const today = dayjsLocal()
   if (at.isSame(today, 'day')) return __('Today')
   if (at.isSame(today.subtract(1, 'day'), 'day')) return __('Yesterday')
-  return at.format(at.isSame(today, 'year') ? 'D MMMM' : 'D MMMM YYYY')
+  return at.format(DATE_FORMATS.short)
 }

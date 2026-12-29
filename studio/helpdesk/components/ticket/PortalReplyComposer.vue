@@ -57,6 +57,7 @@
         :submit-label="submitLabel"
         :submitting="submitting"
         :upload-function="uploadFunction"
+        :toolbar="toolbar"
         @update:model-value="emit('update:modelValue', $event)"
         @submit="emit('submit', { ...$event, reset: () => composer?.reset() })"
       />
@@ -73,7 +74,11 @@ import {
   useWindowSize,
 } from "@vueuse/core";
 import { Avatar } from "frappe-ui";
-import { CommentComposer } from "@framework/ui/components/Composer";
+import {
+  CommentComposer,
+  fullToolbar,
+} from "@framework/ui/components/Composer";
+import { translatedMenu } from "@helpdesk/shared/editorMenu";
 import { __ } from "@helpdesk/shared/translation";
 
 // Releasing below this closes the editor.
@@ -115,6 +120,7 @@ const draft = computed(() => {
   return (text || "").replace(/\s+/g, " ").trim();
 });
 const composer = ref<InstanceType<typeof CommentComposer> | null>(null);
+const toolbar = computed(() => translatedMenu(fullToolbar));
 
 // Keyed on the editor too: it can mount open before the editor exists.
 watch(

@@ -4,6 +4,7 @@ from frappe.utils import escape_html, get_system_timezone
 from frappe.website.utils import get_home_page
 
 from helpdesk.api.config import get_favicon, get_served_config
+from helpdesk.api.general import get_reader_language
 from helpdesk.utils import can_read_knowledge_base, capture_customer_event
 from helpdesk.www.helpdesk.index import get_head_scripts, get_head_stylesheets
 
@@ -18,6 +19,8 @@ def get_boot() -> dict:
         )
     ) or {}
     return {
+        # the language of the dictionary, so dates read in it too
+        "lang": get_reader_language(),
         "system_timezone": get_system_timezone(),
         # The zone the customer picked in Settings, else the system's, as on the desk.
         "user_timezone": user.get("time_zone") or get_system_timezone(),

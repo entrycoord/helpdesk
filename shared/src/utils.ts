@@ -400,10 +400,21 @@ export function uploadableFileTypes(isAgent: boolean) {
   return isAgent ? undefined : CUSTOMER_FILE_TYPES;
 }
 
+// The portal follows the site's System Settings formats, as the desk does; the
+// English ones apply until the page has them.
+const siteDate = () => (window as any).date_format?.toUpperCase();
+const siteClock = () => (window as any).time_format?.replace(":ss", "");
+
 export const DATE_FORMATS = {
-  clock: "h:mm A",
-  short: "D MMM YYYY",
-  step: "ddd D MMM, h:mm A",
+  get clock(): string {
+    return siteClock() || "h:mm A";
+  },
+  get short(): string {
+    return siteDate() || "D MMM YYYY";
+  },
+  get step(): string {
+    return siteDate() ? `${siteDate()} ${this.clock}` : "ddd D MMM, h:mm A";
+  },
 };
 
 export function parseJson(value: unknown, fallback: any = undefined) {

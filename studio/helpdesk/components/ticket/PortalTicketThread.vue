@@ -33,6 +33,7 @@ import {
 import { dayjs } from "frappe-ui";
 import {
   ActivityTimeline,
+  EmailItem,
   useActivityTimeline,
 } from "@framework/ui/components/ActivityTimeline";
 import { plainTextToHtml } from "@helpdesk/shared/utils";
@@ -240,11 +241,15 @@ const TicketEmails = defineComponent({
             ? null
             : props.authors
             ? h(PortalChatList, { rows: chatRows.value, paginate })
-            : h(ActivityTimeline, {
-                activities: rows.value,
-                loading: loading.value,
-                paginate,
-              }),
+            : h(
+                ActivityTimeline,
+                { activities: rows.value, loading: loading.value, paginate },
+                {
+                  // the ticket's title is above; the framework's subject line is English only
+                  "item-email": ({ activity }: { activity: any }) =>
+                    h(EmailItem, { email: activity, hideSubject: true }),
+                }
+              ),
         ]
       );
   },

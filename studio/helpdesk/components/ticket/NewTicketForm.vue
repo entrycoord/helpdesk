@@ -122,6 +122,7 @@ import { FormLayout, evaluateDependsOn } from "@framework/ui/FormLayout";
 import DOMPurify from "dompurify";
 import { applyFieldFilters } from "@helpdesk/shared/formScripts";
 import { __ } from "@helpdesk/shared/translation";
+import { translatedMenu } from "@helpdesk/shared/editorMenu";
 import { HandleExcelPaste } from "@helpdesk/shared/tiptap";
 import {
   isContentEmpty,
@@ -148,7 +149,7 @@ const editorExtensions = [
   RichTextKit.configure({ toc: {}, iframe: false }),
   HandleExcelPaste,
 ];
-const menuItems: MenuItem[] = [
+const baseMenuItems: MenuItem[] = [
   Paragraph,
   HeadingGroup,
   Separator,
@@ -176,6 +177,7 @@ const menuItems: MenuItem[] = [
   Undo,
   Redo,
 ];
+const menuItems = computed(() => translatedMenu(baseMenuItems));
 
 const props = withDefaults(
   defineProps<{
