@@ -152,7 +152,7 @@ import { articleMeta, countLabel } from "@helpdesk/shared/utils";
 const MAX_RESULTS = 6;
 const KEY_HINTS = [
   { combos: ["ArrowUp", "ArrowDown"], label: __("Navigate") },
-  { combos: ["Enter"], label: __("Open") },
+  { combos: ["Enter"], label: __("Open", null, "keyboard hint") },
   { combos: ["Escape"], label: __("Close") },
 ];
 

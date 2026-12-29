@@ -225,7 +225,7 @@ export default function setup(context) {
     // Empty hides the header button.
     pageActionLabel: computed(() => {
       if (!ticket.data) return ''
-      if (!isLocked.value) return __('Close')
+      if (!isLocked.value) return __('Close', null, 'close ticket')
       return session.canCreateTicket.value ? session.raiseTicketLabel.value : ''
     }),
     pageActionIcon: computed(() => {
