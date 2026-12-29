@@ -12,7 +12,7 @@
           <!-- Author Info -->
           <div class="flex gap-1 items-center flex-1 me-7 max-w-fit">
             <UserAvatar :name="user.name" :expand="true" />
-            <span>{{ __("in") }}</span>
+            <span>{{ __("in", null, "article author in category") }}</span>
             <Link
               class="form-control"
               doctype="HD Article Category"
