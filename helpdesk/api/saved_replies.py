@@ -13,6 +13,30 @@ from helpdesk.helpdesk.doctype.hd_saved_reply.hd_saved_reply import (
 )
 from helpdesk.utils import agent_only
 
+# The only `frappe.utils` a saved reply gets: date, number and currency formatting, none reads records.
+TEMPLATE_UTILS = (
+    "add_days",
+    "add_months",
+    "add_to_date",
+    "cint",
+    "date_diff",
+    "flt",
+    "fmt_money",
+    "format_date",
+    "format_datetime",
+    "format_duration",
+    "format_time",
+    "formatdate",
+    "get_datetime",
+    "getdate",
+    "money_in_words",
+    "now_datetime",
+    "nowdate",
+    "pretty_date",
+    "rounded",
+    "today",
+)
+
 
 @frappe.whitelist()
 @agent_only
@@ -41,10 +65,11 @@ def get_rendered_saved_reply(ticket_id: str, saved_reply_id: str | None = None):
 
 
 def render_message(message: str | None, context: dict) -> str:
-    """Render a saved reply with the given fields and nothing else."""
+    """Render a saved reply with the given fields and formatting helpers only."""
     # Any agent can write a saved reply, and frappe.render_template would also
     # give it frappe.db and frappe.get_all, which read without permission checks.
     env = ImmutableSandboxedEnvironment(undefined=ChainableUndefined)
+    env.globals["frappe"] = {"utils": {name: getattr(frappe.utils, name) for name in TEMPLATE_UTILS}}
     return env.from_string(message or "").render(context)
 
 

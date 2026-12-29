@@ -241,6 +241,7 @@ override_whitelisted_methods = {
     "frappe.realtime.can_subscribe_doc": "helpdesk.overrides.realtime.can_subscribe_doc",
     "frappe.desk.form.activity.get_activity_timeline": "helpdesk.overrides.activity.get_activity_timeline",
     "frappe.desk.form.activity.get_more_email_activities": "helpdesk.overrides.activity.get_more_email_activities",
+    "frappe.desk.form.activity.get_more_milestone_activities": "helpdesk.overrides.activity.get_more_milestone_activities",
     "frappe.desk.form.load.getdoc": "helpdesk.overrides.activity.getdoc",
     "frappe.desk.form.load.getdoctype": "helpdesk.overrides.activity.getdoctype",
     "frappe.desk.form.load.get_docinfo": "helpdesk.overrides.activity.get_docinfo",
