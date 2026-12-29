@@ -12,8 +12,22 @@ from helpdesk.consts import CORE_TICKET_FIELDS, DEFAULT_TICKET_TEMPLATE
 from helpdesk.utils import is_agent
 
 AGENT_WORKFLOW_FIELDS = {"_assign", "_liked_by", "_user_tags"}
-# who of the staff touched or holds a ticket
-STAFF_LIST_FIELDS = {"__assigned_on", "modified_by", "owner"}
+# the ticket list fields meant for customers: the columns the portal names, and the last change
+CUSTOMER_LIST_FIELDS = {
+    "name",
+    "subject",
+    "status",
+    "priority",
+    "response_by",
+    "resolution_by",
+    "creation",
+    "modified",
+    "customer",
+    "ticket_type",
+    "agent_group",
+    "contact",
+    "feedback_rating",
+}
 # only these reach the client; visible_to and editable_after_creation stay on the server
 CLIENT_COLUMNS = ("fieldname", "required", "placeholder", "url_method")
 
@@ -93,12 +107,11 @@ class TicketFields:
         return self.unreadable_fields | agent_only_fields | AGENT_WORKFLOW_FIELDS
 
     @cached_property
-    def customer_hidden_list_fields(self) -> set[str]:
-        """What a customer's list offers no column, filter or sort for: hidden fields, custom
-        fields the template does not share with everyone, and fields naming staff."""
+    def customer_list_fields(self) -> set[str]:
+        """What a customer's list may offer as column, filter or sort: the portal's own fields
+        and the template's "Everyone" rows, as far as the customer may read them."""
         shared = {row.fieldname for row in self.template_rows if row.visible_to == "Everyone"}
-        unshared = {df.fieldname for df in self.meta.fields if df.get("is_custom_field")} - shared
-        return self.hidden_fields | unshared | STAFF_LIST_FIELDS
+        return (CUSTOMER_LIST_FIELDS | shared) - self.hidden_fields
 
     @cached_property
     def new_ticket(self) -> dict:

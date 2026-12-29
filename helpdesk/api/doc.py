@@ -410,7 +410,7 @@ def get_filterable_fields(
     for field in standard_fields:
         if field.get("fieldname") not in [r.get("fieldname") for r in res]:
             res.append(field)
-    return without_hidden_from_customer(doctype, res, "fieldname")
+    return only_offered_to_customer(doctype, res, "fieldname")
 
 
 @frappe.whitelist()
@@ -442,7 +442,7 @@ def sort_options(doctype: str, show_customer_portal_fields: bool = False):
 
     fields.extend(standard_fields)
 
-    return without_hidden_from_customer(doctype, fields, "value")
+    return only_offered_to_customer(doctype, fields, "value")
 
 
 @frappe.whitelist()
@@ -491,15 +491,15 @@ def get_quick_filters(doctype: str, show_customer_portal_fields: bool = False):
         # to filter out more fields from customer remember to update customer_not_allowed_fields in hd_ticket.py
         quick_filters = _list.filter_standard_fields(quick_filters)
 
-    return without_hidden_from_customer(doctype, quick_filters, "name")
+    return only_offered_to_customer(doctype, quick_filters, "name")
 
 
-def without_hidden_from_customer(doctype: str, rows: list[dict], key: str) -> list[dict]:
+def only_offered_to_customer(doctype: str, rows: list[dict], key: str) -> list[dict]:
     """Who asks decides, not the portal flag the client sends."""
     if doctype != "HD Ticket" or is_agent():
         return rows
-    hidden = TicketFields().customer_hidden_list_fields
-    return [row for row in rows if row.get(key) not in hidden]
+    offered = TicketFields().customer_list_fields
+    return [row for row in rows if row.get(key) in offered]
 
 
 def get_customer_portal_fields(doctype, fields):

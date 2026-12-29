@@ -68,9 +68,12 @@ def getdoctype(doctype: str, with_parent: int | bool = False):
     if doctype != "HD Ticket" or not is_website_user():
         return load.getdoctype(doctype, with_parent)
     meta = frappe.get_meta(doctype).as_dict(no_nulls=True)
-    # the portal's columns, quick filters and sort are built from these rows
-    hidden = TicketFields().customer_hidden_list_fields
-    meta["fields"] = [field for field in meta["fields"] if field.get("fieldname") not in hidden]
+    # the portal's columns, quick filters and sort are built from these rows, labels as they come
+    offered = TicketFields().customer_list_fields
+    meta["fields"] = [field for field in meta["fields"] if field.get("fieldname") in offered]
+    for field in meta["fields"]:
+        if field.get("label"):
+            field["label"] = _(field["label"])
     frappe.response.docs.append(meta)
 
 

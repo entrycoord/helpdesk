@@ -8,8 +8,9 @@ from helpdesk.test_utils import create_contact, unique_email
 INTERNAL = "probe_internal_order"  # marked "Agents" in the template
 UNLISTED = "probe_unlisted_note"  # a custom field the template does not mention
 SHARED = "probe_shared_model"  # marked "Everyone"
-# agent reserved (permlevel 8) or of staff: never offered to a customer
+# agent reserved (permlevel 8), of staff, or technical: never offered to a customer
 NEVER = {"target_date", "source", "__assigned_on", "modified_by", "_assign", "_user_tags"}
+NEVER |= {"sla", "status_category", "template", "raised_by", "on_hold_since", "resolution_time"}
 
 
 class TestPortalFields(FrappeTestCase):
@@ -56,6 +57,18 @@ class TestPortalFields(FrappeTestCase):
         offered = self.offered()
         for surface in ("meta", "filters", "sort"):
             self.assertIn(SHARED, offered[surface], surface)
+
+    def test_a_customer_gets_the_field_labels_in_their_language(self) -> None:
+        # the portal prints the meta labels as they come
+        customer = create_contact("Portal Cimke", unique_email("portal-labels"))["user"]
+        frappe.set_user(customer)
+        frappe.local.lang = "hu"
+        frappe.response.docs = []
+        frappe.get_attr(frappe.override_whitelisted_method("frappe.desk.form.load.getdoctype"))("HD Ticket")
+        frappe.local.lang = "en"
+        labels = {field["fieldname"]: field.get("label") for field in frappe.response.docs[0]["fields"]}
+        self.assertEqual(labels["subject"], frappe._("Subject", lang="hu"))
+        self.assertNotEqual(labels["subject"], "Subject")
 
     def test_an_agent_is_still_offered_them(self) -> None:
         offered = self.offered()
