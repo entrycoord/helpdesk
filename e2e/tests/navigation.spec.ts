@@ -87,7 +87,8 @@ test("dashboard presets and custom range drive the stats period", async ({ page 
   const cells = page.getByRole("grid", { name: "Calendar dates" }).getByRole("gridcell");
   await cells.nth(8).click();
   await cells.nth(10).click();
-  await expect(page.getByText(/^\w{3} \d+ to \w{3} \d+$/)).toBeVisible();
+  // in the site's date format, as the range picker writes it
+  await expect(page.getByText(/^[\w./-]*\d[\w./ -]* to [\w./-]*\d[\w./ -]*$/)).toBeVisible();
 });
 
 test.describe("dashboard charts", () => {

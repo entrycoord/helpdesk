@@ -234,7 +234,7 @@ test.describe("profile", () => {
     await expect(dialog.getByRole("button", { name: /Europe\/Berlin/ })).toBeVisible();
 
     // S8 language
-    await dialog.getByRole("button", { name: "Select language" }).click();
+    await dialog.getByRole("button", { name: /^(Select language|English)$/ }).click();
     await page.getByRole("combobox").last().fill("Deutsch");
     await page.getByRole("option", { name: /Deutsch/ }).first().click();
     await expect.poll(async () => (await api.get("User", person.user)).language).toBe("de");

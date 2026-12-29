@@ -234,7 +234,7 @@ test.describe("preferences", () => {
 
     await page.goto("/helpdesk/tickets");
     const dialog = await openSettings(page, "Preferences");
-    await dialog.getByRole("button", { name: "Select language" }).click();
+    await dialog.getByRole("button", { name: /^(Select language|English)$/ }).click();
     await page.getByRole("option", { name: "Svenska" }).click();
     // by its row: a fresh site has no default timezone, so the button may only show a placeholder
     await dialog
