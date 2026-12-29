@@ -1,7 +1,7 @@
 <template>
   <!-- <Editor> renders no element; this div takes the page's classes. -->
   <div>
-    <Editor :model-value="content" :extensions="extensions" :editable="false">
+    <Editor :model-value="safeContent" :extensions="extensions" :editable="false">
       <EditorContent
         :class="`max-w-none [&>*:first-child]:mt-0 [&_p+p]:mt-4 [&_:is(h1,h2,h3,h4,h5,h6)]:scroll-mt-4 [&_pre]:overflow-x-auto ${ARTICLE_IMAGE_CLASSES}`"
       />
@@ -10,7 +10,9 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from "vue";
 import { useRouter } from "vue-router";
+import { sanitizeArticleHtml } from "@helpdesk/shared/sanitize";
 import { Extension } from "@tiptap/core";
 import type { Node } from "@tiptap/pm/model";
 import { Plugin } from "@tiptap/pm/state";
@@ -20,7 +22,8 @@ import { ARTICLE_IMAGE_CLASSES, ComponentUtils } from "@helpdesk/shared/tiptap";
 import { __ } from "@helpdesk/shared/translation";
 import { copyToClipboard, findArticleHeading } from "@helpdesk/shared/utils";
 
-withDefaults(defineProps<{ content?: string }>(), { content: "" });
+const props = withDefaults(defineProps<{ content?: string }>(), { content: "" });
+const safeContent = computed(() => sanitizeArticleHtml(props.content));
 
 const router = useRouter();
 

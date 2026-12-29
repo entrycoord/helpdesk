@@ -50,3 +50,30 @@ test("a mail body that writes out a tag runs no script in the search results", a
   await page.waitForTimeout(1000);
   expect(await page.evaluate(() => (window as any).__mailScript)).toBeUndefined();
 });
+
+// the same body in the customer portal, where the reader is the victim
+test.describe("customer portal", () => {
+  usePersona("customer");
+
+  for (const layout of ["timeline", "chat"]) {
+    test(`a mail body with a handler runs no script in the ${layout} layout`, async ({ page, ticket }) => {
+      await page.addInitScript((value) => localStorage.setItem("kb:conversation-layout", value), layout);
+      let served = false;
+      await page.route("**/api/method/frappe.desk.form.activity.get_activity_timeline**", async (route) => {
+        const response = await route.fetch();
+        const body = await response.text();
+        const marker = `${ticket.subject} description`;
+        served ||= body.includes(marker);
+        await route.fulfill({ response, body: body.replaceAll(marker, `${marker}${PAYLOAD}`) });
+      });
+
+      await page.goto(`/help/tickets/${ticket.name}`);
+      await expect(page.frameLocator("iframe").first().locator("body")).toContainText(
+        `${ticket.subject} description`
+      );
+      expect(served, "the feed carried the mail").toBe(true);
+      await page.waitForTimeout(1000);
+      expect(await page.evaluate(() => (window as any).__mailScript)).toBeUndefined();
+    });
+  }
+});

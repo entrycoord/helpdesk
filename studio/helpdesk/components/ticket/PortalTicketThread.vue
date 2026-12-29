@@ -36,6 +36,7 @@ import {
   useActivityTimeline,
 } from "@framework/ui/components/ActivityTimeline";
 import { plainTextToHtml } from "@helpdesk/shared/utils";
+import { sanitizeEmailHtml } from "@helpdesk/shared/sanitize";
 import { useSession } from "@app/stores/session";
 import { conversationLayout } from "@app/stores/settings";
 import { useChatRows } from "@app/composables/useChatRows";
@@ -117,7 +118,8 @@ const TicketEmails = defineComponent({
           ...row,
           data: {
             ...row.data,
-            content: plainTextToHtml(row.data.content),
+            // the framework's rows parse it in this document: clean it first
+            content: sanitizeEmailHtml(plainTextToHtml(row.data.content)),
             to: "",
             cc: "",
             bcc: "",

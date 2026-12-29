@@ -8,6 +8,7 @@
 		"./formScripts": "./src/formScripts.ts",
 		"./translation": "./src/translation.ts",
 		"./utils": "./src/utils.ts",
+		"./sanitize": "./src/sanitize.ts",
 		"./ticketCells": "./src/ticketCells.ts",
 		"./timezone": "./src/timezone.ts",
 		"./themeMenu": "./src/themeMenu.ts",
@@ -41,6 +42,7 @@
 	"peerDependencies": {
 		"@tiptap/core": "*",
 		"@vueuse/core": "*",
+		"dompurify": "*",
 		"frappe-ui": "*",
 		"vuedraggable": "*",
 		"vue": "*"

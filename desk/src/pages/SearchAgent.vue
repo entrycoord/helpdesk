@@ -179,7 +179,7 @@
                   <div
                     v-if="item.title"
                     class="text-base-medium truncate max-w-[60%]"
-                    v-html="marked(item.title)"
+                    v-html="sanitizeHighlight(item.title)"
                   />
                   <div class="text-base-medium" v-else>
                     {{ item.name }}
@@ -201,7 +201,7 @@
                 <div
                   v-if="item.content"
                   class="mt-1 text-p-base text-ink-gray-6"
-                  v-html="marked(item.content)"
+                  v-html="sanitizeHighlight(item.content)"
                 ></div>
               </div>
             </router-link>
@@ -214,7 +214,7 @@
 </template>
 
 <script setup lang="ts">
-import DOMPurify from "dompurify";
+import { sanitizeHighlight } from "@helpdesk/shared/sanitize";
 import { LayoutHeader } from "@/components";
 import SearchMultiSelect from "@/components/SearchMultiSelect.vue";
 import { useShortcut } from "@helpdesk/shared/shortcuts";
@@ -297,8 +297,6 @@ const newSearch = ref(true);
 const activeFilters = ref<SearchFilters>({});
 
 // The ticket index keeps mail text as it is, so only the highlight tags may render.
-const marked = (html: string) =>
-  DOMPurify.sanitize(html, { ALLOWED_TAGS: ["mark"], ALLOWED_ATTR: [] });
 
 // Template Refs
 const searchInput = useTemplateRef<typeof TextInput>("searchInput");

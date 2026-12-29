@@ -29,6 +29,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { __ } from "@helpdesk/shared/translation";
+import { sanitizeEmailHtml } from "@helpdesk/shared/sanitize";
 import { applyCssToIframe } from "@framework/ui/components/ActivityTimeline/emailCss";
 import {
   stripEmailColors,
@@ -52,7 +53,7 @@ const expanded = ref(false);
 const clipped = computed(() => !expanded.value && height.value > 600);
 
 const body = computed(() =>
-  collapseQuotes(stripEmailColors(props.content || ""))
+  collapseQuotes(stripEmailColors(sanitizeEmailHtml(props.content)))
 );
 
 function collapseQuotes(html: string) {

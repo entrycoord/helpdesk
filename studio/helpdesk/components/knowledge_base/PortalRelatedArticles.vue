@@ -33,10 +33,10 @@
                 target="_blank"
                 rel="noopener"
               >
-                <!-- v-html: server escapes all but the search <mark> tags. -->
+                <!-- v-html: the server escapes all but the search <mark> tags; cleaned again here. -->
                 <span
                   class="truncate underline-offset-2 group-hover:underline group-data-[state=open]:underline"
-                  v-html="article.title"
+                  v-html="sanitizeHighlight(article.title)"
                 />
               </a>
             </template>
@@ -63,12 +63,12 @@
                 </span>
                 <span
                   class="text-base font-semibold leading-snug text-ink-gray-9"
-                  v-html="article.title"
+                  v-html="sanitizeHighlight(article.title)"
                 />
                 <p
                   v-if="article.excerpt"
                   class="line-clamp-4 text-p-sm text-ink-gray-6"
-                  v-html="article.excerpt"
+                  v-html="sanitizeHighlight(article.excerpt)"
                 />
                 <div
                   class="flex items-center justify-between pt-1 text-p-sm text-ink-gray-5"
@@ -95,6 +95,7 @@
 </template>
 
 <script setup lang="ts">
+import { sanitizeHighlight } from "@helpdesk/shared/sanitize";
 import { HoverCard } from "frappe-ui";
 import { useRouter } from "vue-router";
 import { __ } from "@helpdesk/shared/translation";

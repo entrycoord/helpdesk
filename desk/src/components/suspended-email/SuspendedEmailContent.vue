@@ -154,7 +154,7 @@
       <EmailContent
         v-if="email.data.content"
         class="!max-h-none [&>iframe]:!max-h-none"
-        :content="plainTextToHtml(email.data.content)"
+        :content="sanitizeEmailHtml(plainTextToHtml(email.data.content))"
       />
       <p v-else class="mt-3 text-p-base text-ink-gray-5">
         {{ __("This email has no text.") }}
@@ -201,6 +201,7 @@
 </template>
 
 <script setup lang="ts">
+import { sanitizeEmailHtml } from "@helpdesk/shared/sanitize";
 import EmptyState from "@helpdesk/shared/EmptyState.vue";
 import { __ } from "@/translation";
 import { dateFormat } from "@/utils";

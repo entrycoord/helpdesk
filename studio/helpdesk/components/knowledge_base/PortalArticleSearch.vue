@@ -39,7 +39,7 @@
           <span
             v-if="item.article"
             class="truncate text-base text-ink-gray-8 [&_mark]:rounded-[2px] [&_mark]:bg-surface-amber-2 [&_mark]:text-ink-gray-9"
-            v-html="item.article.title"
+            v-html="sanitizeHighlight(item.article.title)"
           />
           <span v-else class="truncate text-base text-ink-gray-8">
             {{ item.recentArticle.title }}
@@ -51,7 +51,7 @@
             <template v-if="item.article.category_label">
               {{ item.article.category_label }} ·
             </template>
-            <span v-html="item.article.excerpt" />
+            <span v-html="sanitizeHighlight(item.article.excerpt)" />
           </span>
           <span v-else class="truncate text-sm text-ink-gray-5">
             {{
@@ -125,6 +125,7 @@
 </template>
 
 <script setup lang="ts">
+import { sanitizeHighlight } from "@helpdesk/shared/sanitize";
 import { computed, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import {

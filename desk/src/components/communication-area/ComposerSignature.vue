@@ -37,12 +37,13 @@
       v-if="signature.data.html"
       class="prose-sm max-h-24 max-w-full overflow-y-auto text-ink-gray-6"
       data-testid="reply-signature-preview"
-      v-html="signature.data.html"
+      v-html="sanitizeEmailHtml(signature.data.html)"
     />
   </div>
 </template>
 
 <script setup lang="ts">
+import { sanitizeEmailHtml } from "@helpdesk/shared/sanitize";
 import type { SignatureMode } from "@/email-drafts/emailDraftCore";
 import { __ } from "@/translation";
 import { createResource, FormControl } from "frappe-ui";

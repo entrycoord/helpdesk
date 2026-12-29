@@ -320,6 +320,8 @@ function addMarkIfMissing(
 async function resolveExcelStyles(html: string): Promise<ResolvedExcelPaste> {
   return new Promise((resolve) => {
     const iframe = document.createElement("iframe");
+    // the clipboard is foreign HTML: styles are computed, scripts and handlers never run
+    iframe.setAttribute("sandbox", "allow-same-origin");
     iframe.style.cssText =
       "position:fixed;top:-9999px;left:-9999px;width:2000px;height:2000px;visibility:hidden;";
     document.body.appendChild(iframe);
