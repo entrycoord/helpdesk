@@ -79,7 +79,8 @@ for (const width of WIDTHS) {
         // the first caption button of the page header that opens a create form
         const create = page
           .locator("[data-settings-content]")
-          .getByRole("button", { name: /^(New|Create|Add|Új|Létrehozás|Hozzáadás)/ })
+          // a disabled "Add" waits for its input: it opens no form
+          .getByRole("button", { name: /^(New|Create|Add|Új|Létrehozás|Hozzáadás)/, disabled: false })
           .first();
         if (!(await create.isVisible().catch(() => false))) continue;
         await create.click();
@@ -135,7 +136,8 @@ for (const width of WIDTHS) {
         if (!(await create.isVisible().catch(() => false))) continue;
         await create.click();
         await page.waitForTimeout(800);
-        if (!(await page.locator(DIALOG).count())) continue;
+        // some "Create" buttons lead to a page instead of a dialog
+        if (!(await page.locator(DIALOG).filter({ visible: true }).count())) continue;
         opened++;
         const found = await horizontalScrollers(page, DIALOG);
         const clipped = [

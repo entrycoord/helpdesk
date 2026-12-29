@@ -100,7 +100,8 @@ export async function overflowingParent(page: Page, scope: string, allow: string
           const parentBox = parent.getBoundingClientRect();
           if (!box.width || !box.height || !parentBox.width) continue;
           const out = box.right - parentBox.right;
-          if (out > 1) {
+          // a negative margin is a deliberate bleed into the padding around (rows with a hover fill)
+          if (out > 1 && out > 1 - parseFloat(style.marginRight)) {
             found.push({
               tag: `${parent.tagName}>${el.tagName}`,
               cls: String(el.className || "").slice(0, 100),
