@@ -48,6 +48,8 @@ test("bodies handed to the framework's parsers are cleaned first", () => {
   for (const [path, call] of [
     ["desk/src/components/ticket-agent/timeline/TicketTimeline.vue", "sanitizeEmailHtml(plainTextToHtml("],
     ["desk/src/components/suspended-email/SuspendedEmailContent.vue", "sanitizeEmailHtml(plainTextToHtml("],
+    // the reply quote: it enters the composer and goes out with the mail
+    ["desk/src/components/communication-area/CommunicationArea.vue", "quotedContent.value = sanitizeEmailHtml(body)"],
     ["studio/helpdesk/components/ticket/PortalTicketThread.vue", "sanitizeEmailHtml(plainTextToHtml("],
     ["studio/helpdesk/components/ticket/PortalEmailContent.vue", "stripEmailColors(sanitizeEmailHtml("],
     ["studio/helpdesk/components/knowledge_base/PortalArticleBody.vue", "sanitizeArticleHtml(props.content)"],

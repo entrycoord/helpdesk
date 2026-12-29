@@ -403,6 +403,7 @@ import {
   EmailComposer,
   compactToolbar,
 } from "@framework/ui/components/Composer/index.ts";
+import { sanitizeEmailHtml } from "@helpdesk/shared/sanitize";
 import { useShortcut } from "@helpdesk/shared/shortcuts";
 import { isMac } from "@helpdesk/shared/utils";
 import { useStorage } from "@vueuse/core";
@@ -890,7 +891,7 @@ async function replyToEmail(data: ReplyPayload) {
   if (parsed.body.children.length === 0) {
     body = `<div style="white-space: pre-wrap; line-height: 1.5">${parsed.body.innerHTML}</div>`;
   }
-  quotedContent.value = body;
+  quotedContent.value = sanitizeEmailHtml(body);
   if (wasComposing) return;
 
   nextTick(() => {
