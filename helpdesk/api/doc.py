@@ -6,12 +6,14 @@ from frappe.model.document import get_controller
 from frappe.query_builder.functions import Date
 
 from helpdesk.api.dashboard import COUNT_NAME
+from helpdesk.ticket_fields import TicketFields
 from helpdesk.utils import (
     agent_only,
     call_log_default_columns,
     check_permissions,
     contact_default_columns,
     contact_default_rows,
+    is_agent,
     parse_call_logs,
 )
 
@@ -408,7 +410,7 @@ def get_filterable_fields(
     for field in standard_fields:
         if field.get("fieldname") not in [r.get("fieldname") for r in res]:
             res.append(field)
-    return res
+    return without_hidden_from_customer(doctype, res, "fieldname")
 
 
 @frappe.whitelist()
@@ -440,7 +442,7 @@ def sort_options(doctype: str, show_customer_portal_fields: bool = False):
 
     fields.extend(standard_fields)
 
-    return fields
+    return without_hidden_from_customer(doctype, fields, "value")
 
 
 @frappe.whitelist()
@@ -489,7 +491,15 @@ def get_quick_filters(doctype: str, show_customer_portal_fields: bool = False):
         # to filter out more fields from customer remember to update customer_not_allowed_fields in hd_ticket.py
         quick_filters = _list.filter_standard_fields(quick_filters)
 
-    return quick_filters
+    return without_hidden_from_customer(doctype, quick_filters, "name")
+
+
+def without_hidden_from_customer(doctype: str, rows: list[dict], key: str) -> list[dict]:
+    """Who asks decides, not the portal flag the client sends."""
+    if doctype != "HD Ticket" or is_agent():
+        return rows
+    hidden = TicketFields().customer_hidden_list_fields
+    return [row for row in rows if row.get(key) not in hidden]
 
 
 def get_customer_portal_fields(doctype, fields):

@@ -3,6 +3,7 @@ from frappe import _
 from frappe.desk.form import activity, load
 from frappe.utils.user import is_website_user
 
+from helpdesk.ticket_fields import TicketFields
 from helpdesk.utils import is_agent
 
 # A customer's timeline is the conversation: no field history, assignees or logs.
@@ -63,10 +64,14 @@ def getdoc(doctype: str, name: str | int):
 @frappe.whitelist()
 def getdoctype(doctype: str, with_parent: int | bool = False):
     """Desk's getdoctype: a doctype's meta, with its linked doctypes and scripts.
-    Portal users asking for HD Ticket get only its own meta."""
+    Portal users asking for HD Ticket get only its own meta, with the fields meant for them."""
     if doctype != "HD Ticket" or not is_website_user():
         return load.getdoctype(doctype, with_parent)
-    frappe.response.docs.append(frappe.get_meta(doctype).as_dict(no_nulls=True))
+    meta = frappe.get_meta(doctype).as_dict(no_nulls=True)
+    # the portal's columns, quick filters and sort are built from these rows
+    hidden = TicketFields().customer_hidden_list_fields
+    meta["fields"] = [field for field in meta["fields"] if field.get("fieldname") not in hidden]
+    frappe.response.docs.append(meta)
 
 
 @frappe.whitelist()
