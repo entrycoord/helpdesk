@@ -80,6 +80,9 @@ from helpdesk.test_utils import (
 )
 from helpdesk.utils import get_context
 
+# with this ERP the generated test records of User reach Payment Gateway, an app the stack lacks
+IGNORE_TEST_RECORD_DEPENDENCIES = ["User"]
+
 ERROR_MSG_RESPONSE = "Response time differs by more than 1 second"
 ERROR_MSG_RESOLUTION = "Resolution time differs by more than 1 second"
 
@@ -2228,7 +2231,7 @@ class TestHDTicket(FrappeTestCase):
         frappe.set_user(get_user_by_email(agent))
 
         file1 = upload_test_file("article.png")
-        file2 = upload_test_file("desk.png")
+        file2 = upload_test_file("article-2.png")
 
         ticket1 = make_ticket(raised_by="customer1@test.com")
         ticket2 = make_ticket(raised_by="customer2@test.com")

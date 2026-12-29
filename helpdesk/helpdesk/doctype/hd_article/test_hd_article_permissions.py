@@ -29,6 +29,9 @@ from helpdesk.test_utils import (
     unique_name,
 )
 
+# with this ERP the generated test records of User reach Payment Gateway, an app the stack lacks
+IGNORE_TEST_RECORD_DEPENDENCIES = ["User"]
+
 DOCTYPE_DIR = Path(__file__).resolve().parent.parent
 ARTICLE_JSON = DOCTYPE_DIR / "hd_article" / "hd_article.json"
 CATEGORY_JSON = DOCTYPE_DIR / "hd_article_category" / "hd_article_category.json"

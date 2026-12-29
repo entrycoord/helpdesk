@@ -6,6 +6,9 @@ from frappe.tests.utils import FrappeTestCase, change_settings
 
 from helpdesk.test_utils import make_article, make_article_category, unique_name
 
+# with this ERP the generated test records of User reach Payment Gateway, an app the stack lacks
+IGNORE_TEST_RECORD_DEPENDENCIES = ["User"]
+
 
 class TestHDArticleFeedback(FrappeTestCase):
     def setUp(self):
