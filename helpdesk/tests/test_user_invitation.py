@@ -4,6 +4,7 @@ import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.tests.utils import FrappeTestCase
 
+from helpdesk.consts import WELCOME_TICKET_SUBJECT
 from helpdesk.overrides.user_invitation import HelpdeskUserInvitation
 from helpdesk.setup.welcome_ticket import create_welcome_ticket
 from helpdesk.test_utils import make_agent, unique_email
@@ -60,7 +61,7 @@ class TestWelcomeTicket(IntegrationTestCase):
             patch.object(frappe.db, "count", return_value=0),
         ):
             create_welcome_ticket()
-        ticket = frappe.get_last_doc("HD Ticket", {"subject": "Welcome to Helpdesk"})
+        ticket = frappe.get_last_doc("HD Ticket", {"subject": WELCOME_TICKET_SUBJECT})
         agent = make_agent(unique_email("welcome"))
 
         with self.set_user(agent):

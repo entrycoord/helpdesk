@@ -18,6 +18,9 @@ from helpdesk.helpdesk.doctype.hd_settings.helpers import (
 )
 from helpdesk.test_utils import create_agent, get_or_make_user
 
+# with this ERP the generated test records behind these links reach Payment Gateway, an app the stack lacks
+IGNORE_TEST_RECORD_DEPENDENCIES = ["Assignment Rule", "HD Team", "User"]
+
 CUSTOMER = "home-page-customer@example.com"
 AGENT_CUSTOMER = "home-page-agent@example.com"
 
