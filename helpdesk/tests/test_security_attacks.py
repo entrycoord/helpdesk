@@ -12,8 +12,11 @@ from frappe.desk.form.assign_to import add as assign_add
 from frappe.tests.utils import FrappeTestCase, change_settings
 from jinja2 import TemplateError
 
+from helpdesk.api import email_draft, maintainer_note
 from helpdesk.api.doc import get_list_data
+from helpdesk.api.knowledge_base import get_article_versions, restore_article_version
 from helpdesk.api.saved_replies import get_rendered_saved_reply
+from helpdesk.api.signature import get_signature_preview
 from helpdesk.helpdesk.doctype.hd_ticket.api import get_one, new, split_ticket
 from helpdesk.search import build_index
 from helpdesk.test_utils import (
@@ -633,3 +636,165 @@ class TestArticleVoteForgery(SecurityTestCase):
             ),
             [{"user": customer.user, "feedback": "2"}],
         )
+
+
+class OwnAdditionsTestCase(SecurityTestCase):
+    """Our own features against the same attackers: none of them found a way in."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.raiser = make_portal_user()
+        self.manager = make_portal_user("HD Customer Manager")
+        self.agent = create_agent(unique_email("sec-agent")).name
+        self.ticket = str(make_ticket(raised_by=self.raiser.user).name)
+
+    def assert_refused(self, users, call) -> None:
+        for user in users:
+            frappe.set_user(user)
+            with self.subTest(user=user), self.assertRaises(frappe.PermissionError):
+                call()
+        frappe.set_user("Administrator")
+
+
+class TestMaintainerNotesStayClosed(OwnAdditionsTestCase):
+    def test_nobody_but_maintainers_reads_or_writes_a_note(self):
+        author = create_agent(unique_email("sec-maintainer")).name
+        frappe.get_doc("User", author).add_roles("Helpdesk Maintainer")
+        frappe.set_user(author)
+        note = maintainer_note.add_note(self.ticket, "<p>internal only</p>")["name"]
+        outsiders = (self.raiser.user, self.manager.user, self.agent)
+        for call in (
+            lambda: maintainer_note.get_notes(self.ticket),
+            lambda: maintainer_note.add_note(self.ticket, "<p>x</p>"),
+            lambda: maintainer_note.edit_note(note, "<p>x</p>"),
+            lambda: maintainer_note.delete_note(note),
+            lambda: maintainer_note.get_maintainers(),
+            lambda: frappe.client.get("HD Maintainer Note", note),
+            lambda: frappe.client.get_list("HD Maintainer Note"),
+        ):
+            self.assert_refused(outsiders, call)
+
+
+class TestMaintainerNoteCarriesNoScript(SecurityTestCase):
+    """The mention notification shows the note body as HTML."""
+
+    def make_maintainer(self) -> str:
+        user = create_agent(unique_email("sec-maintainer")).name
+        frappe.get_doc("User", user).add_roles("Helpdesk Maintainer")
+        return user
+
+    def test_a_json_string_body_is_sanitized(self):
+        # a body that is valid JSON passes the framework's field sanitizer untouched
+        author, mentioned = self.make_maintainer(), self.make_maintainer()
+        ticket = str(make_ticket().name)
+        frappe.set_user(author)
+        note = maintainer_note.add_note(
+            ticket,
+            f'"<span data-type=mention data-id={mentioned} data-label=m>@m</span>'
+            '<img src=x onerror=alert(1)>"',
+        )
+        frappe.set_user("Administrator")
+        notified = frappe.get_all(
+            "Notification Log",
+            filters={"for_user": mentioned, "document_name": ticket},
+            pluck="description",
+        )
+        self.assertEqual(len(notified), 1)
+        for body in (note["content"], notified[0]):
+            self.assertIn('data-type="mention"', body)
+            self.assertNotIn("onerror", body)
+
+
+class TestEmailDraftsStayPrivate(OwnAdditionsTestCase):
+    def test_a_draft_belongs_to_its_author(self):
+        other = create_agent(unique_email("sec-other")).name
+        with change_settings("HD Settings", {"enable_email_drafts": 1}):
+            frappe.set_user(self.agent)
+            draft = email_draft.save_draft(
+                {
+                    "reference_doctype": "HD Ticket",
+                    "reference_name": self.ticket,
+                    "content": "<p>half written</p>",
+                }
+            )
+            name = draft["name"]
+            attackers = (self.raiser.user, self.manager.user, other)
+            for call in (
+                lambda: email_draft.get_draft(name),
+                lambda: email_draft.save_draft(
+                    {"content": "<p>x</p>"}, name, draft["modified"]
+                ),
+                lambda: email_draft.delete_draft(name),
+                lambda: frappe.client.get("HD Email Draft", name),
+                lambda: frappe.client.set_value("HD Email Draft", name, "subject", "x"),
+                lambda: frappe.client.delete("HD Email Draft", name),
+            ):
+                self.assert_refused(attackers, call)
+            frappe.set_user(other)
+            listed = frappe.client.get_list("HD Email Draft")
+            self.assertNotIn(name, [str(row.name) for row in listed])
+            # the settings are restored on exit, which needs Administrator
+            frappe.set_user("Administrator")
+
+    def test_a_draft_cannot_carry_a_file_of_somebody_else(self):
+        theirs = make_private_file(self.raiser.user)
+        with change_settings("HD Settings", {"enable_email_drafts": 1}):
+            self.assert_refused(
+                [self.agent],
+                lambda: email_draft.save_draft(
+                    {
+                        "reference_doctype": "HD Ticket",
+                        "reference_name": self.ticket,
+                        "content": "<p>x</p>",
+                        "attachments": [{"file": theirs}],
+                    }
+                ),
+            )
+
+
+class TestArticleHistoryIsInternal(OwnAdditionsTestCase):
+    def test_customers_reach_no_article_version(self):
+        article = make_article()
+        portal = (self.raiser.user, self.manager.user)
+        self.assert_refused(portal, lambda: get_article_versions(article))
+        self.assert_refused(portal, lambda: restore_article_version(article, "x"))
+        self.assert_refused(portal, lambda: frappe.client.get_list("Version"))
+
+
+class TestSignatureAndReportSettings(OwnAdditionsTestCase):
+    def test_signature_preview_is_for_agents_of_the_ticket(self):
+        preview = lambda: get_signature_preview("HD Ticket", self.ticket)  # noqa: E731
+        self.assert_refused((self.raiser.user, self.manager.user), preview)
+        with change_settings(
+            "HD Settings",
+            {
+                "restrict_tickets_by_agent_group": 1,
+                "do_not_restrict_tickets_without_an_agent_group": 0,
+            },
+        ):
+            self.assert_refused([self.agent], preview)
+
+    def test_issue_report_settings_are_not_writable(self):
+        self.assert_refused(
+            (self.raiser.user, self.manager.user, self.agent),
+            lambda: frappe.client.set_value(
+                "HD Settings", "HD Settings", "issue_report_in_desk", 0
+            ),
+        )
+
+
+class TestOutsideHoursBanner(SecurityTestCase):
+    """The old fork's show_outside_hours_banner read any ticket without a permission check."""
+
+    def test_no_endpoint_answers_for_a_ticket_without_the_read_check(self):
+        ticket = str(make_ticket(raised_by=make_portal_user().user).name)
+        attacker = make_portal_user()
+        frappe.set_user(attacker.user)
+        with self.assertRaises((AttributeError, frappe.ValidationError, *REFUSED)):
+            call_api(
+                "helpdesk.helpdesk.doctype.hd_ticket.api.show_outside_hours_banner",
+                ticket_name=ticket,
+            )
+        # the banner now travels with the ticket page, which checks the reader
+        with self.assertRaises(frappe.PermissionError):
+            get_one(ticket)
