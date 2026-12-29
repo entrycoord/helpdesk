@@ -5,7 +5,7 @@ import frappe
 from frappe import _
 from frappe.model import no_value_fields
 from frappe.model.document import Document
-from frappe.utils import now_datetime
+from frappe.utils import now_datetime, sanitize_html
 
 from helpdesk.utils import extract_mentions, is_admin, is_maintainer
 
@@ -15,6 +15,9 @@ EDITABLE_FIELDS = ("content", "edited_at")
 
 class HDMaintainerNote(Document):
     def validate(self):
+        # as core does for Comment: the field sanitizer passes a body that is valid
+        # JSON untouched, and the mention notification shows it as HTML
+        self.content = sanitize_html(self.content, always_sanitize=True)
         if self.is_new():
             self.validate_author()
         else:
