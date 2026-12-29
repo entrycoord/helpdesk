@@ -167,6 +167,7 @@ import {
   type EmailActivity,
   type LogActivity,
 } from "@framework/ui/ActivityTimeline";
+import DOMPurify from "dompurify";
 import { Button, Dropdown, call } from "frappe-ui";
 import {
   computed,
@@ -361,7 +362,13 @@ function withEmailFixups(activity: EmailActivity): EmailActivity {
   const data = { ...activity.data };
   // portal tickets have no real delivery pipeline; hide the badge
   if (ticket.value?.doc?.source === "Portal") delete data.deliveryStatus;
-  data.content = plainTextToHtml(data.content);
+  // The framework's EmailContent parses the body in this document before its sandboxed iframe,
+  // so a stored body with a handler (mails kept from before the framework sanitized all of
+  // them) would run: clean it first. FORCE_BODY keeps a leading <style>.
+  data.content = DOMPurify.sanitize(plainTextToHtml(data.content), {
+    ADD_ATTR: ["target"],
+    FORCE_BODY: true,
+  });
   return { ...activity, data };
 }
 
