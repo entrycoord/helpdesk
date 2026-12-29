@@ -68,6 +68,32 @@ export const PATCHES = [
     ],
   },
   {
+    // the quick filters that do not fit the row
+    file: "framework/components/QuickFilter/QuickFilterInputs.vue",
+    edits: [
+      {
+        find: ":label=\"expanded ? 'Show less' : `${hiddenCount} more`\"",
+        replace:
+          ":label=\"expanded ? __('Show less') : __('{0} more', [hiddenCount])\"",
+      },
+    ],
+  },
+  {
+    // the chart legends of the dashboard
+    file: "frappe-ui/src/charts/components/ChartLegend.vue",
+    edits: [
+      {
+        find: ':label="`Show ${items.length - shown.length} more series`"',
+        replace:
+          ':label="__(\'Show {0} more series\', [items.length - shown.length])"',
+      },
+      {
+        find: "return `+${count} more`",
+        replace: "return globalThis.__('+{0} more', [count])",
+      },
+    ],
+  },
+  {
     // the accessible name of the sidebar's <nav> (read out by screen readers, not shown)
     file: "frappe-ui/src/components/Sidebar/Sidebar.vue",
     edits: [
@@ -104,6 +130,10 @@ export const PATCHES = [
 
 /** Source msgids the patches introduce (for the translation catalog). */
 export const PATCH_MSGIDS = [
+  "+{0} more",
+  "{0} more",
+  "Show less",
+  "Show {0} more series",
   "Attach file",
   "Bcc",
   "Cc",
