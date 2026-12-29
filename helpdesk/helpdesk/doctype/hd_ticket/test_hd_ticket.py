@@ -81,7 +81,7 @@ from helpdesk.test_utils import (
 from helpdesk.utils import get_context
 
 # with this ERP the generated test records of User reach Payment Gateway, an app the stack lacks
-IGNORE_TEST_RECORD_DEPENDENCIES = ["User"]
+IGNORE_TEST_RECORD_DEPENDENCIES = ["Contact", "Email Account", "HD Customer", "HD Team"]
 
 ERROR_MSG_RESPONSE = "Response time differs by more than 1 second"
 ERROR_MSG_RESOLUTION = "Resolution time differs by more than 1 second"
