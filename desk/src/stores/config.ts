@@ -18,7 +18,7 @@ export const useConfigStore = defineStore("config", () => {
   // Name shown where the app names itself (header, tab title, welcome text).
   // `brandName` is the raw HD Settings value, this one falls back to the
   // product name.
-  const productName = computed(() => brandName.value || __("Ügyfélszolgálat"));
+  const productName = computed(() => brandName.value || __("Helpdesk"));
   // Base URL of our own help pages. Empty (or anything that is not an
   // http(s) or site-relative URL) means there is no documentation, and the
   // Help button, the Help panel and every docs link stay hidden.

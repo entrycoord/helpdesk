@@ -20,7 +20,7 @@ frappe.ui.form.on("ERPNext HD Settings", {
               {
                 fieldtype: "HTML",
                 options: `<p class="text-muted">${__(
-                  "Sync all customers between ERPNext and Helpdesk? The sync runs in the background and can take a few minutes depending on the number of customers."
+                  "Sync all customers between ERP and Helpdesk? The sync runs in the background and can take a few minutes depending on the number of customers."
                 )}</p>`,
               },
             ],

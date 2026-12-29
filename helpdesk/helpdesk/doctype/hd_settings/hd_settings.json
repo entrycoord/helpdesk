@@ -754,7 +754,7 @@
   {
    "fieldname": "issue_report_in_desk",
    "fieldtype": "Check",
-   "label": "Show in Desk (framework, ERP)",
+   "label": "Show in Desk (system, ERP)",
    "default": "1"
   },
   {
@@ -890,7 +890,7 @@
  "grid_page_length": 50,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-28 12:00:00.000000",
+ "modified": "2026-12-29 02:00:00.000000",
  "modified_by": "Administrator",
  "module": "Helpdesk",
  "name": "HD Settings",

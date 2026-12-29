@@ -209,7 +209,7 @@ export const tabs = computed(() => {
           component: markRaw(TelephonyPage),
         },
         {
-          label: __("ERPNext"),
+          label: __("ERP"),
           icon: markRaw(ERPNextSettingsIcon),
           component: markRaw(ERPNextIntegrationSettings),
           condition: () => auth.isAdmin || auth.isManager,
@@ -261,7 +261,7 @@ type TabName =
   | "Assignment Rules"
   | "Field Dependencies"
   | "Telephony"
-  | "ERPNext"
+  | "ERP"
   | "WhatsApp"
   | "Saved Replies"
   | "Issue reporting";

@@ -11,7 +11,7 @@
       <LucideRefreshCw class="h-4 w-4" />
     </template>
     <span>
-      {{ isSyncing ? __("Syncing…") : __("Sync Customers with ERPNext") }}
+      {{ isSyncing ? __("Syncing…") : __("Sync Customers with ERP") }}
     </span>
   </Button>
 </template>

@@ -1,11 +1,11 @@
 <template>
   <SettingsLayoutBase
-    :description="__('Sync customers between Helpdesk and ERPNext.')"
+    :description="__('Sync customers between Helpdesk and ERP.')"
   >
     <template #title>
       <div class="flex items-center gap-2">
         <h1 class="text-lg font-semibold text-ink-gray-8">
-          {{ __("ERPNext") }}
+          {{ __("ERP") }}
         </h1>
         <Badge
           v-if="installed === false"
@@ -33,10 +33,10 @@
             />
             <div class="flex min-w-0 flex-col gap-1">
               <span class="text-base-medium text-ink-gray-8">
-                {{ __("Enable ERPNext Integration") }}
+                {{ __("Enable ERP Integration") }}
               </span>
               <span class="text-p-sm text-ink-gray-6">
-                {{ __("Sync customers between Helpdesk and ERPNext.") }}
+                {{ __("Sync customers between Helpdesk and ERP.") }}
               </span>
             </div>
           </div>
@@ -58,7 +58,7 @@
           <span>
             {{ __("Install the") }}
             <span class="font-medium text-ink-gray-8">
-              {{ __("ERPNext app") }}
+              {{ __("ERP app") }}
             </span>
             {{ __("to enable this integration.") }}
           </span>
@@ -79,7 +79,7 @@
             <span class="text-p-sm text-ink-gray-6">
               {{
                 __(
-                  "New and updated customers sync automatically between Helpdesk and ERPNext."
+                  "New and updated customers sync automatically between Helpdesk and ERP."
                 )
               }}
             </span>
@@ -175,8 +175,8 @@ const saveResource = createResource({
     syncInfoResource.reload();
     toast.success(
       erpnextIntegrationEnabled.value
-        ? __("ERPNext Integration is enabled")
-        : __("ERPNext Integration is disabled")
+        ? __("ERP Integration is enabled")
+        : __("ERP Integration is disabled")
     );
   },
   onError(error: Error) {
@@ -198,7 +198,7 @@ const syncAction = createResource({
 function showNotInstalledToast() {
   toast.error(
     __(
-      "ERPNext is not installed on your site. Please install ERPNext to enable this setting"
+      "ERP is not installed on your site. Please install ERP to enable this setting"
     )
   );
 }

@@ -48,7 +48,7 @@ def sync_hd_erpnext_customers() -> None:
     frappe.has_permission("HD Customer", "write", throw=True)
     if not should_sync():
         frappe.throw(
-            _("ERPNext integration is not enabled"), title=_("Cannot Sync Customers")
+            _("ERP integration is not enabled"), title=_("Cannot Sync Customers")
         )
 
     frappe.enqueue(
